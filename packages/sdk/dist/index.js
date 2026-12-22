@@ -1,4 +1,4 @@
-import { DomainPackSchema, MACHINE_PREDICATE, VALIDATOR_OUTCOMES, canonicalJson, contentHash, refuse } from '@zero-ar/contracts';
+import { DomainPackSchema, MACHINE_PREDICATE, TOOL_DESTINATIONS_MAX, VALIDATOR_OUTCOMES, canonicalJson, contentHash, isToolDestinationName, refuse } from '@zero-ar/contracts';
 import { ZeroARClient } from '@zero-ar/client';
 import { catalogueDefaults, defineCatalogueEntry } from '@zero-ar/validator-kit';
 const NAME = /^[a-z][a-z0-9-]*(\.[a-z][a-z0-9-]*)*$/;
@@ -21,7 +21,20 @@ export function defineAgent(spec) {
     return sealed('agent', { model: 'project-default', tools: [], ...spec });
 }
 export function defineTool(spec) {
-    return sealed('tool', spec);
+    const { destinations, ...rest } = spec;
+    if (destinations === undefined || destinations.length === 0)
+        return sealed('tool', rest);
+    const malformed = destinations.find((name) => !isToolDestinationName(name));
+    if (malformed !== undefined || destinations.length > TOOL_DESTINATIONS_MAX) {
+        refuse({
+            code: 'sdk.tool.destination',
+            message: `tool ${spec.name} declares ${malformed === undefined ? `${destinations.length} destinations` : `destination ${JSON.stringify(malformed).slice(0, 120)}`}, ` +
+                `and a destination is a name the deployment maps to one origin, such as research-corpus, with at most ${TOOL_DESTINATIONS_MAX} per tool. ` +
+                'Name it with lowercase words joined by hyphens, and map the name to its URL in the deployment configuration.',
+            fix: 'research-corpus',
+        });
+    }
+    return sealed('tool', { ...rest, destinations: [...new Set(destinations)].sort() });
 }
 export function defineValidator(spec) {
     if (!spec.verdicts.includes('indeterminate')) {

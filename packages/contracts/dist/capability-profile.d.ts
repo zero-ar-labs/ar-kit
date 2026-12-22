@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import type { CellGuaranteeExclusion, Profile, ProfileCapability, ProfileCapabilityRefusalPoint } from './vocab.js';
+import type { CellGuaranteeExclusion, ModelProviderProfile, Profile, ProfileCapability, ProfileCapabilityRefusalPoint, ReleaseExclusion } from './vocab.js';
 export declare const ProfileArtifactPolicySchema: z.ZodObject<{
     tool_result_inline_threshold_bytes: z.ZodNumber;
     tool_result_max_artifact_bytes: z.ZodNumber;
@@ -70,6 +70,8 @@ export declare const ProfileCapabilityEntrySchema: z.ZodObject<{
         "reversible-http-effect-dispatch": "reversible-http-effect-dispatch";
         "web-search": "web-search";
         "several-cells-one-database": "several-cells-one-database";
+        "sandbox-portable-component": "sandbox-portable-component";
+        "sandbox-isolated-production": "sandbox-isolated-production";
     }>;
     state: z.ZodEnum<{
         supported: "supported";
@@ -78,8 +80,8 @@ export declare const ProfileCapabilityEntrySchema: z.ZodObject<{
     }>;
     summary: z.ZodString;
     refusal_point: z.ZodEnum<{
-        "profile-compilation": "profile-compilation";
         publication: "publication";
+        "profile-compilation": "profile-compilation";
         registration: "registration";
         intake: "intake";
         route: "route";
@@ -90,6 +92,95 @@ export declare const ProfileCapabilityEntrySchema: z.ZodObject<{
     vectors: z.ZodArray<z.ZodString>;
 }, z.core.$strict>;
 export type ProfileCapabilityEntry = z.infer<typeof ProfileCapabilityEntrySchema>;
+export declare const ProfileNamedExclusionSchema: z.ZodObject<{
+    id: z.ZodEnum<{
+        "classification-airlocks": "classification-airlocks";
+        "firecracker-environment": "firecracker-environment";
+        "apptainer-environment": "apptainer-environment";
+        "openai-agents-environment": "openai-agents-environment";
+        "together-provider": "together-provider";
+        "fireworks-provider": "fireworks-provider";
+        "litellm-provider": "litellm-provider";
+        "hosted-aggregators": "hosted-aggregators";
+        "signed-base-images": "signed-base-images";
+        "warm-pool": "warm-pool";
+        "channel-ingress-email": "channel-ingress-email";
+        "cloudflare-environment": "cloudflare-environment";
+        "aggregator-trigger-ingress": "aggregator-trigger-ingress";
+        "network-sources": "network-sources";
+    }>;
+    drift: z.ZodString;
+    summary: z.ZodString;
+    capabilities: z.ZodArray<z.ZodEnum<{
+        "local-lite": "local-lite";
+        "hosted-postgresql-service": "hosted-postgresql-service";
+        "transformation-volume-reference-pack": "transformation-volume-reference-pack";
+        "provider-openai": "provider-openai";
+        "provider-anthropic": "provider-anthropic";
+        "provider-openrouter": "provider-openrouter";
+        "provider-together": "provider-together";
+        "provider-fireworks": "provider-fireworks";
+        "aggregator-composio-observation": "aggregator-composio-observation";
+        "aggregator-merge-observation": "aggregator-merge-observation";
+        "restricted-effect-plane-attachment": "restricted-effect-plane-attachment";
+        "environment-process": "environment-process";
+        "environment-oci": "environment-oci";
+        "environment-ssh": "environment-ssh";
+        "environment-firecracker": "environment-firecracker";
+        "environment-openai-agents": "environment-openai-agents";
+        "environment-apptainer": "environment-apptainer";
+        "full-cell-docker-linux": "full-cell-docker-linux";
+        "canonical-log": "canonical-log";
+        "quality-plane": "quality-plane";
+        artifacts: "artifacts";
+        suspension: "suspension";
+        "honest-completion": "honest-completion";
+        "published-skills": "published-skills";
+        "runtime-local-tools": "runtime-local-tools";
+        "author-defined-tools": "author-defined-tools";
+        "progressive-tool-disclosure": "progressive-tool-disclosure";
+        "effect-proposal-tools": "effect-proposal-tools";
+        "unattended-aggregator-mutations": "unattended-aggregator-mutations";
+        "dynamic-authority": "dynamic-authority";
+        "production-effect-dispatch": "production-effect-dispatch";
+        "host-target-effect-dispatch": "host-target-effect-dispatch";
+        "research-reference-pack": "research-reference-pack";
+        "video-reference-pack": "video-reference-pack";
+        "native-packaged-self-hosting": "native-packaged-self-hosting";
+        "classification-airlocks": "classification-airlocks";
+        "regulated-workloads": "regulated-workloads";
+        "cross-run-memory": "cross-run-memory";
+        "authored-orchestration": "authored-orchestration";
+        "mcp-work-entrypoints": "mcp-work-entrypoints";
+        "mcp-imported-tools": "mcp-imported-tools";
+        "source-local-read-only": "source-local-read-only";
+        "document-pdf-extraction": "document-pdf-extraction";
+        "fair-cell-scheduling": "fair-cell-scheduling";
+        "sequential-sampled-validation": "sequential-sampled-validation";
+        "context-feature-cache": "context-feature-cache";
+        "content-defined-chunking": "content-defined-chunking";
+        "attention-admission": "attention-admission";
+        "gateway-signed-webhook": "gateway-signed-webhook";
+        "gateway-interactive-messaging": "gateway-interactive-messaging";
+        "workspace-binding-profiles": "workspace-binding-profiles";
+        "automatic-run-recovery": "automatic-run-recovery";
+        "open-goal-execution": "open-goal-execution";
+        "operator-pause-and-budget": "operator-pause-and-budget";
+        "run-fork": "run-fork";
+        "model-image-input": "model-image-input";
+        "workspace-exec": "workspace-exec";
+        "browser-workspace": "browser-workspace";
+        "hierarchical-context": "hierarchical-context";
+        "reversible-http-effect-dispatch": "reversible-http-effect-dispatch";
+        "web-search": "web-search";
+        "several-cells-one-database": "several-cells-one-database";
+        "sandbox-portable-component": "sandbox-portable-component";
+        "sandbox-isolated-production": "sandbox-isolated-production";
+    }>>;
+    requirements: z.ZodArray<z.ZodString>;
+    vectors: z.ZodArray<z.ZodString>;
+}, z.core.$strict>;
+export type ProfileNamedExclusion = z.infer<typeof ProfileNamedExclusionSchema>;
 export declare const ProfileCapabilityManifestSchema: z.ZodObject<{
     schema: z.ZodLiteral<"zero-ar-profile-capability-manifest/1">;
     manifest_id: z.ZodString;
@@ -145,6 +236,7 @@ export declare const ProfileCapabilityManifestSchema: z.ZodObject<{
     }>;
     components: z.ZodObject<{
         required: z.ZodArray<z.ZodEnum<{
+            memory: "memory";
             store: "store";
             migration: "migration";
             queue: "queue";
@@ -153,12 +245,12 @@ export declare const ProfileCapabilityManifestSchema: z.ZodObject<{
             tool_host: "tool_host";
             validator_host: "validator_host";
             authority: "authority";
-            memory: "memory";
             orchestration: "orchestration";
             effect: "effect";
             mcp: "mcp";
         }>>;
         health_probes: z.ZodArray<z.ZodEnum<{
+            memory: "memory";
             store: "store";
             migration: "migration";
             queue: "queue";
@@ -167,7 +259,6 @@ export declare const ProfileCapabilityManifestSchema: z.ZodObject<{
             tool_host: "tool_host";
             validator_host: "validator_host";
             authority: "authority";
-            memory: "memory";
             orchestration: "orchestration";
             effect: "effect";
             mcp: "mcp";
@@ -237,6 +328,8 @@ export declare const ProfileCapabilityManifestSchema: z.ZodObject<{
             "reversible-http-effect-dispatch": "reversible-http-effect-dispatch";
             "web-search": "web-search";
             "several-cells-one-database": "several-cells-one-database";
+            "sandbox-portable-component": "sandbox-portable-component";
+            "sandbox-isolated-production": "sandbox-isolated-production";
         }>;
         state: z.ZodEnum<{
             supported: "supported";
@@ -245,8 +338,8 @@ export declare const ProfileCapabilityManifestSchema: z.ZodObject<{
         }>;
         summary: z.ZodString;
         refusal_point: z.ZodEnum<{
-            "profile-compilation": "profile-compilation";
             publication: "publication";
+            "profile-compilation": "profile-compilation";
             registration: "registration";
             intake: "intake";
             route: "route";
@@ -256,6 +349,94 @@ export declare const ProfileCapabilityManifestSchema: z.ZodObject<{
         requirements: z.ZodArray<z.ZodString>;
         vectors: z.ZodArray<z.ZodString>;
     }, z.core.$strict>>;
+    named_exclusions: z.ZodOptional<z.ZodArray<z.ZodObject<{
+        id: z.ZodEnum<{
+            "classification-airlocks": "classification-airlocks";
+            "firecracker-environment": "firecracker-environment";
+            "apptainer-environment": "apptainer-environment";
+            "openai-agents-environment": "openai-agents-environment";
+            "together-provider": "together-provider";
+            "fireworks-provider": "fireworks-provider";
+            "litellm-provider": "litellm-provider";
+            "hosted-aggregators": "hosted-aggregators";
+            "signed-base-images": "signed-base-images";
+            "warm-pool": "warm-pool";
+            "channel-ingress-email": "channel-ingress-email";
+            "cloudflare-environment": "cloudflare-environment";
+            "aggregator-trigger-ingress": "aggregator-trigger-ingress";
+            "network-sources": "network-sources";
+        }>;
+        drift: z.ZodString;
+        summary: z.ZodString;
+        capabilities: z.ZodArray<z.ZodEnum<{
+            "local-lite": "local-lite";
+            "hosted-postgresql-service": "hosted-postgresql-service";
+            "transformation-volume-reference-pack": "transformation-volume-reference-pack";
+            "provider-openai": "provider-openai";
+            "provider-anthropic": "provider-anthropic";
+            "provider-openrouter": "provider-openrouter";
+            "provider-together": "provider-together";
+            "provider-fireworks": "provider-fireworks";
+            "aggregator-composio-observation": "aggregator-composio-observation";
+            "aggregator-merge-observation": "aggregator-merge-observation";
+            "restricted-effect-plane-attachment": "restricted-effect-plane-attachment";
+            "environment-process": "environment-process";
+            "environment-oci": "environment-oci";
+            "environment-ssh": "environment-ssh";
+            "environment-firecracker": "environment-firecracker";
+            "environment-openai-agents": "environment-openai-agents";
+            "environment-apptainer": "environment-apptainer";
+            "full-cell-docker-linux": "full-cell-docker-linux";
+            "canonical-log": "canonical-log";
+            "quality-plane": "quality-plane";
+            artifacts: "artifacts";
+            suspension: "suspension";
+            "honest-completion": "honest-completion";
+            "published-skills": "published-skills";
+            "runtime-local-tools": "runtime-local-tools";
+            "author-defined-tools": "author-defined-tools";
+            "progressive-tool-disclosure": "progressive-tool-disclosure";
+            "effect-proposal-tools": "effect-proposal-tools";
+            "unattended-aggregator-mutations": "unattended-aggregator-mutations";
+            "dynamic-authority": "dynamic-authority";
+            "production-effect-dispatch": "production-effect-dispatch";
+            "host-target-effect-dispatch": "host-target-effect-dispatch";
+            "research-reference-pack": "research-reference-pack";
+            "video-reference-pack": "video-reference-pack";
+            "native-packaged-self-hosting": "native-packaged-self-hosting";
+            "classification-airlocks": "classification-airlocks";
+            "regulated-workloads": "regulated-workloads";
+            "cross-run-memory": "cross-run-memory";
+            "authored-orchestration": "authored-orchestration";
+            "mcp-work-entrypoints": "mcp-work-entrypoints";
+            "mcp-imported-tools": "mcp-imported-tools";
+            "source-local-read-only": "source-local-read-only";
+            "document-pdf-extraction": "document-pdf-extraction";
+            "fair-cell-scheduling": "fair-cell-scheduling";
+            "sequential-sampled-validation": "sequential-sampled-validation";
+            "context-feature-cache": "context-feature-cache";
+            "content-defined-chunking": "content-defined-chunking";
+            "attention-admission": "attention-admission";
+            "gateway-signed-webhook": "gateway-signed-webhook";
+            "gateway-interactive-messaging": "gateway-interactive-messaging";
+            "workspace-binding-profiles": "workspace-binding-profiles";
+            "automatic-run-recovery": "automatic-run-recovery";
+            "open-goal-execution": "open-goal-execution";
+            "operator-pause-and-budget": "operator-pause-and-budget";
+            "run-fork": "run-fork";
+            "model-image-input": "model-image-input";
+            "workspace-exec": "workspace-exec";
+            "browser-workspace": "browser-workspace";
+            "hierarchical-context": "hierarchical-context";
+            "reversible-http-effect-dispatch": "reversible-http-effect-dispatch";
+            "web-search": "web-search";
+            "several-cells-one-database": "several-cells-one-database";
+            "sandbox-portable-component": "sandbox-portable-component";
+            "sandbox-isolated-production": "sandbox-isolated-production";
+        }>>;
+        requirements: z.ZodArray<z.ZodString>;
+        vectors: z.ZodArray<z.ZodString>;
+    }, z.core.$strict>>>;
 }, z.core.$strict>;
 export type ProfileCapabilityManifest = z.infer<typeof ProfileCapabilityManifestSchema>;
 export declare const ProfileCapabilitySummarySchema: z.ZodObject<{
@@ -331,6 +512,8 @@ export declare const ProfileCapabilitySummarySchema: z.ZodObject<{
         "reversible-http-effect-dispatch": "reversible-http-effect-dispatch";
         "web-search": "web-search";
         "several-cells-one-database": "several-cells-one-database";
+        "sandbox-portable-component": "sandbox-portable-component";
+        "sandbox-isolated-production": "sandbox-isolated-production";
     }>>;
     conditional: z.ZodArray<z.ZodObject<{
         capability: z.ZodEnum<{
@@ -396,10 +579,12 @@ export declare const ProfileCapabilitySummarySchema: z.ZodObject<{
             "reversible-http-effect-dispatch": "reversible-http-effect-dispatch";
             "web-search": "web-search";
             "several-cells-one-database": "several-cells-one-database";
+            "sandbox-portable-component": "sandbox-portable-component";
+            "sandbox-isolated-production": "sandbox-isolated-production";
         }>;
         refusal_point: z.ZodEnum<{
-            "profile-compilation": "profile-compilation";
             publication: "publication";
+            "profile-compilation": "profile-compilation";
             registration: "registration";
             intake: "intake";
             route: "route";
@@ -472,10 +657,12 @@ export declare const ProfileCapabilitySummarySchema: z.ZodObject<{
             "reversible-http-effect-dispatch": "reversible-http-effect-dispatch";
             "web-search": "web-search";
             "several-cells-one-database": "several-cells-one-database";
+            "sandbox-portable-component": "sandbox-portable-component";
+            "sandbox-isolated-production": "sandbox-isolated-production";
         }>;
         refusal_point: z.ZodEnum<{
-            "profile-compilation": "profile-compilation";
             publication: "publication";
+            "profile-compilation": "profile-compilation";
             registration: "registration";
             intake: "intake";
             route: "route";
@@ -485,6 +672,7 @@ export declare const ProfileCapabilitySummarySchema: z.ZodObject<{
         summary: z.ZodString;
     }, z.core.$strict>>;
     required_components: z.ZodArray<z.ZodEnum<{
+        memory: "memory";
         store: "store";
         migration: "migration";
         queue: "queue";
@@ -493,12 +681,12 @@ export declare const ProfileCapabilitySummarySchema: z.ZodObject<{
         tool_host: "tool_host";
         validator_host: "validator_host";
         authority: "authority";
-        memory: "memory";
         orchestration: "orchestration";
         effect: "effect";
         mcp: "mcp";
     }>>;
     health_probes: z.ZodArray<z.ZodEnum<{
+        memory: "memory";
         store: "store";
         migration: "migration";
         queue: "queue";
@@ -507,7 +695,6 @@ export declare const ProfileCapabilitySummarySchema: z.ZodObject<{
         tool_host: "tool_host";
         validator_host: "validator_host";
         authority: "authority";
-        memory: "memory";
         orchestration: "orchestration";
         effect: "effect";
         mcp: "mcp";
@@ -528,7 +715,11 @@ export declare function profileCapabilityManifestFor(profile: Profile): ProfileC
 export declare function profileCapabilityManifestRef(manifest: ProfileCapabilityManifest): string;
 export declare function profileCapabilitySummary(manifest: ProfileCapabilityManifest): ProfileCapabilitySummary;
 export declare function profileCapabilitySummaryFor(profile: Profile): ProfileCapabilitySummary;
+export declare function namedExclusionLines(manifest: ProfileCapabilityManifest): string[];
 export declare function profileGuaranteeExclusions(profile: Profile): string[];
+export declare function releaseExclusion(id: ReleaseExclusion): ProfileNamedExclusion;
+export declare function modelProviderProfileExclusion(profile: ModelProviderProfile): ProfileNamedExclusion | undefined;
+export declare function releaseExclusionCovering(capability: ProfileCapability): ProfileNamedExclusion | undefined;
 export declare function cellGuaranteeExclusionLines(exclusions: readonly CellGuaranteeExclusion[]): string[];
 export declare function compileProfileCapabilityManifest(value: unknown, options?: CompileOptions): ProfileCapabilityManifest;
 export declare function assertProfileCapabilitySupported(manifest: ProfileCapabilityManifest, capability: ProfileCapability, boundary?: ProfileCapabilityRefusalPoint): ProfileCapabilityEntry;

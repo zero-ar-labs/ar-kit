@@ -235,9 +235,20 @@ function inputRequests(inputs) {
 }
 function callToolResult(result, position, generatedAt) {
     const assurance = assuranceEnvelopeFromRunResult({ result, canonical_position: position, generated_at: generatedAt });
-    const succeeded = assurance.completion_class === 'verified';
+    const reversals = result.reversals ?? [];
+    const reversedWhole = reversals.some((reversal) => reversal.scope === 'run');
+    const withdrawn = result.replay_withdrawn;
+    const succeeded = assurance.completion_class === 'verified' && !reversedWhole && !withdrawn;
     const task = `task_run_${result.run_id.slice(4)}`;
-    const summary = `Zero-AR completion class: ${assurance.completion_class}. ${result.verdict_reason ?? 'No additional verdict reason was recorded.'}`;
+    const reversalText = reversals.length === 0
+        ? ''
+        : reversedWhole
+            ? ' A person later reversed the whole result; the verdict above no longer stands.'
+            : ` A person later reversed items ${reversals.flatMap((reversal) => reversal.item_ids).slice(0, 10).join(', ')}; the rest stands as verified.`;
+    const withdrawalText = withdrawn
+        ? ` This run replayed the decision of run ${withdrawn.source_run_id}, which ${withdrawn.reason === 'source-reversed' ? 'a person later reversed' : 'is no longer in this store'}; the verdict above no longer stands.`
+        : '';
+    const summary = `Zero-AR completion class: ${assurance.completion_class}. ${result.verdict_reason ?? 'No additional verdict reason was recorded.'}${reversalText}${withdrawalText}`;
     return {
         content: [
             { type: 'text', text: summary },

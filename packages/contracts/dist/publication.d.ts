@@ -3,8 +3,8 @@ export declare const PublicationDeclarationEntrySchema: z.ZodObject<{
     kind: z.ZodEnum<{
         procedure: "procedure";
         tool: "tool";
-        "task-contract": "task-contract";
         agent: "agent";
+        "task-contract": "task-contract";
         validator: "validator";
         "domain-pack": "domain-pack";
         posture: "posture";
@@ -38,8 +38,8 @@ export declare const PublicationBundleManifestSchema: z.ZodObject<{
     root_kind: z.ZodEnum<{
         procedure: "procedure";
         tool: "tool";
-        "task-contract": "task-contract";
         agent: "agent";
+        "task-contract": "task-contract";
         validator: "validator";
         "domain-pack": "domain-pack";
         posture: "posture";
@@ -51,8 +51,8 @@ export declare const PublicationBundleManifestSchema: z.ZodObject<{
         kind: z.ZodEnum<{
             procedure: "procedure";
             tool: "tool";
-            "task-contract": "task-contract";
             agent: "agent";
+            "task-contract": "task-contract";
             validator: "validator";
             "domain-pack": "domain-pack";
             posture: "posture";
@@ -138,8 +138,8 @@ export declare const PublicationReceiptSchema: z.ZodObject<{
     root_kind: z.ZodEnum<{
         procedure: "procedure";
         tool: "tool";
-        "task-contract": "task-contract";
         agent: "agent";
+        "task-contract": "task-contract";
         validator: "validator";
         "domain-pack": "domain-pack";
         posture: "posture";
@@ -179,8 +179,8 @@ export declare const PublicationSessionRequestSchema: z.ZodObject<{
         root_kind: z.ZodEnum<{
             procedure: "procedure";
             tool: "tool";
-            "task-contract": "task-contract";
             agent: "agent";
+            "task-contract": "task-contract";
             validator: "validator";
             "domain-pack": "domain-pack";
             posture: "posture";
@@ -192,8 +192,8 @@ export declare const PublicationSessionRequestSchema: z.ZodObject<{
             kind: z.ZodEnum<{
                 procedure: "procedure";
                 tool: "tool";
-                "task-contract": "task-contract";
                 agent: "agent";
+                "task-contract": "task-contract";
                 validator: "validator";
                 "domain-pack": "domain-pack";
                 posture: "posture";
@@ -281,8 +281,8 @@ export declare const PublicationViewSchema: z.ZodObject<{
         root_kind: z.ZodEnum<{
             procedure: "procedure";
             tool: "tool";
-            "task-contract": "task-contract";
             agent: "agent";
+            "task-contract": "task-contract";
             validator: "validator";
             "domain-pack": "domain-pack";
             posture: "posture";
@@ -430,8 +430,8 @@ export declare const PublicationExportFrameSchema: z.ZodDiscriminatedUnion<[z.Zo
         root_kind: z.ZodEnum<{
             procedure: "procedure";
             tool: "tool";
-            "task-contract": "task-contract";
             agent: "agent";
+            "task-contract": "task-contract";
             validator: "validator";
             "domain-pack": "domain-pack";
             posture: "posture";
@@ -443,8 +443,8 @@ export declare const PublicationExportFrameSchema: z.ZodDiscriminatedUnion<[z.Zo
             kind: z.ZodEnum<{
                 procedure: "procedure";
                 tool: "tool";
-                "task-contract": "task-contract";
                 agent: "agent";
+                "task-contract": "task-contract";
                 validator: "validator";
                 "domain-pack": "domain-pack";
                 posture: "posture";
@@ -515,8 +515,8 @@ export declare const PublicationImportOutcomeSchema: z.ZodObject<{
         root_kind: z.ZodEnum<{
             procedure: "procedure";
             tool: "tool";
-            "task-contract": "task-contract";
             agent: "agent";
+            "task-contract": "task-contract";
             validator: "validator";
             "domain-pack": "domain-pack";
             posture: "posture";

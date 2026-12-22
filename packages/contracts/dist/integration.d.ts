@@ -1,6 +1,10 @@
 import { z } from 'zod';
 import type { ProcedureManifest } from './publication.js';
 export declare const POLICY_SKILL_WINDOW_DEFAULT_SHARE_PPM = 100000;
+export declare const HUMAN_INPUT_WINDOW_DEFAULT_SHARE_PPM = 100000;
+export declare const HUMAN_INPUT_SHARE_MIN_PPM = 10000;
+export declare const HUMAN_INPUT_SHARE_MAX_PPM = 500000;
+export declare const HUMAN_INPUT_DIGEST_CHARS = 280;
 export declare function publishedSkillInstructions(procedure: {
     ref: string;
     name: string;

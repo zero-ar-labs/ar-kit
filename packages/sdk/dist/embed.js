@@ -84,6 +84,12 @@ export class RunHandle {
     amendBudgets(add, reason, idempotency_key = makeId('ctl')) {
         return this.client.amendBudgets(this.id, { idempotency_key, add, ...(reason ? { reason } : {}) });
     }
+    reverse(reversal, idempotency_key = makeId('ctl')) {
+        return this.client.reverseVerification(this.id, { idempotency_key, ...reversal });
+    }
+    replayDecision(binding, idempotency_key = makeId('ctl')) {
+        return this.client.replayVerifiedRun(this.id, { idempotency_key, ...binding });
+    }
     requestCapability(request) {
         return this.client.requestCapabilityAdmission(this.id, request);
     }

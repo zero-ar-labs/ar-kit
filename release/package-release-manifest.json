@@ -1,12 +1,12 @@
 {
-  "schema": "zero-ar-package-release-manifest/v3",
+  "schema": "zero-ar-package-release-manifest/v4",
   "product": {
     "display_name": "Zero-AR",
     "slug": "zero-ar",
     "package_scope": "@zero-ar"
   },
   "source": {
-    "commit": "d7adde6df9d56b94575c3a2d0bdf09d867777785",
+    "commit": "5866593a70b5514373e680e4aa220d3f8eacf26d",
     "repository": {
       "provider": "github",
       "organization": "zero-ar-labs",
@@ -32,10 +32,10 @@
     "plan_ref": "sha256:88d68178dfa58fa76bbc011a8a5f942a0685b48dc817f513ddade8926615dd74"
   },
   "external_evidence": {
-    "report_ref": "sha256:7ce2bce66d83bcb30adc53cd1348a1986538823a4de36fa42e498e774664e6e0",
+    "report_ref": "sha256:b0224ff913951d26ad2926d40362b950a5d1fc99df6ca53f04e109d8f1f18ada",
     "campaign_comparison_ref": null,
-    "publication_ref": "sha256:7084e2bb419e57c3afa19262f4cf2951f51c67d19e615cfa6d221e9d55b08839",
-    "local_campaign_manifest_ref": "sha256:c8aec2b52f7607f8ca550ddff9d78825b50bc853161e619d79d4e0162db0d0ae",
+    "publication_ref": "sha256:0b3199427c1466af1c14aea6b0537bec1d7f4441453ea7a2b1ce26b06af5c6c0",
+    "local_campaign_manifest_ref": "sha256:cbebbf0e829e7f201fb92411243d769081f0dff55f26dde5e216f4c20d7b8b99",
     "ci_campaign_manifest_ref": null,
     "report_path": "docs/zero-ar-external-evidence-report.md",
     "comparison_path": "governance/evidence/campaign-comparison.json",
@@ -43,30 +43,33 @@
     "storage": {
       "provider": "github-release-asset",
       "repository": "https://github.com/zero-ar-labs/zero-ar",
-      "source_commit": "d7adde6df9d56b94575c3a2d0bdf09d867777785",
-      "release_tag": "zero-ar-external-evidence-d7adde6df9d56b94575c3a2d0bdf09d867777785",
-      "asset_name": "zero-ar-external-evidence-publication-d7adde6df9d56b94575c3a2d0bdf09d867777785-71465932b6e50f5dd242f630038c0947392e453d1202c034405ad94b3bbd9742.json",
-      "content_digest": "sha256:71465932b6e50f5dd242f630038c0947392e453d1202c034405ad94b3bbd9742"
+      "source_commit": "5866593a70b5514373e680e4aa220d3f8eacf26d",
+      "release_tag": "zero-ar-external-evidence-5866593a70b5514373e680e4aa220d3f8eacf26d",
+      "asset_name": "zero-ar-external-evidence-publication-5866593a70b5514373e680e4aa220d3f8eacf26d-df65e5ea0966d097c067a049b1171c00d3807ce26500730afa73f7d582c5c6a6.json",
+      "content_digest": "sha256:df65e5ea0966d097c067a049b1171c00d3807ce26500730afa73f7d582c5c6a6"
     }
   },
   "live_provider_evidence": {
-    "publication_ref": "sha256:d24328703ba5e6bb6fe09184c07f6c0600ae9b6be0d027faf6224e30d90a03a7",
-    "workflow_run_ref": "local://live-providers/d7adde6df9d56b94575c3a2d0bdf09d867777785/2026-10-27T05:02:38Z",
+    "publication_ref": "sha256:a0d2df34fc0831df4b287371970796ec27124481fe393fbdcb0b26b397f74b8a",
+    "workflow_run_ref": "local://live-providers/5866593a70b5514373e680e4aa220d3f8eacf26d/2026-12-22T00:02:54Z",
     "provider_report_refs": {
       "openai": {
-        "model": "sha256:7ab23aa27581067e3b293e3deafae8d39047b1d0662d4d63a86e164a73046a9b",
-        "source": "sha256:9e89d9799ce5922f56313a8f1660d55736bf1033525ded898dc1d9da8ada3e0b"
+        "model": "sha256:4400562ce361a07891ca67cb9f4cbfb6e504c892ca21c347bf239b036a35512a",
+        "source": "sha256:9a9e2a109dff58884d2f46bead31a8de90672b457f084cb481a0fe488f3555f2"
       },
       "anthropic": {
-        "model": "sha256:1e185b85452e8414d7bf434b3a3efe034ba83d24d3d4fe15959f1e068865a2ca",
-        "source": "sha256:bdd2218ac05ef942c12d7c5822f2d08fe861e8ea334ad2959eebcedee5598cbc"
+        "model": "sha256:2f249135f5ba880a92b333a1d258e52bc1e0573d44ba67888a8b9fc60a60532a",
+        "source": "sha256:e5b718e9369c3d0d3f876d14f9f09f48c36c5785621674ae787856f80b0b9187"
+      },
+      "openrouter": {
+        "model": "sha256:3fde73432a1ae92ac497b3861b6421697f11aec17d1b62e02dfb50429a7e6dd9",
+        "source": null
       }
     },
     "web_report_refs": {
-      "parallel": "sha256:8eeb5644dd31b86851f53ed19d1c0b5c76a6d01245861a8b7eed32f5193b9450"
+      "parallel": "sha256:6eb22a2a89f865ee93b316709581c837a45a0537f1b23be7045efc9624e5b22a"
     },
     "deferred_providers": [
-      "openrouter",
       "together",
       "fireworks"
     ],
@@ -74,10 +77,10 @@
     "storage": {
       "provider": "github-release-asset",
       "repository": "https://github.com/zero-ar-labs/zero-ar",
-      "source_commit": "d7adde6df9d56b94575c3a2d0bdf09d867777785",
-      "release_tag": "zero-ar-external-evidence-d7adde6df9d56b94575c3a2d0bdf09d867777785",
-      "asset_name": "zero-ar-live-provider-publication-d7adde6df9d56b94575c3a2d0bdf09d867777785-9b0cf15f8bb7d6e42b9dc4d9d92191ac8f3f898cfb956209c7f1c66e2f69831f.json",
-      "content_digest": "sha256:9b0cf15f8bb7d6e42b9dc4d9d92191ac8f3f898cfb956209c7f1c66e2f69831f"
+      "source_commit": "5866593a70b5514373e680e4aa220d3f8eacf26d",
+      "release_tag": "zero-ar-external-evidence-5866593a70b5514373e680e4aa220d3f8eacf26d",
+      "asset_name": "zero-ar-live-provider-publication-5866593a70b5514373e680e4aa220d3f8eacf26d-d5047a6452df3eb3692f38bd49378051b40ed105b29df8f909145b95c36cd700.json",
+      "content_digest": "sha256:d5047a6452df3eb3692f38bd49378051b40ed105b29df8f909145b95c36cd700"
     }
   },
   "openapi": {
@@ -85,15 +88,15 @@
     "export_subpath": "./openapi",
     "path": "openapi/zero-ar-v1.openapi.json",
     "contract_version": "v1",
-    "sha256": "3188d71674898fa6e2c52d9a6ee587a18e7ce352f6e076507fbda2d3e034c574",
-    "source_revision": "d7adde6df9d56b94575c3a2d0bdf09d867777785"
+    "sha256": "c8773ed01938ac81a0279b20d7d1a7dd2b5907341178a8bab75552df30502202",
+    "source_revision": "5866593a70b5514373e680e4aa220d3f8eacf26d"
   },
   "packages": [
     {
       "name": "@zero-ar/contracts",
       "workspace_path": "packages/contracts",
-      "version": "0.6.0",
-      "manifest_ref": "sha256:69cf139186fb4c375e7322ca48ef25f7e1435bd7a452a06396a7508158749dbf",
+      "version": "0.7.0",
+      "manifest_ref": "sha256:7be6094fe70eb2dded65c8c9f6d7268019fcffbd5a77d578e6752e205e1f9117",
       "repository": {
         "type": "git",
         "url": "git+https://github.com/zero-ar-labs/ar-kit.git",
@@ -123,8 +126,8 @@
     {
       "name": "@zero-ar/client",
       "workspace_path": "packages/client",
-      "version": "0.6.0",
-      "manifest_ref": "sha256:a50a9848f3971af26c3aaffd12a443c9ce59e25640cd1ea31df3dbeb872533e7",
+      "version": "0.7.0",
+      "manifest_ref": "sha256:e825051a61112effadbd7c4e427b04f75b5445a4bde844f70e11c14f269445fd",
       "repository": {
         "type": "git",
         "url": "git+https://github.com/zero-ar-labs/ar-kit.git",
@@ -156,8 +159,8 @@
     {
       "name": "@zero-ar/validator-kit",
       "workspace_path": "packages/validator-kit",
-      "version": "0.6.0",
-      "manifest_ref": "sha256:549c3feb0c1743feac791a27e35a42c3530035343d2160c2ca590f7bef7603d7",
+      "version": "0.7.0",
+      "manifest_ref": "sha256:96b5c8d2b544d2a6d8d43b334dc37e1a627bd703dd21ca02c8c2dd374c0ba897",
       "repository": {
         "type": "git",
         "url": "git+https://github.com/zero-ar-labs/ar-kit.git",
@@ -187,8 +190,8 @@
     {
       "name": "@zero-ar/sdk",
       "workspace_path": "packages/sdk",
-      "version": "0.6.0",
-      "manifest_ref": "sha256:5e30fb832f8b24d7d7248cf3b799a66e151809e235fdb73cb8137f67963a50e7",
+      "version": "0.7.0",
+      "manifest_ref": "sha256:6874170ed3a41bd8122ee7fc3ad15dcf41083e7dad3f1608ec138c891f6486d1",
       "repository": {
         "type": "git",
         "url": "git+https://github.com/zero-ar-labs/ar-kit.git",
@@ -218,8 +221,8 @@
     {
       "name": "@zero-ar/cli",
       "workspace_path": "apps/cli",
-      "version": "0.6.0",
-      "manifest_ref": "sha256:603d1e9c2a20ab5565b65a08254887de40c57d316ad7b9dbf10819fcb9e2057e",
+      "version": "0.7.0",
+      "manifest_ref": "sha256:26b58bf7e17c4e694f90416514f6abace184824279dcab1512e2b2c5dd7a69bb",
       "repository": {
         "type": "git",
         "url": "git+https://github.com/zero-ar-labs/ar-kit.git",
@@ -257,8 +260,8 @@
     {
       "name": "@zero-ar/conformance",
       "workspace_path": "packages/conformance",
-      "version": "0.6.0",
-      "manifest_ref": "sha256:a5dab69ee7a2e93c55cfd53d676d94109f5eb3ada63992682a2f236c358942f5",
+      "version": "0.7.0",
+      "manifest_ref": "sha256:5ab40b98979b62ed98acddcc4a7c6cdb899efe623ae7a344708f023d61261846",
       "repository": {
         "type": "git",
         "url": "git+https://github.com/zero-ar-labs/ar-kit.git",
@@ -295,8 +298,8 @@
     {
       "name": "@zero-ar/tool-kit",
       "workspace_path": "packages/tool-kit",
-      "version": "0.6.0",
-      "manifest_ref": "sha256:df5c1121da46bcdb8c479554abfe4438155547c65e196991dc4e065d2bf4ccaa",
+      "version": "0.7.0",
+      "manifest_ref": "sha256:a2d63eccc8695a27307e9a155662ae38857e1d301145e44dd3ae7ecb2a02ceaf",
       "repository": {
         "type": "git",
         "url": "git+https://github.com/zero-ar-labs/ar-kit.git",
@@ -326,8 +329,8 @@
     {
       "name": "@zero-ar/mcp",
       "workspace_path": "packages/mcp",
-      "version": "0.6.0",
-      "manifest_ref": "sha256:35d0d5987b6dcb0a1ebdf117e884abd9eb7ce96389ba16a549fe020e8cbe9233",
+      "version": "0.7.0",
+      "manifest_ref": "sha256:300137f545ff6510eedb1cd72c7eda27dd4bc3ddbd0437500b27a61366f2c795",
       "repository": {
         "type": "git",
         "url": "git+https://github.com/zero-ar-labs/ar-kit.git",
@@ -357,8 +360,8 @@
     {
       "name": "@zero-ar/testkit",
       "workspace_path": "packages/testkit",
-      "version": "0.6.0",
-      "manifest_ref": "sha256:b83a3fd4455bab2aac2a51c9e927c3905b95ebe0bf94deee02692e3e653c427e",
+      "version": "0.7.0",
+      "manifest_ref": "sha256:fb4097ea7cfb7e2560a44eb69a1cfb776bc342f4fe630c94ea008ea12fea0cbd",
       "repository": {
         "type": "git",
         "url": "git+https://github.com/zero-ar-labs/ar-kit.git",
@@ -386,5 +389,5 @@
       }
     }
   ],
-  "package_set_ref": "sha256:28ea4e52cb42e8e4e2433031520407704dbaec1d39f0a55acc8ae7334386c1cb"
+  "package_set_ref": "sha256:da70c46aaa818e44f6f63df60039e9c696e3dfea1d9867f9a9e51d321a696d19"
 }

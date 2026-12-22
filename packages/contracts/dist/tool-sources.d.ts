@@ -147,6 +147,7 @@ export declare const ToolSourceToolEntrySchema: z.ZodObject<{
     annotations: z.ZodOptional<z.ZodRecord<z.ZodString, z.ZodUnknown>>;
     tool_entry_ref: z.ZodString;
     source_ref: z.ZodString;
+    snapshot_ref: z.ZodString;
     imported_name: z.ZodString;
     binding_ref: z.ZodNullable<z.ZodString>;
     operation_class: z.ZodNullable<z.ZodType<"observation" | "effect-proposal", unknown, z.core.$ZodTypeInternals<"observation" | "effect-proposal", unknown>>>;
@@ -179,6 +180,7 @@ export declare const ToolSourceCatalogueSchema: z.ZodObject<{
         annotations: z.ZodOptional<z.ZodRecord<z.ZodString, z.ZodUnknown>>;
         tool_entry_ref: z.ZodString;
         source_ref: z.ZodString;
+        snapshot_ref: z.ZodString;
         imported_name: z.ZodString;
         binding_ref: z.ZodNullable<z.ZodString>;
         operation_class: z.ZodNullable<z.ZodType<"observation" | "effect-proposal", unknown, z.core.$ZodTypeInternals<"observation" | "effect-proposal", unknown>>>;
@@ -245,6 +247,7 @@ export declare const ToolSourceEnablementSchema: z.ZodObject<{
         annotations: z.ZodOptional<z.ZodRecord<z.ZodString, z.ZodUnknown>>;
         tool_entry_ref: z.ZodString;
         source_ref: z.ZodString;
+        snapshot_ref: z.ZodString;
         imported_name: z.ZodString;
         binding_ref: z.ZodNullable<z.ZodString>;
         operation_class: z.ZodNullable<z.ZodType<"observation" | "effect-proposal", unknown, z.core.$ZodTypeInternals<"observation" | "effect-proposal", unknown>>>;

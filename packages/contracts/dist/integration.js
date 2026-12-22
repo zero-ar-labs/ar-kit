@@ -6,6 +6,10 @@ const name = z.string().regex(/^[a-z][a-z0-9-]*(\.[a-z][a-z0-9-]*)*$/, 'expected
 const version = z.string().regex(/^\d+\.\d+\.\d+$/, 'expected semantic versioning');
 const count = z.number().int().nonnegative();
 export const POLICY_SKILL_WINDOW_DEFAULT_SHARE_PPM = 100_000;
+export const HUMAN_INPUT_WINDOW_DEFAULT_SHARE_PPM = 100_000;
+export const HUMAN_INPUT_SHARE_MIN_PPM = 10_000;
+export const HUMAN_INPUT_SHARE_MAX_PPM = 500_000;
+export const HUMAN_INPUT_DIGEST_CHARS = 280;
 export function publishedSkillInstructions(procedure) {
     return `\n\nPublished skill ${procedure.name} ${procedure.version} (${procedure.ref}):\n\n${procedure.instructions}`;
 }

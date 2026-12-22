@@ -9,11 +9,11 @@ var __rewriteRelativeImportExtension = (this && this.__rewriteRelativeImportExte
 import { existsSync, lstatSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { basename, dirname, join, relative, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { BindingProfileSchema, DomainPackSchema, MACHINE_PREDICATE, MemoryBindingSchema, MEMORY_CLASSIFICATIONS, SubRunPolicySchema, SKILL_ACTIVATION_POLICIES, POLICY_SKILL_WINDOW_DEFAULT_SHARE_PPM, OPERATION_CLASSES, PostureSchema, TRUST_TIERS, TaskContractSchema, VALIDATOR_CLASSES, VALIDATOR_OUTCOMES, canonicalJson, contentHash, productSourceApiVersionReadable, refuse, spanHash, } from '@zero-ar/contracts';
-import { ProcedureManifestSchema, PublicationBundleManifestSchema } from '@zero-ar/contracts';
+import { BindingProfileSchema, DomainPackSchema, MACHINE_PREDICATE, MemoryBindingSchema, MEMORY_CLASSIFICATIONS, SubRunPolicySchema, ObservationWaitPermissionSchema, SKILL_ACTIVATION_POLICIES, POLICY_SKILL_WINDOW_DEFAULT_SHARE_PPM, OPERATION_CLASSES, PostureSchema, TOOL_DESTINATIONS_MAX, TRUST_TIERS, TaskContractSchema, VALIDATOR_CLASSES, VALIDATOR_OUTCOMES, canonicalJson, contentHash, isToolDestinationName, productSourceApiVersionReadable, refuse, spanHash, } from '@zero-ar/contracts';
+import { PUBLIC_RELEASE_VERSION, ProcedureManifestSchema, PublicationBundleManifestSchema } from '@zero-ar/contracts';
 import { admitCatalogueEntry, catalogueDefaults, compileVerificationPlan, defineCatalogueEntry, verificationCheckpointInputForContract } from '@zero-ar/validator-kit';
 import { publicationSkillWarnings } from "./publication-skill-sizing.js";
-const COMPILER = { name: '@zero-ar/sdk', version: '0.5.0', canonicalization: 'canonical-json-1' };
+const COMPILER = { name: '@zero-ar/sdk', version: PUBLIC_RELEASE_VERSION, canonicalization: 'canonical-json-1' };
 async function parseYaml(text) {
     let parser;
     try {
@@ -151,6 +151,55 @@ async function frontmatterDocument(path) {
     }
     return (await parseYaml(text.slice(4, boundary)));
 }
+const AGENT_SPEC_FIELDS = [
+    'instructions', 'model', 'model_fallback_set', 'sub_runs', 'observation_wait', 'tools', 'procedures', 'skills', 'task_contract',
+    'validators', 'posture', 'semantic_declarations', 'domain_pack', 'memory', 'binding_profiles', 'workspace', 'overrides',
+];
+const AGENT_WORKSPACE_FIELDS = ['mounts'];
+const AGENT_MOUNT_FIELDS = ['binding_profile', 'operations'];
+const AGENT_OVERRIDE_FIELDS = ['models', 'tools', 'workspace_operations'];
+function nearestField(field, known) {
+    const distance = (left, right) => {
+        let previous = Array.from({ length: right.length + 1 }, (_, index) => index);
+        for (let row = 1; row <= left.length; row += 1) {
+            const current = [row];
+            for (let column = 1; column <= right.length; column += 1) {
+                current[column] = Math.min(previous[column] + 1, current[column - 1] + 1, previous[column - 1] + (left[row - 1] === right[column - 1] ? 0 : 1));
+            }
+            previous = current;
+        }
+        return previous[right.length];
+    };
+    const close = known.filter((candidate) => distance(field, candidate) <= 2);
+    return close.length === 1 ? close[0] : null;
+}
+function refuseUnknownAgentFields(value, known, at, source) {
+    if (value === null || typeof value !== 'object' || Array.isArray(value))
+        return;
+    const unknown = Object.keys(value).filter((field) => !known.includes(field));
+    if (unknown.length === 0)
+        return;
+    const named = unknown.map((field) => {
+        const nearest = nearestField(field, known);
+        return `${at}${field}${nearest ? ` (did you mean ${at}${nearest}?)` : ''}`;
+    });
+    refuse({
+        code: 'publish.agent.field-unknown',
+        message: `${source} sets ${named.join(', ')}, which an Agent does not read, so the setting would be dropped from the published agent. Correct or remove ${unknown.length === 1 ? 'it' : 'them'}; ${at ? at.slice(0, -1) : 'the agent'} takes ${known.join(', ')}.`,
+        clause: 'PUB-001',
+    });
+}
+function refuseUnknownAgentSpec(spec, at, source, extra = []) {
+    refuseUnknownAgentFields(spec, [...extra, ...AGENT_SPEC_FIELDS], at, source);
+    const workspace = spec['workspace'];
+    refuseUnknownAgentFields(workspace, AGENT_WORKSPACE_FIELDS, `${at}workspace.`, source);
+    const mounts = workspace && typeof workspace === 'object' ? workspace.mounts : undefined;
+    if (mounts && typeof mounts === 'object' && !Array.isArray(mounts)) {
+        for (const [mount, declared] of Object.entries(mounts))
+            refuseUnknownAgentFields(declared, AGENT_MOUNT_FIELDS, `${at}workspace.mounts.${mount}.`, source);
+    }
+    refuseUnknownAgentFields(spec['overrides'], AGENT_OVERRIDE_FIELDS, `${at}overrides.`, source);
+}
 async function agentSource(path) {
     if (path.endsWith('.yaml') || path.endsWith('.yml') || path.endsWith('.json') || path.endsWith('.md')) {
         const doc = path.endsWith('.json')
@@ -159,6 +208,9 @@ async function agentSource(path) {
                 ? await frontmatterDocument(path)
                 : (await parseYaml(readFileSync(path, 'utf8')));
         const source_format = requireSourceDocument(doc, 'Agent', path);
+        refuseUnknownAgentFields(doc, ['apiVersion', 'kind', 'metadata', 'spec'], '', path);
+        refuseUnknownAgentFields(doc.metadata, ['name', 'version'], 'metadata.', path);
+        refuseUnknownAgentSpec(doc.spec ?? {}, 'spec.', path);
         return { name: doc.metadata?.name ?? '', version: doc.metadata?.version ?? '', ...doc.spec, source_format };
     }
     if (path.endsWith('.ts')) {
@@ -168,7 +220,8 @@ async function agentSource(path) {
         if (!declared) {
             refuse({ code: 'publish.source.unknown', message: `${path} exports no AGENT declaration or default agent; export one typed definition.`, clause: 'PUB-001' });
         }
-        const { name, version, instructions, model, tools, procedures, skills, task_contract, validators, posture, semantic_declarations, domain_pack, memory, binding_profiles, workspace, overrides, model_fallback_set, sub_runs } = declared;
+        refuseUnknownAgentSpec(declared, '', path, ['name', 'version', 'kind', 'hash']);
+        const { name, version, instructions, model, tools, procedures, skills, task_contract, validators, posture, semantic_declarations, domain_pack, memory, binding_profiles, workspace, overrides, model_fallback_set, sub_runs, observation_wait } = declared;
         return {
             name,
             version,
@@ -176,6 +229,7 @@ async function agentSource(path) {
             ...(model ? { model } : {}),
             ...(model_fallback_set ? { model_fallback_set } : {}),
             ...(sub_runs ? { sub_runs } : {}),
+            ...(observation_wait !== undefined ? { observation_wait } : {}),
             ...(tools ? { tools } : {}),
             ...(procedures ? { procedures } : {}),
             ...(skills ? { skills } : {}),
@@ -222,6 +276,15 @@ function subRunDeclaration(declared, agent) {
         });
     }
     return parsed.data;
+}
+function observationWaitDeclaration(declared, agent) {
+    if (!ObservationWaitPermissionSchema.safeParse(declared).success) {
+        refuse({
+            code: 'publish.observation-wait.invalid',
+            message: `agent ${agent} declares observation_wait as ${JSON.stringify(declared)}, and the only accepted value is true. Set observation_wait: true to let a read-only agent wait for an observation, or leave it out.`,
+        });
+    }
+    return true;
 }
 function semanticData(value, path = 'spec') {
     if (value === null || typeof value === 'string' || typeof value === 'number' || typeof value === 'boolean')
@@ -459,6 +522,38 @@ function requiredAsSet(value) {
         key === 'required' && Array.isArray(entry) && entry.every((name) => typeof name === 'string') ? [...entry].sort() : requiredAsSet(entry),
     ]));
 }
+const DESTINATION_FIELDS = ['destination', 'destinationRef', 'destinations'];
+function declaredDestinations(spec, tool, file) {
+    const names = [];
+    for (const field of DESTINATION_FIELDS) {
+        const raw = spec[field] ?? undefined;
+        if (raw === undefined)
+            continue;
+        const values = field === 'destinations' && Array.isArray(raw) ? raw : [raw];
+        const malformed = field === 'destinations' && !Array.isArray(raw) ? raw : values.find((value) => !isToolDestinationName(value));
+        if (malformed !== undefined) {
+            refuse({
+                code: 'publish.tool.destination',
+                message: `tool ${tool} declares ${field} ${canonicalJson(malformed).slice(0, 120)}, which is not a destination name. ` +
+                    'A destination is a name the deployment maps to one exact origin, such as research-corpus: lowercase words joined by hyphens, never a URL or a host. ' +
+                    `Name the destination${field === 'destinations' ? 's as a list of names' : ''}, and map each name to its URL in the deployment configuration.`,
+                path: `${file}#spec.${field}`,
+                clause: 'BND-001',
+            });
+        }
+        names.push(...values);
+    }
+    const unique = [...new Set(names)].sort();
+    if (unique.length > TOOL_DESTINATIONS_MAX) {
+        refuse({
+            code: 'publish.tool.destination',
+            message: `tool ${tool} declares ${unique.length} destinations, and one tool declares at most ${TOOL_DESTINATIONS_MAX}. Split the tool, or reach the same service under one name.`,
+            path: `${file}#spec.destinations`,
+            clause: 'BND-001',
+        });
+    }
+    return unique;
+}
 async function compiledTool(root, path, doc, addAsset) {
     const spec = doc.spec ?? {};
     const name = doc.metadata?.name ?? '';
@@ -466,7 +561,20 @@ async function compiledTool(root, path, doc, addAsset) {
     const declaredClass = spec['operation_class'];
     const reviewed = typeof spec['reviewer'] === 'string' && spec['reviewer'].length > 0;
     const operationClass = OPERATION_CLASSES.includes(declaredClass) && (declaredClass === 'effect-proposal' || reviewed) ? declaredClass : 'effect-proposal';
-    const isolation = TRUST_TIERS.includes(spec['isolation']) ? spec['isolation'] : 'process';
+    const declaredIsolation = spec['isolation'] ?? undefined;
+    if (declaredIsolation !== undefined && !TRUST_TIERS.includes(declaredIsolation)) {
+        refuse({
+            code: 'publish.tool.isolation',
+            message: `tool ${name || relative(root, path)} declares isolation ${JSON.stringify(declaredIsolation)}, which is not an isolation tier. ` +
+                `The runtime hosts tools only in a named tier, so it cannot tell where this tool would run. ` +
+                `Set isolation to one of ${TRUST_TIERS.join(', ')}, or remove it to use process.`,
+            path: `${relative(root, path)}#spec.isolation`,
+            alternatives: [...TRUST_TIERS],
+            clause: 'BND-005',
+        });
+    }
+    const isolation = declaredIsolation ?? 'process';
+    const destinations = declaredDestinations(spec, name || relative(root, path), relative(root, path));
     const rawInputSchema = spec['input_schema'];
     const rawOutputSchema = spec['output_schema'];
     const rawDisclosure = spec['disclosure'];
@@ -568,6 +676,7 @@ async function compiledTool(root, path, doc, addAsset) {
             ...(outputSchema ? { output_schema: outputSchema } : {}),
             operation_class: operationClass,
             isolation,
+            ...(destinations.length > 0 ? { destinations } : {}),
             ...(metering ? { metering } : {}),
             ...(binding ? { binding } : {}),
             ...(typeof spec['target'] === 'string' ? { target: spec['target'] } : {}),
@@ -929,6 +1038,9 @@ export async function compileProject(sourcePath) {
         model: agent.model ?? 'project-default',
         ...(agent.model_fallback_set ? { model_fallback_set: agent.model_fallback_set } : {}),
         ...(agent.sub_runs !== undefined ? { sub_runs: subRunDeclaration(agent.sub_runs, agent.name) } : {}),
+        ...(agent.observation_wait !== undefined
+            ? { observation_wait: observationWaitDeclaration(agent.observation_wait, agent.name) }
+            : {}),
         tools: [...toolRefs].sort(),
         procedures: [...procedureRefs].sort(),
         task_contract_ref: taskContractRef,

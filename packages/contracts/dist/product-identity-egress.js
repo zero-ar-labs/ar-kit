@@ -50,7 +50,7 @@ export function productModelProviderEgressDestination(provider, endpoint) {
         reason: `the ${provider} model adapter endpoint`,
     };
 }
-export function defaultProductModelProviderEgressReviews(providers = ['openai', 'anthropic', 'openrouter', 'together', 'fireworks']) {
+export function defaultProductModelProviderEgressReviews(providers = ['openai', 'anthropic', 'openrouter']) {
     return providers.map((provider) => ({
         url: DEFAULT_PRODUCT_MODEL_PROVIDER_ORIGINS[provider],
         purpose: 'model-provider',

@@ -82,6 +82,9 @@ export const EnvironmentDeploymentCapabilitySchema = z.strictObject({
     if (state.product_state === 'conditional-supported' && state.selectable && state.acceptance_state !== 'current') {
         context.addIssue({ code: 'custom', path: ['acceptance_state'], message: 'a selectable conditional adapter requires current real-host acceptance.' });
     }
+    if (state.product_state === 'excluded' && (state.configured || state.selectable)) {
+        context.addIssue({ code: 'custom', path: ['product_state'], message: 'an adapter excluded from the release cannot be configured or selectable.' });
+    }
     if (state.acceptance_state === 'current' && state.acceptance_report_ref === null) {
         context.addIssue({ code: 'custom', path: ['acceptance_report_ref'], message: 'current acceptance requires a retained report reference.' });
     }

@@ -69,6 +69,53 @@ export const ClaimSetSchema = z.strictObject({
     schema: z.literal('claim-set/1'),
     claims: z.array(ClaimSchema).min(1).max(1_000),
 });
+export const CLAIM_SET_OUTPUT_SCHEMA = {
+    type: 'object',
+    properties: {
+        schema: { type: 'string', enum: ['claim-set/1'] },
+        claims: {
+            type: 'array',
+            minItems: 1,
+            maxItems: 1_000,
+            items: {
+                type: 'object',
+                properties: {
+                    claim_id: { type: 'string', minLength: 1, maxLength: 128 },
+                    text: {
+                        type: 'string',
+                        minLength: 1,
+                        maxLength: 10_000,
+                        description: 'One statement. Write each figure as the cited bytes print it.',
+                    },
+                    label: {
+                        type: 'string',
+                        enum: [...CLAIM_LABELS],
+                        description: 'A guarantee cites at least one span. An assumption, heuristic or open question may cite none.',
+                    },
+                    citations: {
+                        type: 'array',
+                        maxItems: 100,
+                        description: 'Copy each citation exactly as artifact.read returned it for the bytes this claim rests on.',
+                        items: {
+                            type: 'object',
+                            properties: {
+                                source_id: { type: 'string', minLength: 1, maxLength: 256 },
+                                span_hash: { type: 'string', pattern: '^sha256:[0-9a-f]{64}$' },
+                                locator: { type: 'string', minLength: 1, maxLength: 500 },
+                            },
+                            required: ['source_id', 'span_hash', 'locator'],
+                            additionalProperties: false,
+                        },
+                    },
+                },
+                required: ['claim_id', 'text', 'label', 'citations'],
+                additionalProperties: false,
+            },
+        },
+    },
+    required: ['schema', 'claims'],
+    additionalProperties: false,
+};
 export function spanHash(bytes) {
     return 'sha256:' + createHash('sha256').update(bytes).digest('hex');
 }

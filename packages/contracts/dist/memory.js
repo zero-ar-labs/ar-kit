@@ -1,6 +1,11 @@
 import { z } from 'zod';
 import { CitationSchema } from "./claims.js";
 import { MEMORY_AVAILABILITY_MODES, MEMORY_CLASSIFICATIONS, MEMORY_READ_MODES, MEMORY_WRITE_MODES, } from "./vocab.js";
+export const MEMORY_TENANT_POLICY = Object.freeze({
+    retention: 'until-erased',
+    residency: 'follows-cell',
+    key_recovery: 'none',
+});
 const hash = z.string().regex(/^sha256:[0-9a-f]{64}$/, 'expected sha256:<64 hex>');
 const timestamp = z.string().datetime({ offset: true });
 const name = z.string().regex(/^[a-z][a-z0-9-]{0,62}$/, 'expected a lowercase name');

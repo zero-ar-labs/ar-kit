@@ -329,10 +329,10 @@ export declare const McpTaskProjectionSchema: z.ZodObject<{
     run_id: z.ZodString;
     status: z.ZodEnum<{
         cancelled: "cancelled";
-        working: "working";
-        failed: "failed";
-        input_required: "input_required";
         completed: "completed";
+        failed: "failed";
+        working: "working";
+        input_required: "input_required";
     }>;
     status_message: z.ZodString;
     pending_inputs: z.ZodArray<z.ZodObject<{
@@ -430,8 +430,8 @@ export declare const InteropCapabilitySchema: z.ZodObject<{
         server: "server";
     }>;
     state: z.ZodEnum<{
-        implemented: "implemented";
         configured: "configured";
+        implemented: "implemented";
         healthy: "healthy";
         admitted: "admitted";
         selectable: "selectable";

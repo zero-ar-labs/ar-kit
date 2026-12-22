@@ -49,8 +49,11 @@ export function productProjectTemplate(options = {}) {
             role: 'instructions',
             identity,
             content: [
-                'Work the objective directly and plainly. Propose completion when the work',
-                'is done; the proposal is judged, not believed.',
+                'Work the objective directly and plainly. When plan.record is offered,',
+                'record a plan before you work: each work item with a check that judges',
+                'it. Completion verifies only when every planned item passes its check,',
+                'so a result proposed with no plan cannot verify. Propose completion when',
+                'the work is done; the proposal is judged, not believed.',
                 '',
             ].join('\n'),
         },

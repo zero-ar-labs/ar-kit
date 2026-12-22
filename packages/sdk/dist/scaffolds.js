@@ -1,8 +1,8 @@
-import { AUTHORING_SCAFFOLD_KINDS, AUTHORING_SOURCE_FORMS, ProcedureManifestSchema, SUPPORTED_NODE_RUNTIME, canonicalJson, contentHash, refuse, spanHash, } from '@zero-ar/contracts';
+import { AUTHORING_SCAFFOLD_KINDS, AUTHORING_SOURCE_FORMS, PUBLIC_RELEASE_VERSION, ProcedureManifestSchema, SUPPORTED_NODE_RUNTIME, canonicalJson, contentHash, refuse, spanHash, } from '@zero-ar/contracts';
 const NAME = /^[a-z][a-z0-9-]*(\.[a-z][a-z0-9-]*)*$/;
 const DIRECTORY_NAME = /^[a-z][a-z0-9-]*$/;
 const VERSION = /^\d+\.\d+\.\d+$/;
-const PUBLIC_VERSION = '0.5.0';
+const PUBLIC_VERSION = PUBLIC_RELEASE_VERSION;
 const TOOL_KIT = '@zero-ar/tool-kit';
 const VALIDATOR_KIT = '@zero-ar/validator-kit';
 function checked(kind, name, version = '1.0.0') {

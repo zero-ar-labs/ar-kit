@@ -185,7 +185,7 @@ export function sequentialSampledValidator(config, klass = 'sampled-oracle') {
                         failure_class: 'domain',
                         reason: `sequential reject after ${examinedItems.length} of ${frame.length}: the likelihood ratio crossed the reject boundary with ${defects.length} defects ` +
                             `(frame ${frame_hash.slice(0, 20)}, ordering ${config.ordering}, assumption ${label.assumption}; ` +
-                            'measured false-pass and false-rejection rates are deployment metrics under QLT-010)',
+                            'measured false-pass and false-rejection rates are deployment metrics, measured outside this check)',
                         sampling: record('reject-boundary'),
                     };
                 }
@@ -194,7 +194,7 @@ export function sequentialSampledValidator(config, klass = 'sampled-oracle') {
                         verdict: 'pass',
                         reason: `sequential accept after ${examinedItems.length} of ${frame.length} samples with ${defects.length} defects ` +
                             `(frame ${frame_hash.slice(0, 20)}, ordering ${config.ordering}, assumption ${label.assumption}; ` +
-                            'measured false-pass and false-rejection rates are deployment metrics under QLT-010)',
+                            'measured false-pass and false-rejection rates are deployment metrics, measured outside this check)',
                         sampling: record('accept-boundary'),
                     };
                 }
@@ -205,7 +205,7 @@ export function sequentialSampledValidator(config, klass = 'sampled-oracle') {
             return {
                 verdict: 'indeterminate',
                 reason: `${examinedItems.length} samples of ${frame.length} ended without a boundary crossing ${stoppedBy}, ` +
-                    `and a cap is never a pass (assumption ${label.assumption}; measured false-pass and false-rejection rates are deployment metrics under QLT-010)`,
+                    `and a cap is never a pass (assumption ${label.assumption}; measured false-pass and false-rejection rates are deployment metrics, measured outside this check)`,
                 sampling: record('sample-cap'),
             };
         },
@@ -214,7 +214,7 @@ export function sequentialSampledValidator(config, klass = 'sampled-oracle') {
 export function sampledFindingProblem(finding, context) {
     if (finding.sampling === undefined) {
         if (context.class === 'sampled-oracle' && (finding.verdict === 'pass' || finding.verdict === 'reject')) {
-            return `a sampled-oracle ${finding.verdict} carries no sampling record, so nothing shows which items it examined, what the oracle answered or why it stopped (MTH-SV-006)`;
+            return `a sampled-oracle ${finding.verdict} carries no sampling record, so nothing shows which items it examined, what the oracle answered or why it stopped`;
         }
         return null;
     }
@@ -235,7 +235,7 @@ export function sampledFindingProblem(finding, context) {
     }
     const frame = sequentialSamplingFrame(context.items).map((item) => item.item_id);
     if (record.frame_hash !== contentHash(frame)) {
-        return 'the sampling frame differs from the worked items the runtime admitted, and a drifted frame never counts (MTH-SV-005)';
+        return 'the sampling frame differs from the worked items the runtime admitted, and a drifted frame never counts';
     }
     if (record.population !== frame.length) {
         return `the sampling record counts a population of ${record.population}, and the admitted frame holds ${frame.length}`;

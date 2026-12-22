@@ -133,6 +133,7 @@ export type ModelStreamEvent = ({
     type: 'provider_failure';
     code: string;
     message: string;
+    retryable?: boolean;
 }) & {
     extensions?: Record<string, unknown>;
 };

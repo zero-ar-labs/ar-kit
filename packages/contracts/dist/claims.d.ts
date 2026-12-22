@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import type { ItemOutputJsonSchema } from './item-output.js';
 export declare const ContextFenceNonceSchema: z.ZodString;
 export declare const CitationSchema: z.ZodObject<{
     source_id: z.ZodString;
@@ -164,6 +165,7 @@ export declare const ClaimSetSchema: z.ZodObject<{
     }, z.core.$strict>>;
 }, z.core.$strict>;
 export type ClaimSet = z.infer<typeof ClaimSetSchema>;
+export declare const CLAIM_SET_OUTPUT_SCHEMA: ItemOutputJsonSchema;
 export declare function spanHash(bytes: string): string;
 export declare function artifactCitation(artifact_ref: string, bytes: string, offset: number): Citation;
 export declare function parseArtifactLocator(locator: string | undefined): {

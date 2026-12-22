@@ -1,6 +1,6 @@
 # Provenance
 
-This public tree is a generated export. Its private source commit is `d7adde6df9d56b94575c3a2d0bdf09d867777785` in `https://github.com/zero-ar-labs/zero-ar`. Its package-set identity is `sha256:28ea4e52cb42e8e4e2433031520407704dbaec1d39f0a55acc8ae7334386c1cb`. The export manifest lists the byte count and SHA-256 digest of every file outside the manifest itself.
+This public tree is a generated export. Its private source commit is `5866593a70b5514373e680e4aa220d3f8eacf26d` in `https://github.com/zero-ar-labs/zero-ar`. Its package-set identity is `sha256:da70c46aaa818e44f6f63df60039e9c696e3dfea1d9867f9a9e51d321a696d19`. The export manifest lists the byte count and SHA-256 digest of every file outside the manifest itself.
 
 The public repository starts with fresh history. The private Git history is not copied or rewritten into it. The package tarballs were built, scanned, installed and exercised before export. The public check repeats the file verification and clean-consumer package exercise.
 

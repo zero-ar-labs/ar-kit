@@ -120,6 +120,7 @@ export interface ValidatorCaseFinding {
     rejected_items?: readonly string[];
     undecided_items?: readonly string[];
     failure_class?: FailureClass;
+    repairable?: boolean;
 }
 export interface ExaminedManifest {
     input_hash: string;

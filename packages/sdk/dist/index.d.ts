@@ -11,6 +11,7 @@ export interface AgentSpec extends Named {
     sub_runs?: {
         max_children: number;
     };
+    observation_wait?: true;
     tools?: string[];
     procedures?: string[];
     skills?: string[];
@@ -39,6 +40,7 @@ export declare function defineAgent(spec: AgentSpec): Readonly<{
     sub_runs?: {
         max_children: number;
     };
+    observation_wait?: true;
     tools: string[];
     procedures?: string[];
     skills?: string[];
@@ -70,6 +72,7 @@ export interface ToolSpec extends Named {
     input_schema: Record<string, unknown>;
     operation_class: 'observation' | 'run-internal' | 'effect-proposal';
     isolation: TrustTier;
+    destinations?: string[];
     target?: string;
     operation?: string;
     disclosure?: {
@@ -292,7 +295,7 @@ export { SOURCE_KINDS, loadProject, lockBytes, renderDiagnostics } from './proje
 export type { DiscoveredResource, Diagnostic as ProjectDiagnostic, LoadedProject, ProjectLoaderOptions, SourceKind } from './project.js';
 export { developmentLoop } from './development.js';
 export type { ConformanceOutcome, DevelopmentLoop, DevelopmentLoopOptions, DevelopmentPublication } from './development.js';
-export type { ZeroAROptions, RunInput, LocalCapabilityAdmissionInput } from './embed.js';
+export type { ZeroAROptions, RunInput, LocalCapabilityAdmissionInput, DecisionReplayInput } from './embed.js';
 export type { PublishedCapabilityCandidate } from './capability-admission.js';
 export { authoringScaffold, scaffoldBindingProfile, scaffoldBytes, scaffoldDomainPack, scaffoldProject, scaffoldSkill, scaffoldTool, scaffoldValidator, } from './scaffolds.js';
 export type { AuthoringScaffold, ProjectScaffoldOptions, ScaffoldFile } from './scaffolds.js';

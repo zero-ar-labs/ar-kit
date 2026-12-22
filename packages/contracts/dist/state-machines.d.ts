@@ -11,10 +11,10 @@ export declare const COMPLETION_MACHINE: readonly Transition<CompletionState>[];
 export declare const LEASE_MACHINE: readonly Transition<LeaseState>[];
 export declare const EFFECT_MACHINE: readonly Transition<EffectState>[];
 export declare const MACHINES: {
-    readonly run: readonly Transition<"cancelled" | "created" | "running" | "suspended" | "finished">[];
+    readonly run: readonly Transition<"cancelled" | "running" | "created" | "suspended" | "finished">[];
     readonly completion: readonly Transition<"working" | "checkpoint_verifying" | "completion_proposed" | "verifying" | "gap_open" | "repair" | "complete" | "unverified_artifact">[];
     readonly lease: readonly Transition<"reserved" | "settled" | "charged">[];
-    readonly effect: readonly Transition<"committed" | "prepared" | "dispatched" | "withdrawn" | "outcome_unknown" | "unreconcilable">[];
+    readonly effect: readonly Transition<"committed" | "withdrawn" | "dispatched" | "prepared" | "outcome_unknown" | "unreconcilable">[];
 };
 export type MachineName = keyof typeof MACHINES;
 export declare function findTransition<S extends string>(machine: MachineName, from: S, to: S, on: string, actor: Actor): Transition<string> | null;

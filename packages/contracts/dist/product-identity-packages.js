@@ -28,6 +28,7 @@ export const PRODUCT_PACKAGE_MATRIX = [
     packageRow('packages/gateways', 'gateways', 'private-workspace'),
     packageRow('apps/zero-ar-hosted', 'hosted', 'signed-distribution'),
     packageRow('packages/kernel', 'kernel', 'private-workspace'),
+    packageRow('packages/learning', 'learning', 'private-workspace'),
     packageRow('packages/leases', 'leases', 'private-workspace'),
     packageRow('packages/log', 'log', 'private-workspace'),
     packageRow('packages/mcp', 'mcp', 'public-npm'),

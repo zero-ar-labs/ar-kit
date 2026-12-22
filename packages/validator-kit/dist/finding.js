@@ -48,6 +48,13 @@ export function validatorFindingProblem(raw, population) {
     if (undecided !== undefined && verdict !== 'indeterminate') {
         return { code: 'validator.finding.contradictory', problem: `the ${String(verdict)} also names undecided items, and only an indeterminate finding has any` };
     }
+    const repairable = finding['repairable'];
+    if (repairable !== undefined && typeof repairable !== 'boolean') {
+        return { code: 'validator.finding.shape', problem: `repairable ${describeValue(repairable)} is not true or false` };
+    }
+    if (repairable === false && verdict !== 'reject') {
+        return { code: 'validator.finding.contradictory', problem: `the ${String(verdict)} says it is not repairable, and only a rejection can be` };
+    }
     const outsideRejected = [...new Set(named.filter((item) => !population.has(item)))];
     const outsideUndecided = [...new Set((undecided ?? []).filter((item) => !population.has(item)))];
     const outside = outsideRejected.length > 0 ? outsideRejected : outsideUndecided;

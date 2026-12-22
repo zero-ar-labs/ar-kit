@@ -1,21 +1,21 @@
 {
   "schema": "zero-ar-public-package-exercise/v1",
   "source_report_schema": "zero-ar-package-release-exercise/v1",
-  "release_manifest_ref": "sha256:28ea4e52cb42e8e4e2433031520407704dbaec1d39f0a55acc8ae7334386c1cb",
+  "release_manifest_ref": "sha256:da70c46aaa818e44f6f63df60039e9c696e3dfea1d9867f9a9e51d321a696d19",
   "packages": [
     {
       "name": "@zero-ar/contracts",
-      "tarball_path": "release/tarballs/zero-ar-contracts-0.6.0.tgz",
-      "sha256": "24d31b1ff8611bf0dc011e426284241c53bcaac765035a5092f85ca26ca886b5",
-      "entry_count": 122,
+      "tarball_path": "release/tarballs/zero-ar-contracts-0.7.0.tgz",
+      "sha256": "1f18cc9de777ec518c433b3c8bf09b51a4142d3dde1f2a8cd0df205ae4afb449",
+      "entry_count": 126,
       "export_subpaths": [
         "."
       ]
     },
     {
       "name": "@zero-ar/client",
-      "tarball_path": "release/tarballs/zero-ar-client-0.6.0.tgz",
-      "sha256": "b48599c45bdc268f7afbabac3cfd53b47d5dcbb326c8b62a734fe79d2ae6380d",
+      "tarball_path": "release/tarballs/zero-ar-client-0.7.0.tgz",
+      "sha256": "c24499539247e0be93179434f710a3a382b1ccf02d05be659d33e8a510c563f4",
       "entry_count": 9,
       "export_subpaths": [
         ".",
@@ -24,8 +24,8 @@
     },
     {
       "name": "@zero-ar/validator-kit",
-      "tarball_path": "release/tarballs/zero-ar-validator-kit-0.6.0.tgz",
-      "sha256": "685f95e95c1f9378021027a7d8f4471eee652c45378f7a01c0976d9cf233b0ea",
+      "tarball_path": "release/tarballs/zero-ar-validator-kit-0.7.0.tgz",
+      "sha256": "e2330ffdab9ae3335c7eb7e03ae4104f47ea580fb55542625e51f1bf1c9b6816",
       "entry_count": 18,
       "export_subpaths": [
         "."
@@ -33,8 +33,8 @@
     },
     {
       "name": "@zero-ar/sdk",
-      "tarball_path": "release/tarballs/zero-ar-sdk-0.6.0.tgz",
-      "sha256": "b64074cdc10ce5b20eb2235c296b9b53f219201401eb4aebdff5c1767de1defc",
+      "tarball_path": "release/tarballs/zero-ar-sdk-0.7.0.tgz",
+      "sha256": "ce06353cf86d396e80ed37025935b7850dafdd24ae687d00d497f12b9ad79d9a",
       "entry_count": 26,
       "export_subpaths": [
         "."
@@ -42,9 +42,9 @@
     },
     {
       "name": "@zero-ar/cli",
-      "tarball_path": "release/tarballs/zero-ar-cli-0.6.0.tgz",
-      "sha256": "efae5eaad64f19c31bbf56dd111cf106a79d694f8fe9dcfef8e5c173255e9eef",
-      "entry_count": 42,
+      "tarball_path": "release/tarballs/zero-ar-cli-0.7.0.tgz",
+      "sha256": "fd70c78364a9ebfe9d4e0e67aecc571f1494bdece0c29f0d7eb368821e9dfcb0",
+      "entry_count": 52,
       "export_subpaths": [
         ".",
         "./external-product-template",
@@ -53,8 +53,8 @@
     },
     {
       "name": "@zero-ar/conformance",
-      "tarball_path": "release/tarballs/zero-ar-conformance-0.6.0.tgz",
-      "sha256": "3a96d916c7347f483e6df6d092109562f59021550763a6ac3abba286708ca88b",
+      "tarball_path": "release/tarballs/zero-ar-conformance-0.7.0.tgz",
+      "sha256": "560b436105c42f497023818b45afb7d968b744cff55ff8eda2f5c28019046d85",
       "entry_count": 12,
       "export_subpaths": [
         ".",
@@ -65,8 +65,8 @@
     },
     {
       "name": "@zero-ar/tool-kit",
-      "tarball_path": "release/tarballs/zero-ar-tool-kit-0.6.0.tgz",
-      "sha256": "c0e3b6cfb2ee62d14ccf94c8ba68a5a99d7cb7b3552e904ac8bddeca1f9daf92",
+      "tarball_path": "release/tarballs/zero-ar-tool-kit-0.7.0.tgz",
+      "sha256": "d5c10f85dc4bb32e24d581718efe067474cd6193cfc2c6c5caa7af46946a9942",
       "entry_count": 6,
       "export_subpaths": [
         "."
@@ -74,8 +74,8 @@
     },
     {
       "name": "@zero-ar/mcp",
-      "tarball_path": "release/tarballs/zero-ar-mcp-0.6.0.tgz",
-      "sha256": "d6a92d17a3081c41747abdf69d8d8a905b6ef656421f6e720148a1445e1ec905",
+      "tarball_path": "release/tarballs/zero-ar-mcp-0.7.0.tgz",
+      "sha256": "dc3680b20fca6e79f1eaff1cd9b89a9346272efe4589a321701b500cd95a493e",
       "entry_count": 18,
       "export_subpaths": [
         "."
@@ -83,8 +83,8 @@
     },
     {
       "name": "@zero-ar/testkit",
-      "tarball_path": "release/tarballs/zero-ar-testkit-0.6.0.tgz",
-      "sha256": "cc8bf5b5907741d765a155c61b9284e55b78ef179c7561eaf44c408dd5b279e1",
+      "tarball_path": "release/tarballs/zero-ar-testkit-0.7.0.tgz",
+      "sha256": "f02cd0979335107f98818590116bf1d5e7303f490297fd1749a4d3cd6b98634f",
       "entry_count": 12,
       "export_subpaths": [
         "."
@@ -116,5 +116,5 @@
     "declarations_ok": true
   },
   "refusals": [],
-  "report_ref": "sha256:4c1a7f2a74f711a7709efa55b7e664390c6f6c40c0e1a5235349534a1b80706a"
+  "report_ref": "sha256:07660b6e1063b0e15307d58086ddc94902f2220c2572eead033a1b35794cd6b1"
 }

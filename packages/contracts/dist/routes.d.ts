@@ -31,6 +31,9 @@ export interface ApiRouteHeaderParameter {
     argument: string;
     required?: boolean;
     description: string;
+    type?: 'integer';
+    minimum?: number;
+    maximum?: number;
     maxLength?: number;
 }
 export interface ApiRouteDiagnostic {
@@ -57,6 +60,7 @@ export interface ApiRoute {
         changed_content_code: string;
     };
 }
+export declare const MAX_UPLOAD_CHUNK_BYTES: number;
 export declare const API_ROUTES: {
     readonly health: {
         readonly method: "GET";
@@ -265,6 +269,21 @@ export declare const API_ROUTES: {
         readonly area: "results-and-audit";
         readonly authorization: {
             readonly scopes: readonly ["run:read"];
+        };
+    };
+    readonly reverseVerification: {
+        readonly method: "POST";
+        readonly path: "/v1/runs/:run_id/verification-reversals";
+        readonly kind: "json";
+        readonly request: "VerificationReversalRequestSchema";
+        readonly response: "VerificationReversalAcceptedSchema";
+        readonly area: "review-and-authority";
+        readonly authorization: {
+            readonly scopes: readonly ["run:reverse"];
+        };
+        readonly product_mutation: {
+            readonly idempotency_source: "request-idempotency-key";
+            readonly changed_content_code: "reversal.idempotency.reused";
         };
     };
     readonly records: {
@@ -490,6 +509,7 @@ export declare const API_ROUTES: {
         readonly kind: "bundle";
         readonly request_media_type: "application/octet-stream";
         readonly response: "RuntimeArtifactSessionStatusSchema";
+        readonly headers: readonly ApiRouteHeaderParameter[];
         readonly area: "run";
         readonly authorization: {
             readonly scopes: readonly ["artifact:write"];
@@ -689,6 +709,7 @@ export declare const API_ROUTES: {
         readonly kind: "bundle";
         readonly request_media_type: "application/octet-stream";
         readonly response: "PublicationBlobUploadStatusSchema";
+        readonly headers: readonly ApiRouteHeaderParameter[];
         readonly area: "build-and-publish";
         readonly authorization: {
             readonly scopes: readonly ["publication:create"];
@@ -814,6 +835,23 @@ export declare const API_ROUTES: {
         readonly method: "GET";
         readonly path: "/v1/reviews/pending";
         readonly kind: "json";
+        readonly query_request: "ReviewInboxQuerySchema";
+        readonly query: readonly [{
+            readonly name: "kind";
+            readonly type: "string";
+            readonly enum: readonly ["gap", "human-validator", "approval"];
+        }, {
+            readonly name: "state";
+            readonly type: "string";
+            readonly enum: readonly ["pending"];
+            readonly default: "pending";
+        }, {
+            readonly name: "limit";
+            readonly type: "integer";
+            readonly minimum: 1;
+            readonly maximum: 1000;
+            readonly default: 100;
+        }];
         readonly response: "ReviewInboxSchema";
         readonly area: "review-and-authority";
         readonly authorization: {
@@ -1553,6 +1591,877 @@ export declare const API_ROUTES: {
         readonly authorization: {
             readonly scopes: readonly ["operator:rebuild"];
         };
+    };
+    readonly rebuildLearning: {
+        readonly method: "POST";
+        readonly path: "/v1/learning/rebuilds";
+        readonly kind: "json";
+        readonly response: "LearningRebuildOutcomeSchema";
+        readonly area: "administration";
+        readonly authorization: {
+            readonly scopes: readonly ["operator:rebuild"];
+        };
+    };
+    readonly registerLearningTask: {
+        readonly method: "POST";
+        readonly path: "/v1/learning/tasks";
+        readonly kind: "json";
+        readonly request: "LearningTaskRequestSchema";
+        readonly response: "LearningEventReceiptSchema";
+        readonly area: "administration";
+        readonly authorization: {
+            readonly scopes: readonly ["learning:release"];
+        };
+        readonly product_mutation: {
+            readonly idempotency_source: "request-idempotency-key";
+            readonly changed_content_code: "learning.event.conflict";
+        };
+    };
+    readonly declareDestination: {
+        readonly method: "POST";
+        readonly path: "/v1/learning/destinations";
+        readonly kind: "json";
+        readonly request: "LearningDestinationRequestSchema";
+        readonly response: "LearningEventReceiptSchema";
+        readonly area: "administration";
+        readonly authorization: {
+            readonly scopes: readonly ["learning:export"];
+        };
+        readonly product_mutation: {
+            readonly idempotency_source: "request-idempotency-key";
+            readonly changed_content_code: "learning.event.conflict";
+        };
+        readonly diagnostics: readonly [{
+            readonly status: 409;
+            readonly code: "learning.destination.conflict";
+            readonly when: "the destination id is already declared with a different body";
+        }];
+    };
+    readonly grantLearningRights: {
+        readonly method: "POST";
+        readonly path: "/v1/learning/rights";
+        readonly kind: "json";
+        readonly request: "LearningRightsRequestSchema";
+        readonly response: "LearningEventReceiptSchema";
+        readonly area: "administration";
+        readonly authorization: {
+            readonly scopes: readonly ["learning:review"];
+        };
+        readonly product_mutation: {
+            readonly idempotency_source: "request-idempotency-key";
+            readonly changed_content_code: "learning.event.conflict";
+        };
+        readonly diagnostics: readonly [{
+            readonly status: 404;
+            readonly code: "learning.destination.unknown";
+            readonly when: "a named destination id is not declared for this tenant";
+        }];
+    };
+    readonly withdrawLearningRights: {
+        readonly method: "POST";
+        readonly path: "/v1/learning/rights/:rights_ref/withdrawals";
+        readonly kind: "json";
+        readonly request: "LearningWithdrawalRequestSchema";
+        readonly response: "LearningEventReceiptSchema";
+        readonly area: "administration";
+        readonly authorization: {
+            readonly scopes: readonly ["learning:review"];
+        };
+        readonly product_mutation: {
+            readonly idempotency_source: "request-idempotency-key";
+            readonly changed_content_code: "learning.event.conflict";
+        };
+        readonly diagnostics: readonly [{
+            readonly status: 404;
+            readonly code: "learning.rights.unknown";
+            readonly when: "no rights grant with this ref is recorded for this tenant";
+        }, {
+            readonly status: 409;
+            readonly code: "learning.rights.withdrawn";
+            readonly when: "the grant was already withdrawn under another key";
+        }];
+    };
+    readonly recordReview: {
+        readonly method: "POST";
+        readonly path: "/v1/runs/:run_id/turns/:turn/reviews";
+        readonly kind: "json";
+        readonly request: "LearningReviewRequestSchema";
+        readonly response: "LearningEventReceiptSchema";
+        readonly area: "review-and-authority";
+        readonly authorization: {
+            readonly scopes: readonly ["learning:review"];
+        };
+        readonly product_mutation: {
+            readonly idempotency_source: "request-idempotency-key";
+            readonly changed_content_code: "learning.event.conflict";
+        };
+        readonly diagnostics: readonly [{
+            readonly status: 404;
+            readonly code: "learning.decision.unknown";
+            readonly when: "the run has no completed model call for the turn";
+        }, {
+            readonly status: 400;
+            readonly code: "learning.actor.refused";
+            readonly when: "the key belongs to an agent, model or runtime principal";
+        }, {
+            readonly status: 400;
+            readonly code: "learning.rights.missing";
+            readonly when: "no current rights grant for the run or its family permits review";
+        }, {
+            readonly status: 409;
+            readonly code: "learning.review.duplicate";
+            readonly when: "the same review, by the same reviewer with the same body, is already recorded under another key, whatever its standing";
+        }, {
+            readonly status: 409;
+            readonly code: "learning.review.revision-unnamed";
+            readonly when: "the reviewer already has a current review of the turn under this task and criterion, and the request does not name it in supersedes";
+        }, {
+            readonly status: 409;
+            readonly code: "learning.review.supersede-invalid";
+            readonly when: "supersedes names a review that is unknown, on another turn, by another reviewer, or no longer current";
+        }, {
+            readonly status: 409;
+            readonly code: "learning.review.family-conflict";
+            readonly when: "a current review of the turn names another family";
+        }];
+    };
+    readonly reviewHistory: {
+        readonly method: "GET";
+        readonly path: "/v1/runs/:run_id/turns/:turn/reviews";
+        readonly kind: "json";
+        readonly response: "LearningReviewHistorySchema";
+        readonly area: "review-and-authority";
+        readonly authorization: {
+            readonly scopes: readonly ["learning:review"];
+        };
+    };
+    readonly capturedDecision: {
+        readonly method: "GET";
+        readonly path: "/v1/runs/:run_id/turns/:turn/decision";
+        readonly kind: "json";
+        readonly response: "LearningDecisionCaptureSchema";
+        readonly area: "review-and-authority";
+        readonly authorization: {
+            readonly scopes: readonly ["learning:review"];
+        };
+        readonly diagnostics: readonly [{
+            readonly status: 404;
+            readonly code: "learning.decision.unknown";
+            readonly when: "the run has no completed model call for the turn";
+        }];
+    };
+    readonly withdrawReview: {
+        readonly method: "POST";
+        readonly path: "/v1/learning/reviews/:review_ref/withdrawals";
+        readonly kind: "json";
+        readonly request: "LearningWithdrawalRequestSchema";
+        readonly response: "LearningEventReceiptSchema";
+        readonly area: "review-and-authority";
+        readonly authorization: {
+            readonly scopes: readonly ["learning:review"];
+        };
+        readonly product_mutation: {
+            readonly idempotency_source: "request-idempotency-key";
+            readonly changed_content_code: "learning.event.conflict";
+        };
+        readonly diagnostics: readonly [{
+            readonly status: 404;
+            readonly code: "learning.review.unknown";
+            readonly when: "no review with this ref is recorded for this tenant";
+        }, {
+            readonly status: 409;
+            readonly code: "learning.review.withdraw-foreign";
+            readonly when: "the caller is not the reviewer who recorded the review";
+        }, {
+            readonly status: 409;
+            readonly code: "learning.review.withdrawn";
+            readonly when: "the review was already withdrawn under another key";
+        }];
+    };
+    readonly recordOutcome: {
+        readonly method: "POST";
+        readonly path: "/v1/learning/outcomes";
+        readonly kind: "json";
+        readonly request: "LearningOutcomeRequestSchema";
+        readonly response: "LearningEventReceiptSchema";
+        readonly area: "review-and-authority";
+        readonly authorization: {
+            readonly scopes: readonly ["learning:review"];
+        };
+        readonly product_mutation: {
+            readonly idempotency_source: "request-idempotency-key";
+            readonly changed_content_code: "learning.event.conflict";
+        };
+    };
+    readonly exportDataset: {
+        readonly method: "POST";
+        readonly path: "/v1/learning/datasets";
+        readonly kind: "json";
+        readonly request: "LearningDatasetExportRequestSchema";
+        readonly response: "LearningDatasetExportOutcomeSchema";
+        readonly area: "administration";
+        readonly authorization: {
+            readonly scopes: readonly ["learning:export"];
+        };
+        readonly product_mutation: {
+            readonly idempotency_source: "request-idempotency-key";
+            readonly changed_content_code: "learning.event.conflict";
+        };
+        readonly diagnostics: readonly [{
+            readonly status: 404;
+            readonly code: "learning.destination.unknown";
+            readonly when: "the destination id is not declared for this tenant";
+        }, {
+            readonly status: 409;
+            readonly code: "learning.destination.purpose";
+            readonly when: "the declared destination does not list the policy purpose";
+        }, {
+            readonly status: 409;
+            readonly code: "learning.dataset.moved";
+            readonly when: "the learning stream changed while the dataset was selected, three times in a row";
+        }];
+    };
+    readonly getDataset: {
+        readonly method: "GET";
+        readonly path: "/v1/learning/datasets/:dataset_ref";
+        readonly kind: "json";
+        readonly response: "LearningDatasetStatusSchema";
+        readonly area: "administration";
+        readonly authorization: {
+            readonly scopes: readonly ["learning:export"];
+        };
+        readonly diagnostics: readonly [{
+            readonly status: 404;
+            readonly code: "learning.dataset.unknown";
+            readonly when: "no dataset with this ref was exported for this tenant";
+        }];
+    };
+    readonly sweepLearningLineage: {
+        readonly method: "POST";
+        readonly path: "/v1/learning/sweeps";
+        readonly kind: "json";
+        readonly response: "LearningSweepOutcomeSchema";
+        readonly area: "administration";
+        readonly authorization: {
+            readonly scopes: readonly ["learning:export"];
+        };
+    };
+    readonly freezeEvaluation: {
+        readonly method: "POST";
+        readonly path: "/v1/learning/evaluations";
+        readonly kind: "json";
+        readonly request: "LearningEvaluationFreezeRequestSchema";
+        readonly response: "LearningEvaluationFreezeOutcomeSchema";
+        readonly area: "administration";
+        readonly authorization: {
+            readonly scopes: readonly ["learning:evaluate"];
+        };
+        readonly product_mutation: {
+            readonly idempotency_source: "request-idempotency-key";
+            readonly changed_content_code: "learning.event.conflict";
+        };
+        readonly diagnostics: readonly [{
+            readonly status: 409;
+            readonly code: "learning.evaluation.family-exported";
+            readonly when: "a case family sits in a dataset the tenant has exported, for any task";
+        }, {
+            readonly status: 409;
+            readonly code: "learning.evaluation.families-unknown";
+            readonly when: "an exported dataset predates recorded families, so it must be exported again";
+        }, {
+            readonly status: 409;
+            readonly code: "learning.evaluation.moved";
+            readonly when: "a dataset was exported while the evaluation was frozen, three times in a row";
+        }];
+    };
+    readonly getEvaluation: {
+        readonly method: "GET";
+        readonly path: "/v1/learning/evaluations/:evaluation_ref";
+        readonly kind: "json";
+        readonly response: "LearningEvaluationViewSchema";
+        readonly area: "administration";
+        readonly authorization: {
+            readonly scopes: readonly ["learning:export"];
+        };
+        readonly diagnostics: readonly [{
+            readonly status: 404;
+            readonly code: "learning.evaluation.unknown";
+            readonly when: "no evaluation with this ref was frozen for this tenant";
+        }];
+    };
+    readonly recordQualification: {
+        readonly method: "POST";
+        readonly path: "/v1/learning/evaluations/:evaluation_ref/qualifications";
+        readonly kind: "json";
+        readonly request: "LearningQualificationRequestSchema";
+        readonly response: "LearningQualificationOutcomeSchema";
+        readonly area: "administration";
+        readonly authorization: {
+            readonly scopes: readonly ["learning:release"];
+        };
+        readonly product_mutation: {
+            readonly idempotency_source: "request-idempotency-key";
+            readonly changed_content_code: "learning.event.conflict";
+        };
+        readonly diagnostics: readonly [{
+            readonly status: 404;
+            readonly code: "learning.evaluation.unknown";
+            readonly when: "no evaluation with this ref was frozen for this tenant";
+        }, {
+            readonly status: 404;
+            readonly code: "learning.dataset.unknown";
+            readonly when: "a named dataset was not exported for this tenant";
+        }, {
+            readonly status: 409;
+            readonly code: "learning.evaluation.after-export";
+            readonly when: "a named dataset was exported before the evaluation froze";
+        }, {
+            readonly status: 409;
+            readonly code: "learning.dataset.quarantined";
+            readonly when: "a named dataset is quarantined, or the currency check found it stale and recorded why";
+        }, {
+            readonly status: 409;
+            readonly code: "learning.evaluation.family-exported";
+            readonly when: "a case family sits in a dataset the tenant has exported";
+        }, {
+            readonly status: 409;
+            readonly code: "learning.evaluation.families-unknown";
+            readonly when: "an exported dataset predates recorded families, so it must be exported again";
+        }, {
+            readonly status: 409;
+            readonly code: "learning.qualification.arm";
+            readonly when: "the arm is not one the evaluation compares";
+        }, {
+            readonly status: 409;
+            readonly code: "learning.qualification.cases";
+            readonly when: "the runs do not name one distinct run for every frozen case";
+        }, {
+            readonly status: 409;
+            readonly code: "learning.qualification.run-before-freeze";
+            readonly when: "a run was admitted at or before the time the evaluation froze";
+        }, {
+            readonly status: 409;
+            readonly code: "learning.qualification.run-ineligible";
+            readonly when: "a run is unknown or unfinished, or ran another objective, agent, model or validator set, or took a person's input";
+        }];
+    };
+    readonly setLearningCapacity: {
+        readonly method: "POST";
+        readonly path: "/v1/learning/capacity";
+        readonly kind: "json";
+        readonly request: "LearningCapacityRequestSchema";
+        readonly response: "LearningCapacityOutcomeSchema";
+        readonly area: "administration";
+        readonly authorization: {
+            readonly scopes: readonly ["learning:train"];
+        };
+        readonly product_mutation: {
+            readonly idempotency_source: "request-idempotency-key";
+            readonly changed_content_code: "learning.event.conflict";
+        };
+        readonly diagnostics: readonly [{
+            readonly status: 409;
+            readonly code: "learning.capacity.below-held";
+            readonly when: "the ceiling is below what the pool holds in reservations and has charged";
+        }];
+    };
+    readonly registerTrainer: {
+        readonly method: "POST";
+        readonly path: "/v1/learning/trainers";
+        readonly kind: "json";
+        readonly request: "LearningTrainerRequestSchema";
+        readonly response: "LearningEventReceiptSchema";
+        readonly area: "administration";
+        readonly authorization: {
+            readonly scopes: readonly ["learning:train"];
+        };
+        readonly product_mutation: {
+            readonly idempotency_source: "request-idempotency-key";
+            readonly changed_content_code: "learning.event.conflict";
+        };
+        readonly diagnostics: readonly [{
+            readonly status: 404;
+            readonly code: "learning.destination.unknown";
+            readonly when: "the destination id is not declared for this tenant";
+        }, {
+            readonly status: 409;
+            readonly code: "learning.trainer.destination";
+            readonly when: "the destination is not a trainer destination, or does not list the training purpose";
+        }];
+    };
+    readonly requestTraining: {
+        readonly method: "POST";
+        readonly path: "/v1/learning/training-jobs";
+        readonly kind: "json";
+        readonly request: "LearningTrainingJobRequestSchema";
+        readonly response: "LearningTrainingOutcomeSchema";
+        readonly area: "administration";
+        readonly authorization: {
+            readonly scopes: readonly ["learning:train"];
+        };
+        readonly product_mutation: {
+            readonly idempotency_source: "request-idempotency-key";
+            readonly changed_content_code: "learning.event.conflict";
+        };
+        readonly diagnostics: readonly [{
+            readonly status: 404;
+            readonly code: "learning.trainer.unknown";
+            readonly when: "no trainer with this id is registered for this tenant";
+        }, {
+            readonly status: 404;
+            readonly code: "learning.dataset.unknown";
+            readonly when: "the dataset was not exported for this tenant";
+        }, {
+            readonly status: 404;
+            readonly code: "learning.evaluation.unknown";
+            readonly when: "no evaluation with this ref was frozen for this tenant";
+        }, {
+            readonly status: 409;
+            readonly code: "learning.evaluation.after-export";
+            readonly when: "the dataset was exported before the evaluation froze";
+        }, {
+            readonly status: 409;
+            readonly code: "learning.evaluation.family-exported";
+            readonly when: "a case family of the evaluation sits in a dataset the tenant has exported";
+        }, {
+            readonly status: 409;
+            readonly code: "learning.dataset.quarantined";
+            readonly when: "the dataset is quarantined, or the currency check found it stale and recorded why";
+        }, {
+            readonly status: 409;
+            readonly code: "learning.training.dataset";
+            readonly when: "the dataset holds no example, serves another task, or was exported for another destination than the trainer sits behind";
+        }, {
+            readonly status: 409;
+            readonly code: "learning.training.evaluation";
+            readonly when: "the evaluation was frozen for another task";
+        }, {
+            readonly status: 409;
+            readonly code: "learning.trainer.ceiling";
+            readonly when: "max_cost is above the trainer's registered ceiling";
+        }, {
+            readonly status: 409;
+            readonly code: "learning.capacity.missing";
+            readonly when: "no training capacity is set for this tenant";
+        }, {
+            readonly status: 409;
+            readonly code: "learning.capacity.short";
+            readonly when: "the learning pool has less left than max_cost";
+        }, {
+            readonly status: 409;
+            readonly code: "learning.capacity.overrun-unacknowledged";
+            readonly when: "a recorded overrun has no acknowledgment, so the pool admits nothing new";
+        }, {
+            readonly status: 409;
+            readonly code: "learning.trainer.unreachable";
+            readonly when: "the request is reserved and recorded, and the trainer could not be reached; reconcile retries";
+        }, {
+            readonly status: 409;
+            readonly code: "learning.trainer.redirect";
+            readonly when: "the trainer answered with a redirect, which is refused; the reservation stays held";
+        }, {
+            readonly status: 409;
+            readonly code: "learning.trainer.reply-invalid";
+            readonly when: "the trainer answered outside the job format or for another request; the reservation stays held";
+        }];
+    };
+    readonly trainingJob: {
+        readonly method: "GET";
+        readonly path: "/v1/learning/training-jobs/:request_ref";
+        readonly kind: "json";
+        readonly response: "LearningTrainingJobViewSchema";
+        readonly area: "administration";
+        readonly authorization: {
+            readonly scopes: readonly ["learning:train"];
+        };
+        readonly diagnostics: readonly [{
+            readonly status: 404;
+            readonly code: "learning.training.unknown";
+            readonly when: "no training request with this ref is recorded for this tenant";
+        }, {
+            readonly status: 409;
+            readonly code: "learning.trainer.unreachable";
+            readonly when: "the trainer could not be reached; nothing changed";
+        }, {
+            readonly status: 409;
+            readonly code: "learning.trainer.redirect";
+            readonly when: "the trainer answered with a redirect, which is refused";
+        }, {
+            readonly status: 409;
+            readonly code: "learning.trainer.reply-invalid";
+            readonly when: "the trainer answered outside the job format or for another request";
+        }];
+    };
+    readonly reconcileTraining: {
+        readonly method: "POST";
+        readonly path: "/v1/learning/training-jobs/:request_ref/reconciliations";
+        readonly kind: "json";
+        readonly response: "LearningTrainingJobViewSchema";
+        readonly area: "administration";
+        readonly authorization: {
+            readonly scopes: readonly ["learning:train"];
+        };
+        readonly diagnostics: readonly [{
+            readonly status: 404;
+            readonly code: "learning.training.unknown";
+            readonly when: "no training request with this ref is recorded for this tenant";
+        }, {
+            readonly status: 409;
+            readonly code: "learning.dataset.quarantined";
+            readonly when: "the trainer holds no job and the dataset went stale; the lease settles with nothing charged";
+        }, {
+            readonly status: 409;
+            readonly code: "learning.trainer.unreachable";
+            readonly when: "the trainer could not be reached; nothing changed";
+        }, {
+            readonly status: 409;
+            readonly code: "learning.trainer.redirect";
+            readonly when: "the trainer answered with a redirect, which is refused";
+        }, {
+            readonly status: 409;
+            readonly code: "learning.trainer.reply-invalid";
+            readonly when: "the trainer answered outside the job format or for another request";
+        }];
+    };
+    readonly acknowledgeOverrun: {
+        readonly method: "POST";
+        readonly path: "/v1/learning/training-jobs/:request_ref/acknowledgments";
+        readonly kind: "json";
+        readonly request: "LearningOverrunAcknowledgmentRequestSchema";
+        readonly response: "LearningTrainingOutcomeSchema";
+        readonly area: "administration";
+        readonly authorization: {
+            readonly scopes: readonly ["learning:train"];
+        };
+        readonly product_mutation: {
+            readonly idempotency_source: "request-idempotency-key";
+            readonly changed_content_code: "learning.event.conflict";
+        };
+        readonly diagnostics: readonly [{
+            readonly status: 404;
+            readonly code: "learning.training.unknown";
+            readonly when: "no training request with this ref is recorded for this tenant";
+        }, {
+            readonly status: 409;
+            readonly code: "learning.training.no-overrun";
+            readonly when: "the request has no recorded overrun to acknowledge";
+        }];
+    };
+    readonly stageRelease: {
+        readonly method: "POST";
+        readonly path: "/v1/learning/releases";
+        readonly kind: "json";
+        readonly request: "LearningReleaseStageRequestSchema";
+        readonly response: "LearningReleaseOutcomeSchema";
+        readonly area: "administration";
+        readonly authorization: {
+            readonly scopes: readonly ["learning:release"];
+        };
+        readonly product_mutation: {
+            readonly idempotency_source: "request-idempotency-key";
+            readonly changed_content_code: "learning.event.conflict";
+        };
+        readonly diagnostics: readonly [{
+            readonly status: 404;
+            readonly code: "learning.task.unknown";
+            readonly when: "the manifest names a task that is not registered for this tenant";
+        }, {
+            readonly status: 404;
+            readonly code: "learning.release.unknown";
+            readonly when: "previous_release_ref names no release staged for this tenant";
+        }, {
+            readonly status: 409;
+            readonly code: "learning.release.task-name";
+            readonly when: "the task name does not make a registry alias, which takes lowercase dot-separated names";
+        }, {
+            readonly status: 409;
+            readonly code: "learning.release.predecessor-task";
+            readonly when: "previous_release_ref names a release of another task";
+        }, {
+            readonly status: 409;
+            readonly code: "learning.release.tenant";
+            readonly when: "the manifest names another tenant";
+        }, {
+            readonly status: 400;
+            readonly code: "learning.actor.refused";
+            readonly when: "the key belongs to an agent, model or runtime principal";
+        }];
+    };
+    readonly listReleases: {
+        readonly method: "GET";
+        readonly path: "/v1/learning/releases";
+        readonly kind: "json";
+        readonly response: "LearningReleaseListSchema";
+        readonly area: "administration";
+        readonly authorization: {
+            readonly scopes: readonly ["learning:release"];
+        };
+    };
+    readonly checkRelease: {
+        readonly method: "POST";
+        readonly path: "/v1/learning/releases/:release_ref/checks";
+        readonly kind: "json";
+        readonly request: "LearningReleaseCheckRequestSchema";
+        readonly response: "LearningReleaseCheckOutcomeSchema";
+        readonly area: "administration";
+        readonly authorization: {
+            readonly scopes: readonly ["learning:release"];
+        };
+        readonly product_mutation: {
+            readonly idempotency_source: "request-idempotency-key";
+            readonly changed_content_code: "learning.event.conflict";
+        };
+        readonly diagnostics: readonly [{
+            readonly status: 404;
+            readonly code: "learning.release.unknown";
+            readonly when: "no release with this ref is staged for this tenant";
+        }, {
+            readonly status: 400;
+            readonly code: "learning.actor.refused";
+            readonly when: "the key belongs to an agent, model or runtime principal";
+        }, {
+            readonly status: 409;
+            readonly code: "learning.release.withdrawn";
+            readonly when: "the release was withheld or rolled back";
+        }];
+    };
+    readonly approveRelease: {
+        readonly method: "POST";
+        readonly path: "/v1/learning/releases/:release_ref/approvals";
+        readonly kind: "json";
+        readonly request: "LearningReleaseDecisionRequestSchema";
+        readonly response: "LearningReleaseOutcomeSchema";
+        readonly area: "review-and-authority";
+        readonly authorization: {
+            readonly scopes: readonly ["learning:promote"];
+        };
+        readonly product_mutation: {
+            readonly idempotency_source: "request-idempotency-key";
+            readonly changed_content_code: "learning.event.conflict";
+        };
+        readonly diagnostics: readonly [{
+            readonly status: 404;
+            readonly code: "learning.release.unknown";
+            readonly when: "no release with this ref is staged for this tenant";
+        }, {
+            readonly status: 400;
+            readonly code: "learning.actor.refused";
+            readonly when: "the key belongs to an agent, model or runtime principal";
+        }, {
+            readonly status: 409;
+            readonly code: "learning.release.not-owner";
+            readonly when: "the caller is not the owner registered for the release's task";
+        }, {
+            readonly status: 409;
+            readonly code: "learning.release.withdrawn";
+            readonly when: "the release was withheld or rolled back";
+        }, {
+            readonly status: 409;
+            readonly code: "learning.release.unchecked";
+            readonly when: "the runtime's last check of the release did not pass, or none was recorded";
+        }, {
+            readonly status: 409;
+            readonly code: "learning.release.unqualified";
+            readonly when: "no qualification binds the release's agent, model, evaluation, arm and datasets";
+        }, {
+            readonly status: 409;
+            readonly code: "learning.release.below-threshold";
+            readonly when: "the latest qualification bound to the release did not meet the frozen thresholds";
+        }, {
+            readonly status: 409;
+            readonly code: "learning.release.distribution-rights";
+            readonly when: "a rights grant behind a dataset does not permit distribution, or was withdrawn";
+        }, {
+            readonly status: 409;
+            readonly code: "learning.release.predecessor";
+            readonly when: "the release does not follow the release active for its task now";
+        }, {
+            readonly status: 409;
+            readonly code: "learning.dataset.quarantined";
+            readonly when: "a dataset behind the release is quarantined, or the currency check found it stale and recorded why";
+        }, {
+            readonly status: 409;
+            readonly code: "learning.training.quarantined";
+            readonly when: "the training job behind the release is quarantined";
+        }, {
+            readonly status: 409;
+            readonly code: "learning.training.overrun-unacknowledged";
+            readonly when: "the training job carries an overrun no operator has acknowledged";
+        }, {
+            readonly status: 409;
+            readonly code: "learning.training.not-completed";
+            readonly when: "the training job did not complete and settle on its final cost";
+        }, {
+            readonly status: 409;
+            readonly code: "learning.release.registry-unwired";
+            readonly when: "this cell has no publication registry, so the task alias cannot move";
+        }];
+    };
+    readonly withholdRelease: {
+        readonly method: "POST";
+        readonly path: "/v1/learning/releases/:release_ref/withholdings";
+        readonly kind: "json";
+        readonly request: "LearningReleaseDecisionRequestSchema";
+        readonly response: "LearningReleaseOutcomeSchema";
+        readonly area: "review-and-authority";
+        readonly authorization: {
+            readonly scopes: readonly ["learning:promote"];
+        };
+        readonly product_mutation: {
+            readonly idempotency_source: "request-idempotency-key";
+            readonly changed_content_code: "learning.event.conflict";
+        };
+        readonly diagnostics: readonly [{
+            readonly status: 404;
+            readonly code: "learning.release.unknown";
+            readonly when: "no release with this ref is staged for this tenant";
+        }, {
+            readonly status: 400;
+            readonly code: "learning.actor.refused";
+            readonly when: "the key belongs to an agent, model or runtime principal";
+        }, {
+            readonly status: 409;
+            readonly code: "learning.release.not-owner";
+            readonly when: "the caller is not the owner registered for the release's task";
+        }, {
+            readonly status: 409;
+            readonly code: "learning.release.withdrawn";
+            readonly when: "the release was already rolled back";
+        }, {
+            readonly status: 409;
+            readonly code: "learning.release.moved";
+            readonly when: "the active release of the task changed while the withholding was recorded; send it again";
+        }];
+    };
+    readonly rollbackRelease: {
+        readonly method: "POST";
+        readonly path: "/v1/learning/releases/:release_ref/rollbacks";
+        readonly kind: "json";
+        readonly request: "LearningReleaseRollbackRequestSchema";
+        readonly response: "LearningReleaseOutcomeSchema";
+        readonly area: "review-and-authority";
+        readonly authorization: {
+            readonly scopes: readonly ["learning:promote"];
+        };
+        readonly product_mutation: {
+            readonly idempotency_source: "request-idempotency-key";
+            readonly changed_content_code: "learning.event.conflict";
+        };
+        readonly diagnostics: readonly [{
+            readonly status: 404;
+            readonly code: "learning.release.unknown";
+            readonly when: "no release with this ref is staged for this tenant";
+        }, {
+            readonly status: 400;
+            readonly code: "learning.actor.refused";
+            readonly when: "the key belongs to an agent, model or runtime principal";
+        }, {
+            readonly status: 409;
+            readonly code: "learning.release.not-owner";
+            readonly when: "the caller is not the owner registered for the release's task";
+        }, {
+            readonly status: 409;
+            readonly code: "learning.release.not-active";
+            readonly when: "the release is not the active release of its task";
+        }, {
+            readonly status: 409;
+            readonly code: "learning.release.rollback-target";
+            readonly when: "to_release_ref is not the release that becomes active once this one leaves service";
+        }];
+    };
+    readonly activeRelease: {
+        readonly method: "GET";
+        readonly path: "/v1/learning/tasks/:task/release";
+        readonly kind: "json";
+        readonly response: "LearningActiveReleaseSchema";
+        readonly area: "administration";
+        readonly authorization: {
+            readonly scopes: readonly ["learning:release"];
+        };
+    };
+    readonly startReleasedRun: {
+        readonly method: "POST";
+        readonly path: "/v1/learning/tasks/:task/runs";
+        readonly kind: "json";
+        readonly request: "LearningReleasedRunRequestSchema";
+        readonly response: "LearningReleasedRunOutcomeSchema";
+        readonly area: "run";
+        readonly authorization: {
+            readonly scopes: readonly ["run:create"];
+        };
+        readonly product_mutation: {
+            readonly idempotency_source: "request-idempotency-key";
+            readonly changed_content_code: "learning.event.conflict";
+        };
+        readonly diagnostics: readonly [{
+            readonly status: 400;
+            readonly code: "learning.actor.refused";
+            readonly when: "the key belongs to an agent, model or runtime principal";
+        }, {
+            readonly status: 409;
+            readonly code: "learning.release.none";
+            readonly when: "the task has no active release";
+        }, {
+            readonly status: 409;
+            readonly code: "learning.release.moved";
+            readonly when: "the active release of the task changed while the admission was recorded; send it again";
+        }, {
+            readonly status: 409;
+            readonly code: "learning.release.model-mismatch";
+            readonly when: "the run was admitted with another model than the release pins";
+        }];
+    };
+    readonly replayVerifiedRun: {
+        readonly method: "POST";
+        readonly path: "/v1/runs/:run_id/replays";
+        readonly kind: "json";
+        readonly request: "DecisionReplayRequestSchema";
+        readonly response: "RunResultSchema";
+        readonly area: "review-and-authority";
+        readonly authorization: {
+            readonly scopes: readonly ["learning:release", "run:create"];
+        };
+        readonly product_mutation: {
+            readonly idempotency_source: "request-idempotency-key";
+            readonly changed_content_code: "decision.replay.key-bound";
+        };
+        readonly diagnostics: readonly [{
+            readonly status: 404;
+            readonly code: "run.unknown";
+            readonly when: "the source run is not in this store";
+        }, {
+            readonly status: 400;
+            readonly code: "decision.replay.operator";
+            readonly when: "the key belongs to an agent or model principal";
+        }, {
+            readonly status: 409;
+            readonly code: "decision.replay.operator-foreign";
+            readonly when: "the caller is not the accountable principal of the source run";
+        }, {
+            readonly status: 409;
+            readonly code: "decision.replay.source-unverified";
+            readonly when: "the source run did not finish complete on the verdict verified, or is itself a replay";
+        }, {
+            readonly status: 409;
+            readonly code: "decision.replay.source-reversed";
+            readonly when: "a person reversed the source run, whole or in part";
+        }, {
+            readonly status: 409;
+            readonly code: "decision.replay.binding-mismatch";
+            readonly when: "the artifact, evidence, procedure or task contract ref differs from the source run";
+        }, {
+            readonly status: 409;
+            readonly code: "decision.replay.out-of-scope";
+            readonly when: "the source is not one verified inline item with no tools, effects, input artifacts, sources, memory, sub-runs or human input, or its validators are not pinned deterministic disconnected content checks with no repair";
+        }, {
+            readonly status: 409;
+            readonly code: "decision.replay.key-bound";
+            readonly when: "the key already names a replay of another source run, or another request";
+        }, {
+            readonly status: 409;
+            readonly code: "decision.replay.not-reproduced";
+            readonly when: "admission today does not reproduce the source agent, procedure and contract, or the stored output no longer satisfies its item schema";
+        }];
     };
     readonly registryAliasHistory: {
         readonly method: "GET";

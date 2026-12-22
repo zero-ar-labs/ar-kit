@@ -250,8 +250,8 @@ export declare const RunStateClosureMemberSchema: z.ZodDiscriminatedUnion<[z.Zod
     state_transfer_ref: z.ZodOptional<z.ZodString>;
     kind: z.ZodEnum<{
         publication: "publication";
-        artifact: "artifact";
         memory: "memory";
+        artifact: "artifact";
         integrity: "integrity";
         workspace: "workspace";
         context: "context";
@@ -263,8 +263,8 @@ export declare const RunStateClosureMemberSchema: z.ZodDiscriminatedUnion<[z.Zod
     reason: z.ZodString;
     kind: z.ZodEnum<{
         publication: "publication";
-        artifact: "artifact";
         memory: "memory";
+        artifact: "artifact";
         integrity: "integrity";
         workspace: "workspace";
         context: "context";
@@ -276,8 +276,8 @@ export declare const RunStateClosureMemberSchema: z.ZodDiscriminatedUnion<[z.Zod
     reason: z.ZodString;
     kind: z.ZodEnum<{
         publication: "publication";
-        artifact: "artifact";
         memory: "memory";
+        artifact: "artifact";
         integrity: "integrity";
         workspace: "workspace";
         context: "context";
@@ -303,8 +303,8 @@ export declare const RunStateClosureManifestSchema: z.ZodObject<{
         state_transfer_ref: z.ZodOptional<z.ZodString>;
         kind: z.ZodEnum<{
             publication: "publication";
-            artifact: "artifact";
             memory: "memory";
+            artifact: "artifact";
             integrity: "integrity";
             workspace: "workspace";
             context: "context";
@@ -316,8 +316,8 @@ export declare const RunStateClosureManifestSchema: z.ZodObject<{
         reason: z.ZodString;
         kind: z.ZodEnum<{
             publication: "publication";
-            artifact: "artifact";
             memory: "memory";
+            artifact: "artifact";
             integrity: "integrity";
             workspace: "workspace";
             context: "context";
@@ -329,8 +329,8 @@ export declare const RunStateClosureManifestSchema: z.ZodObject<{
         reason: z.ZodString;
         kind: z.ZodEnum<{
             publication: "publication";
-            artifact: "artifact";
             memory: "memory";
+            artifact: "artifact";
             integrity: "integrity";
             workspace: "workspace";
             context: "context";
@@ -344,8 +344,8 @@ export type RunStateClosureManifest = z.infer<typeof RunStateClosureManifestSche
 export declare const RunStateRehydrationMemberSchema: z.ZodObject<{
     kind: z.ZodEnum<{
         publication: "publication";
-        artifact: "artifact";
         memory: "memory";
+        artifact: "artifact";
         integrity: "integrity";
         workspace: "workspace";
         context: "context";
@@ -368,8 +368,8 @@ export declare const RunStateRehydrationReportSchema: z.ZodObject<{
     members: z.ZodArray<z.ZodObject<{
         kind: z.ZodEnum<{
             publication: "publication";
-            artifact: "artifact";
             memory: "memory";
+            artifact: "artifact";
             integrity: "integrity";
             workspace: "workspace";
             context: "context";
@@ -437,8 +437,8 @@ export declare const RunBundleArtifactFrameSchema: z.ZodDiscriminatedUnion<[z.Zo
             state_transfer_ref: z.ZodOptional<z.ZodString>;
             kind: z.ZodEnum<{
                 publication: "publication";
-                artifact: "artifact";
                 memory: "memory";
+                artifact: "artifact";
                 integrity: "integrity";
                 workspace: "workspace";
                 context: "context";
@@ -450,8 +450,8 @@ export declare const RunBundleArtifactFrameSchema: z.ZodDiscriminatedUnion<[z.Zo
             reason: z.ZodString;
             kind: z.ZodEnum<{
                 publication: "publication";
-                artifact: "artifact";
                 memory: "memory";
+                artifact: "artifact";
                 integrity: "integrity";
                 workspace: "workspace";
                 context: "context";
@@ -463,8 +463,8 @@ export declare const RunBundleArtifactFrameSchema: z.ZodDiscriminatedUnion<[z.Zo
             reason: z.ZodString;
             kind: z.ZodEnum<{
                 publication: "publication";
-                artifact: "artifact";
                 memory: "memory";
+                artifact: "artifact";
                 integrity: "integrity";
                 workspace: "workspace";
                 context: "context";
@@ -493,6 +493,7 @@ export declare const RunBundleArtifactFrameSchema: z.ZodDiscriminatedUnion<[z.Zo
             }>;
             record_catalogue_ref: z.ZodString;
             fold_profile: z.ZodEnum<{
+                "run-head-v12": "run-head-v12";
                 "run-head-v11": "run-head-v11";
                 "run-head-v10": "run-head-v10";
                 "run-head-v9": "run-head-v9";
@@ -503,8 +504,8 @@ export declare const RunBundleArtifactFrameSchema: z.ZodDiscriminatedUnion<[z.Zo
         lifecycle: z.ZodObject<{
             status: z.ZodEnum<{
                 cancelled: "cancelled";
-                created: "created";
                 running: "running";
+                created: "created";
                 suspended: "suspended";
                 finished: "finished";
             }>;
@@ -541,9 +542,9 @@ export declare const RunBundleArtifactFrameSchema: z.ZodDiscriminatedUnion<[z.Zo
             effect_id: z.ZodString;
             state: z.ZodEnum<{
                 committed: "committed";
-                prepared: "prepared";
-                dispatched: "dispatched";
                 withdrawn: "withdrawn";
+                dispatched: "dispatched";
+                prepared: "prepared";
                 outcome_unknown: "outcome_unknown";
                 unreconcilable: "unreconcilable";
             }>;
@@ -564,9 +565,9 @@ export declare const RunBundleArtifactFrameSchema: z.ZodDiscriminatedUnion<[z.Zo
             kind: z.ZodEnum<{
                 procedure: "procedure";
                 tool: "tool";
+                agent: "agent";
                 publication: "publication";
                 memory: "memory";
-                agent: "agent";
                 closure: "closure";
                 "model-adapter": "model-adapter";
                 validator: "validator";

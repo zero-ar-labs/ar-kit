@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { canonicalJson } from "./canonical.js";
+import { CLAIM_SET_OUTPUT_SCHEMA } from "./claims.js";
 const JsonValueSchema = z.lazy(() => z.union([
     z.null(),
     z.boolean(),
@@ -120,6 +121,14 @@ export const ItemOutputSchemaBindingSchema = z.strictObject({
         context.addIssue({ code: 'custom', message: 'an item output schema binding needs exactly one of item_id or item_id_prefix' });
     }
 });
+const CLAIM_SET_BINDING = { item_kind: 'claim-set', output_schema: CLAIM_SET_OUTPUT_SCHEMA };
+function defaultBinding(contract) {
+    return contract?.claim_representation === 'structured-claims-with-citations' ? CLAIM_SET_BINDING : null;
+}
+function contractBindings(contract) {
+    const fallback = defaultBinding(contract);
+    return [...(contract?.item_output_schemas ?? []), ...(fallback ? [fallback] : [])];
+}
 function matches(binding, item_id) {
     return binding.item_id !== undefined ? binding.item_id === item_id : item_id.startsWith(binding.item_id_prefix);
 }
@@ -127,7 +136,7 @@ function bindingFor(contract, item_id) {
     const matched = (contract?.item_output_schemas ?? []).filter((binding) => matches(binding, item_id));
     if (matched.length > 1)
         throw new Error(`item ${item_id} matches more than one item output schema. Publish disjoint exact ids or prefixes.`);
-    return matched[0] ?? null;
+    return matched[0] ?? defaultBinding(contract);
 }
 export function itemOutputSchemaFor(contract, item_id) {
     return bindingFor(contract, item_id)?.output_schema ?? null;
@@ -152,7 +161,7 @@ function childOrder(value) {
 }
 export function compileItemOutputSchema(contract) {
     const schemas = new Map();
-    for (const binding of contract?.item_output_schemas ?? [])
+    for (const binding of contractBindings(contract))
         schemas.set(canonicalJson(binding.output_schema), binding.output_schema);
     if (schemas.size === 0)
         return null;
@@ -184,7 +193,7 @@ function itemOperation(name, description, itemIds, output) {
 function itemOperationGroups(contract) {
     const groups = new Map();
     const names = new Set([SINGLE_ITEM_OPERATION, TEXT_ITEM_OPERATION]);
-    for (const binding of contract?.item_output_schemas ?? []) {
+    for (const binding of contractBindings(contract)) {
         const key = `${binding.item_kind}\n${canonicalJson(binding.output_schema)}`;
         if (groups.has(key))
             continue;
@@ -201,6 +210,8 @@ export function compileItemResultControlOperations(contract, itemIds) {
     if (itemIds.length === 0)
         return [];
     const published = new Set((contract?.item_output_schemas ?? []).map((binding) => canonicalJson(binding.output_schema)));
+    if (itemIds.some((itemId) => bindingFor(contract, itemId) === CLAIM_SET_BINDING))
+        published.add(canonicalJson(CLAIM_SET_OUTPUT_SCHEMA));
     if (published.size <= 1) {
         const schemas = new Map();
         let acceptsText = false;
@@ -242,7 +253,7 @@ export function completionProposalControlOperation() {
     return {
         kind: 'completion_proposal',
         name: 'propose_completion',
-        description: 'Propose the final staged artifact after every required item is eligible. Validators decide whether it completes the run.',
+        description: 'Propose the final staged artifact once every declared item has its result and every action and sub-run has settled. Validators decide whether it completes the run; a proposal made earlier is answered with what is still open.',
         input_schema: {
             type: 'object',
             properties: { artifact: { type: 'string', description: 'The complete staged result.' } },
@@ -377,14 +388,14 @@ function valueProblem(value, schema, path = 'output') {
     return null;
 }
 export function admitItemOutput(contract, item_id, value) {
-    let schema;
+    let binding;
     try {
-        schema = itemOutputSchemaFor(contract, item_id);
+        binding = bindingFor(contract, item_id);
     }
     catch (error) {
         return { ok: false, reason: error.message };
     }
-    if (!schema) {
+    if (!binding || (binding === CLAIM_SET_BINDING && typeof value === 'string')) {
         return typeof value === 'string'
             ? { ok: true, output: value }
             : { ok: false, reason: `item ${item_id} has no structured output schema. Submit its output as text.` };
@@ -395,13 +406,8 @@ export function admitItemOutput(contract, item_id, value) {
     const json = JsonValueSchema.safeParse(value);
     if (!json.success)
         return { ok: false, reason: `item ${item_id} was not recorded because output is not bounded JSON. Emit one JSON object with the published fields.` };
-    const problem = valueProblem(json.data, schema);
+    const problem = valueProblem(json.data, binding.output_schema);
     if (problem)
-        return { ok: false, reason: `item ${item_id} (${(contract?.item_output_schemas ?? []).find((binding) => matches(binding, item_id))?.item_kind ?? 'structured'}) was not recorded: ${problem}. Change that field and emit the item again.` };
-    const itemKind = (contract?.item_output_schemas ?? []).find((binding) => matches(binding, item_id))?.item_kind;
-    return {
-        ok: true,
-        output: canonicalJson(json.data),
-        ...(itemKind ? { item_kind: itemKind } : {}),
-    };
+        return { ok: false, reason: `item ${item_id} (${binding.item_kind}) was not recorded: ${problem}. Change that field and emit the item again.` };
+    return { ok: true, output: canonicalJson(json.data), item_kind: binding.item_kind };
 }

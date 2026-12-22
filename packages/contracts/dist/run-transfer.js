@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { COMPLETION_STATES, EFFECT_STATES, LEASE_DENOMINATIONS, LEASE_POOLS, RUN_BUNDLE_CANONICALIZATIONS, RUN_CONTINUATION_BINDING_KINDS, RUN_CONTINUATION_CHECK_KINDS, RUN_CONTINUATION_CHECK_STATUSES, RUN_HEAD_FOLD_PROFILES, RUN_STATUSES, } from "./vocab.js";
+import { COMPLETION_STATES, EFFECT_STATES, RUN_LEASE_DENOMINATIONS, RUN_LEASE_POOLS, RUN_BUNDLE_CANONICALIZATIONS, RUN_CONTINUATION_BINDING_KINDS, RUN_CONTINUATION_CHECK_KINDS, RUN_CONTINUATION_CHECK_STATUSES, RUN_HEAD_FOLD_PROFILES, RUN_STATUSES, } from "./vocab.js";
 const hash = z.string().regex(/^sha256:[0-9a-f]{64}$/, 'expected sha256:<64 hex>');
 const runId = z.string().regex(/^run_[0-9a-f]{32}$/, 'expected a run id');
 const recordId = z.string().regex(/^rec_[0-9a-f]{32}$/, 'expected a record id');
@@ -40,8 +40,8 @@ export const RunContinuationCapsuleSchema = z.strictObject({
     }),
     open_leases: z.array(z.strictObject({
         lease_id: leaseId,
-        pool: z.enum(LEASE_POOLS),
-        denomination: z.enum(LEASE_DENOMINATIONS),
+        pool: z.enum(RUN_LEASE_POOLS),
+        denomination: z.enum(RUN_LEASE_DENOMINATIONS),
         amount: z.number().int().positive(),
     })).max(10_000),
     nonterminal_effects: z.array(z.strictObject({

@@ -1,5 +1,7 @@
 import { z } from 'zod';
 import { RECORD_TYPES } from './vocab.js';
+import type { UnwiredDiagnosticCode } from './vocab.js';
+export declare function reservedIssueCode(error: z.ZodError): UnwiredDiagnosticCode | null;
 export declare const LeaseStateSchema: z.ZodEnum<{
     reserved: "reserved";
     settled: "settled";
@@ -50,8 +52,8 @@ export declare const SubRunSummarySchema: z.ZodObject<{
         state: z.ZodEnum<{
             cancelled: "cancelled";
             running: "running";
-            finished: "finished";
             failed: "failed";
+            finished: "finished";
         }>;
         slice_model_tokens: z.ZodNumber;
         spent_model_tokens: z.ZodNumber;
@@ -194,6 +196,23 @@ export declare const IntakeRequestSchema: z.ZodObject<{
     correlation_id: z.ZodOptional<z.ZodString>;
 }, z.core.$strict>;
 export type IntakeRequest = z.infer<typeof IntakeRequestSchema>;
+export declare const RUN_EGRESS_MAX_DESTINATIONS = 256;
+export declare const TOOL_DESTINATION_NAME_PATTERN: RegExp;
+export declare const TOOL_DESTINATION_NAME_MAX_LENGTH = 64;
+export declare const TOOL_DESTINATIONS_MAX = 16;
+export declare const ToolDestinationNameSchema: z.ZodString;
+export declare function isToolDestinationName(value: unknown): value is string;
+export declare const RunEgressDestinationSchema: z.ZodObject<{
+    host: z.ZodString;
+    why: z.ZodString;
+    source: z.ZodEnum<{
+        tool: "tool";
+        model: "model";
+        "model-fallback": "model-fallback";
+    }>;
+}, z.core.$strict>;
+export type RunEgressDestination = z.infer<typeof RunEgressDestinationSchema>;
+export declare const ObservationWaitPermissionSchema: z.ZodLiteral<true>;
 export declare const ResolvedRunManifestSchema: z.ZodObject<{
     schema: z.ZodLiteral<"resolved-run-manifest/1">;
     contract_version: z.ZodLiteral<"v1">;
@@ -275,6 +294,8 @@ export declare const ResolvedRunManifestSchema: z.ZodObject<{
             "reversible-http-effect-dispatch": "reversible-http-effect-dispatch";
             "web-search": "web-search";
             "several-cells-one-database": "several-cells-one-database";
+            "sandbox-portable-component": "sandbox-portable-component";
+            "sandbox-isolated-production": "sandbox-isolated-production";
         }>>;
         conditional: z.ZodArray<z.ZodObject<{
             capability: z.ZodEnum<{
@@ -340,10 +361,12 @@ export declare const ResolvedRunManifestSchema: z.ZodObject<{
                 "reversible-http-effect-dispatch": "reversible-http-effect-dispatch";
                 "web-search": "web-search";
                 "several-cells-one-database": "several-cells-one-database";
+                "sandbox-portable-component": "sandbox-portable-component";
+                "sandbox-isolated-production": "sandbox-isolated-production";
             }>;
             refusal_point: z.ZodEnum<{
-                "profile-compilation": "profile-compilation";
                 publication: "publication";
+                "profile-compilation": "profile-compilation";
                 registration: "registration";
                 intake: "intake";
                 route: "route";
@@ -416,10 +439,12 @@ export declare const ResolvedRunManifestSchema: z.ZodObject<{
                 "reversible-http-effect-dispatch": "reversible-http-effect-dispatch";
                 "web-search": "web-search";
                 "several-cells-one-database": "several-cells-one-database";
+                "sandbox-portable-component": "sandbox-portable-component";
+                "sandbox-isolated-production": "sandbox-isolated-production";
             }>;
             refusal_point: z.ZodEnum<{
-                "profile-compilation": "profile-compilation";
                 publication: "publication";
+                "profile-compilation": "profile-compilation";
                 registration: "registration";
                 intake: "intake";
                 route: "route";
@@ -429,6 +454,7 @@ export declare const ResolvedRunManifestSchema: z.ZodObject<{
             summary: z.ZodString;
         }, z.core.$strict>>;
         required_components: z.ZodArray<z.ZodEnum<{
+            memory: "memory";
             store: "store";
             migration: "migration";
             queue: "queue";
@@ -437,12 +463,12 @@ export declare const ResolvedRunManifestSchema: z.ZodObject<{
             tool_host: "tool_host";
             validator_host: "validator_host";
             authority: "authority";
-            memory: "memory";
             orchestration: "orchestration";
             effect: "effect";
             mcp: "mcp";
         }>>;
         health_probes: z.ZodArray<z.ZodEnum<{
+            memory: "memory";
             store: "store";
             migration: "migration";
             queue: "queue";
@@ -451,7 +477,6 @@ export declare const ResolvedRunManifestSchema: z.ZodObject<{
             tool_host: "tool_host";
             validator_host: "validator_host";
             authority: "authority";
-            memory: "memory";
             orchestration: "orchestration";
             effect: "effect";
             mcp: "mcp";
@@ -474,6 +499,7 @@ export declare const ResolvedRunManifestSchema: z.ZodObject<{
             max_children: z.ZodNumber;
             act_on_partial_findings: z.ZodOptional<z.ZodBoolean>;
         }, z.core.$strict>>;
+        observation_wait: z.ZodOptional<z.ZodLiteral<true>>;
     }, z.core.$strict>;
     context: z.ZodObject<{
         assembler: z.ZodString;
@@ -966,6 +992,15 @@ export declare const ResolvedRunManifestSchema: z.ZodObject<{
             manifest_ref: z.ZodString;
         }, z.core.$strict>>;
     }, z.core.$strict>>>;
+    egress: z.ZodOptional<z.ZodArray<z.ZodObject<{
+        host: z.ZodString;
+        why: z.ZodString;
+        source: z.ZodEnum<{
+            tool: "tool";
+            model: "model";
+            "model-fallback": "model-fallback";
+        }>;
+    }, z.core.$strict>>>;
 }, z.core.$strict>;
 export type ResolvedRunManifest = z.infer<typeof ResolvedRunManifestSchema>;
 export declare const CHECK_INPUT_DEFAULT_BYTES: number;
@@ -974,6 +1009,7 @@ export declare const TaskContractSchema: z.ZodObject<{
     name: z.ZodString;
     version: z.ZodString;
     invariants: z.ZodArray<z.ZodString>;
+    require_content_verification: z.ZodOptional<z.ZodLiteral<true>>;
     acceptance_rules: z.ZodArray<z.ZodString>;
     checkpoint_every_items: z.ZodNumber;
     checkpoint_phase_boundaries: z.ZodOptional<z.ZodArray<z.ZodObject<{
@@ -1480,6 +1516,7 @@ export declare const VerificationPlanInputSchema: z.ZodObject<{
         name: z.ZodString;
         version: z.ZodString;
         invariants: z.ZodArray<z.ZodString>;
+        require_content_verification: z.ZodOptional<z.ZodLiteral<true>>;
         acceptance_rules: z.ZodArray<z.ZodString>;
         checkpoint_every_items: z.ZodNumber;
         checkpoint_phase_boundaries: z.ZodOptional<z.ZodArray<z.ZodObject<{
@@ -1628,6 +1665,8 @@ export declare const VerificationPlanInputSchema: z.ZodObject<{
                 "reversible-http-effect-dispatch": "reversible-http-effect-dispatch";
                 "web-search": "web-search";
                 "several-cells-one-database": "several-cells-one-database";
+                "sandbox-portable-component": "sandbox-portable-component";
+                "sandbox-isolated-production": "sandbox-isolated-production";
             }>>;
             conditional: z.ZodArray<z.ZodObject<{
                 capability: z.ZodEnum<{
@@ -1693,10 +1732,12 @@ export declare const VerificationPlanInputSchema: z.ZodObject<{
                     "reversible-http-effect-dispatch": "reversible-http-effect-dispatch";
                     "web-search": "web-search";
                     "several-cells-one-database": "several-cells-one-database";
+                    "sandbox-portable-component": "sandbox-portable-component";
+                    "sandbox-isolated-production": "sandbox-isolated-production";
                 }>;
                 refusal_point: z.ZodEnum<{
-                    "profile-compilation": "profile-compilation";
                     publication: "publication";
+                    "profile-compilation": "profile-compilation";
                     registration: "registration";
                     intake: "intake";
                     route: "route";
@@ -1769,10 +1810,12 @@ export declare const VerificationPlanInputSchema: z.ZodObject<{
                     "reversible-http-effect-dispatch": "reversible-http-effect-dispatch";
                     "web-search": "web-search";
                     "several-cells-one-database": "several-cells-one-database";
+                    "sandbox-portable-component": "sandbox-portable-component";
+                    "sandbox-isolated-production": "sandbox-isolated-production";
                 }>;
                 refusal_point: z.ZodEnum<{
-                    "profile-compilation": "profile-compilation";
                     publication: "publication";
+                    "profile-compilation": "profile-compilation";
                     registration: "registration";
                     intake: "intake";
                     route: "route";
@@ -1782,6 +1825,7 @@ export declare const VerificationPlanInputSchema: z.ZodObject<{
                 summary: z.ZodString;
             }, z.core.$strict>>;
             required_components: z.ZodArray<z.ZodEnum<{
+                memory: "memory";
                 store: "store";
                 migration: "migration";
                 queue: "queue";
@@ -1790,12 +1834,12 @@ export declare const VerificationPlanInputSchema: z.ZodObject<{
                 tool_host: "tool_host";
                 validator_host: "validator_host";
                 authority: "authority";
-                memory: "memory";
                 orchestration: "orchestration";
                 effect: "effect";
                 mcp: "mcp";
             }>>;
             health_probes: z.ZodArray<z.ZodEnum<{
+                memory: "memory";
                 store: "store";
                 migration: "migration";
                 queue: "queue";
@@ -1804,7 +1848,6 @@ export declare const VerificationPlanInputSchema: z.ZodObject<{
                 tool_host: "tool_host";
                 validator_host: "validator_host";
                 authority: "authority";
-                memory: "memory";
                 orchestration: "orchestration";
                 effect: "effect";
                 mcp: "mcp";
@@ -1827,6 +1870,7 @@ export declare const VerificationPlanInputSchema: z.ZodObject<{
                 max_children: z.ZodNumber;
                 act_on_partial_findings: z.ZodOptional<z.ZodBoolean>;
             }, z.core.$strict>>;
+            observation_wait: z.ZodOptional<z.ZodLiteral<true>>;
         }, z.core.$strict>;
         context: z.ZodObject<{
             assembler: z.ZodString;
@@ -2319,6 +2363,15 @@ export declare const VerificationPlanInputSchema: z.ZodObject<{
                 manifest_ref: z.ZodString;
             }, z.core.$strict>>;
         }, z.core.$strict>>>;
+        egress: z.ZodOptional<z.ZodArray<z.ZodObject<{
+            host: z.ZodString;
+            why: z.ZodString;
+            source: z.ZodEnum<{
+                tool: "tool";
+                model: "model";
+                "model-fallback": "model-fallback";
+            }>;
+        }, z.core.$strict>>>;
     }, z.core.$strict>>;
     publication_ref: z.ZodNullable<z.ZodString>;
     catalogue: z.ZodArray<z.ZodObject<{
@@ -2449,6 +2502,9 @@ export declare const VerificationPlanInputSchema: z.ZodObject<{
             verification_reserve_fraction: z.ZodNumber;
             skill_context: z.ZodOptional<z.ZodObject<{
                 maximum_window_share_ppm: z.ZodNumber;
+            }, z.core.$strict>>;
+            human_input: z.ZodOptional<z.ZodObject<{
+                window_share_ppm: z.ZodNumber;
             }, z.core.$strict>>;
             optimization: z.ZodOptional<z.ZodObject<{
                 checkpoint: z.ZodOptional<z.ZodObject<{
@@ -2685,6 +2741,8 @@ export declare const VerificationPlanInputSchema: z.ZodObject<{
             "reversible-http-effect-dispatch": "reversible-http-effect-dispatch";
             "web-search": "web-search";
             "several-cells-one-database": "several-cells-one-database";
+            "sandbox-portable-component": "sandbox-portable-component";
+            "sandbox-isolated-production": "sandbox-isolated-production";
         }>>;
         conditional: z.ZodArray<z.ZodObject<{
             capability: z.ZodEnum<{
@@ -2750,10 +2808,12 @@ export declare const VerificationPlanInputSchema: z.ZodObject<{
                 "reversible-http-effect-dispatch": "reversible-http-effect-dispatch";
                 "web-search": "web-search";
                 "several-cells-one-database": "several-cells-one-database";
+                "sandbox-portable-component": "sandbox-portable-component";
+                "sandbox-isolated-production": "sandbox-isolated-production";
             }>;
             refusal_point: z.ZodEnum<{
-                "profile-compilation": "profile-compilation";
                 publication: "publication";
+                "profile-compilation": "profile-compilation";
                 registration: "registration";
                 intake: "intake";
                 route: "route";
@@ -2826,10 +2886,12 @@ export declare const VerificationPlanInputSchema: z.ZodObject<{
                 "reversible-http-effect-dispatch": "reversible-http-effect-dispatch";
                 "web-search": "web-search";
                 "several-cells-one-database": "several-cells-one-database";
+                "sandbox-portable-component": "sandbox-portable-component";
+                "sandbox-isolated-production": "sandbox-isolated-production";
             }>;
             refusal_point: z.ZodEnum<{
-                "profile-compilation": "profile-compilation";
                 publication: "publication";
+                "profile-compilation": "profile-compilation";
                 registration: "registration";
                 intake: "intake";
                 route: "route";
@@ -2839,6 +2901,7 @@ export declare const VerificationPlanInputSchema: z.ZodObject<{
             summary: z.ZodString;
         }, z.core.$strict>>;
         required_components: z.ZodArray<z.ZodEnum<{
+            memory: "memory";
             store: "store";
             migration: "migration";
             queue: "queue";
@@ -2847,12 +2910,12 @@ export declare const VerificationPlanInputSchema: z.ZodObject<{
             tool_host: "tool_host";
             validator_host: "validator_host";
             authority: "authority";
-            memory: "memory";
             orchestration: "orchestration";
             effect: "effect";
             mcp: "mcp";
         }>>;
         health_probes: z.ZodArray<z.ZodEnum<{
+            memory: "memory";
             store: "store";
             migration: "migration";
             queue: "queue";
@@ -2861,7 +2924,6 @@ export declare const VerificationPlanInputSchema: z.ZodObject<{
             tool_host: "tool_host";
             validator_host: "validator_host";
             authority: "authority";
-            memory: "memory";
             orchestration: "orchestration";
             effect: "effect";
             mcp: "mcp";
@@ -3328,6 +3390,48 @@ export declare const BudgetAmendmentRequestSchema: z.ZodObject<{
     reason: z.ZodOptional<z.ZodString>;
 }, z.core.$strict>;
 export type BudgetAmendmentRequest = z.infer<typeof BudgetAmendmentRequestSchema>;
+export declare const VERIFICATION_REVERSALS_LIMIT = 100;
+export declare const VERIFICATION_REVERSAL_ITEMS_LIMIT = 1000;
+export declare const VerificationReversalRequestSchema: z.ZodObject<{
+    idempotency_key: z.ZodString;
+    scope: z.ZodEnum<{
+        run: "run";
+        items: "items";
+    }>;
+    item_ids: z.ZodOptional<z.ZodArray<z.ZodString>>;
+    grounds: z.ZodEnum<{
+        incorrect: "incorrect";
+        incomplete: "incomplete";
+        "checks-insufficient": "checks-insufficient";
+    }>;
+    reason: z.ZodString;
+}, z.core.$strict>;
+export type VerificationReversalRequest = z.infer<typeof VerificationReversalRequestSchema>;
+export declare const VerificationReversalSummarySchema: z.ZodObject<{
+    record_id: z.ZodString;
+    scope: z.ZodEnum<{
+        run: "run";
+        items: "items";
+    }>;
+    item_ids: z.ZodArray<z.ZodString>;
+    grounds: z.ZodEnum<{
+        incorrect: "incorrect";
+        incomplete: "incomplete";
+        "checks-insufficient": "checks-insufficient";
+    }>;
+    reason: z.ZodString;
+    principal: z.ZodString;
+    at: z.ZodString;
+}, z.core.$strict>;
+export type VerificationReversalSummary = z.infer<typeof VerificationReversalSummarySchema>;
+export declare const DecisionReplayRequestSchema: z.ZodObject<{
+    idempotency_key: z.ZodString;
+    artifact_ref: z.ZodString;
+    evidence_ref: z.ZodString;
+    procedure_ref: z.ZodString;
+    task_contract_ref: z.ZodString;
+}, z.core.$strict>;
+export type DecisionReplayRequest = z.infer<typeof DecisionReplayRequestSchema>;
 export declare const RunResumeDeferredRequestSchema: z.ZodObject<{
     idempotency_key: z.ZodString;
     reason: z.ZodOptional<z.ZodString>;
@@ -3493,6 +3597,7 @@ export declare const RecordEnvelopeSchema: z.ZodObject<{
         "environment.teardown.recorded": "environment.teardown.recorded";
         "environment.abandon.requested": "environment.abandon.requested";
         "environment.abandoned": "environment.abandoned";
+        "environment.server.started": "environment.server.started";
         "effect.prepared": "effect.prepared";
         "effect.authority.decision": "effect.authority.decision";
         "effect.authority.invalidated": "effect.authority.invalidated";
@@ -3528,6 +3633,8 @@ export declare const RecordEnvelopeSchema: z.ZodObject<{
         "wake.claimed": "wake.claimed";
         "memory.event.recorded": "memory.event.recorded";
         "memory.read.recorded": "memory.read.recorded";
+        "learning.event.recorded": "learning.event.recorded";
+        "learning.rebuilt": "learning.rebuilt";
         "external.observation.received": "external.observation.received";
         "external.observation.applied": "external.observation.applied";
         "projection.rebuilt": "projection.rebuilt";
@@ -3541,6 +3648,8 @@ export declare const RecordEnvelopeSchema: z.ZodObject<{
         "state.closure.rehydrated": "state.closure.rehydrated";
         "executor.continuation.accepted": "executor.continuation.accepted";
         "run.handoff.recorded": "run.handoff.recorded";
+        "decision.replayed": "decision.replayed";
+        "verification.reversed": "verification.reversed";
     }>;
     type_version: z.ZodNumber;
     at: z.ZodString;
@@ -3599,6 +3708,7 @@ export declare const PortableRecordEnvelopeSchema: z.ZodObject<{
         "environment.teardown.recorded": "environment.teardown.recorded";
         "environment.abandon.requested": "environment.abandon.requested";
         "environment.abandoned": "environment.abandoned";
+        "environment.server.started": "environment.server.started";
         "effect.prepared": "effect.prepared";
         "effect.authority.decision": "effect.authority.decision";
         "effect.authority.invalidated": "effect.authority.invalidated";
@@ -3634,6 +3744,8 @@ export declare const PortableRecordEnvelopeSchema: z.ZodObject<{
         "wake.claimed": "wake.claimed";
         "memory.event.recorded": "memory.event.recorded";
         "memory.read.recorded": "memory.read.recorded";
+        "learning.event.recorded": "learning.event.recorded";
+        "learning.rebuilt": "learning.rebuilt";
         "external.observation.received": "external.observation.received";
         "external.observation.applied": "external.observation.applied";
         "projection.rebuilt": "projection.rebuilt";
@@ -3647,13 +3759,15 @@ export declare const PortableRecordEnvelopeSchema: z.ZodObject<{
         "state.closure.rehydrated": "state.closure.rehydrated";
         "executor.continuation.accepted": "executor.continuation.accepted";
         "run.handoff.recorded": "run.handoff.recorded";
+        "decision.replayed": "decision.replayed";
+        "verification.reversed": "verification.reversed";
     }>;
     run_id: z.ZodString;
     logical_clock: z.ZodNumber;
     record_id: z.ZodString;
+    chain_hash: z.ZodString;
     causal_parent: z.ZodNullable<z.ZodString>;
     type_version: z.ZodNumber;
-    chain_hash: z.ZodString;
 }, z.core.$strict>;
 export type PortableRecordEnvelope = z.infer<typeof PortableRecordEnvelopeSchema>;
 export declare const RunBundleManifestV1Schema: z.ZodObject<{
@@ -3683,6 +3797,7 @@ export declare const RunBundleManifestV2Schema: z.ZodObject<{
     record_catalogue_ref: z.ZodString;
     projection_kind: z.ZodLiteral<"run-head">;
     fold_profile: z.ZodEnum<{
+        "run-head-v12": "run-head-v12";
         "run-head-v11": "run-head-v11";
         "run-head-v10": "run-head-v10";
         "run-head-v9": "run-head-v9";
@@ -3714,6 +3829,7 @@ export declare const RunBundleManifestSchema: z.ZodDiscriminatedUnion<[z.ZodObje
     record_catalogue_ref: z.ZodString;
     projection_kind: z.ZodLiteral<"run-head">;
     fold_profile: z.ZodEnum<{
+        "run-head-v12": "run-head-v12";
         "run-head-v11": "run-head-v11";
         "run-head-v10": "run-head-v10";
         "run-head-v9": "run-head-v9";
@@ -3731,6 +3847,7 @@ export declare const RunMaterializationSchema: z.ZodObject<{
     record_catalogue_ref: z.ZodString;
     projection_kind: z.ZodLiteral<"run-head">;
     fold_profile: z.ZodEnum<{
+        "run-head-v12": "run-head-v12";
         "run-head-v11": "run-head-v11";
         "run-head-v10": "run-head-v10";
         "run-head-v9": "run-head-v9";
@@ -3791,6 +3908,12 @@ export declare const AttentionEstimateRecordSchema: z.ZodObject<{
     amortized_per_item_ms: z.ZodNumber;
 }, z.core.$strict>;
 export type AttentionEstimateRecord = z.infer<typeof AttentionEstimateRecordSchema>;
+export declare const ProviderResponseFactsSchema: z.ZodObject<{
+    model: z.ZodOptional<z.ZodString>;
+    upstream: z.ZodOptional<z.ZodString>;
+    usage_details: z.ZodOptional<z.ZodRecord<z.ZodString, z.ZodUnion<readonly [z.ZodUnion<readonly [z.ZodNumber, z.ZodBoolean, z.ZodNull]>, z.ZodRecord<z.ZodString, z.ZodUnion<readonly [z.ZodNumber, z.ZodBoolean, z.ZodNull]>>]>>>;
+}, z.core.$strict>;
+export type ProviderResponseFacts = z.infer<typeof ProviderResponseFactsSchema>;
 export declare const PolicySkillWindowSchema: z.ZodObject<{
     policy: z.ZodEnum<{
         "bounded-run-v1": "bounded-run-v1";
@@ -3806,6 +3929,49 @@ export declare const PolicySkillWindowSchema: z.ZodObject<{
     }, z.core.$strict>>;
 }, z.core.$strict>;
 export type PolicySkillWindow = z.infer<typeof PolicySkillWindowSchema>;
+export declare const HumanInputMarkSchema: z.ZodObject<{
+    kind: z.ZodEnum<{
+        steer: "steer";
+        redirect: "redirect";
+        answer: "answer";
+        dismissal: "dismissal";
+    }>;
+    control_id: z.ZodString;
+}, z.core.$strict>;
+export type HumanInputMark = z.infer<typeof HumanInputMarkSchema>;
+export declare const HumanInputWindowSchema: z.ZodObject<{
+    policy: z.ZodEnum<{
+        "human-input-share-v1": "human-input-share-v1";
+    }>;
+    window_share_ppm: z.ZodNumber;
+    budget_tokens: z.ZodNumber;
+    allowance_tokens: z.ZodNumber;
+    effective_allowance_tokens: z.ZodNumber;
+    reserved_tokens: z.ZodNumber;
+    used_tokens: z.ZodNumber;
+    digest_chars: z.ZodNumber;
+    entries: z.ZodArray<z.ZodObject<{
+        entry_id: z.ZodString;
+        kind: z.ZodEnum<{
+            steer: "steer";
+            redirect: "redirect";
+            answer: "answer";
+            dismissal: "dismissal";
+        }>;
+        control_id: z.ZodString;
+        tokens: z.ZodNumber;
+        disposition: z.ZodEnum<{
+            whole: "whole";
+            digested: "digested";
+            listed: "listed";
+            filtered: "filtered";
+        }>;
+        reason: z.ZodOptional<z.ZodString>;
+    }, z.core.$strict>>;
+    notice_hash: z.ZodNullable<z.ZodString>;
+    notice_tokens: z.ZodNumber;
+}, z.core.$strict>;
+export type HumanInputWindow = z.infer<typeof HumanInputWindowSchema>;
 export declare const SkillWindowNoticesSchema: z.ZodObject<{
     reserved_tokens: z.ZodNumber;
     notices: z.ZodArray<z.ZodObject<{
@@ -3856,8 +4022,8 @@ export declare const RunSnapshotSchema: z.ZodObject<{
     run_id: z.ZodString;
     status: z.ZodEnum<{
         cancelled: "cancelled";
-        created: "created";
         running: "running";
+        created: "created";
         suspended: "suspended";
         finished: "finished";
     }>;
@@ -3913,8 +4079,8 @@ export declare const RunSnapshotSchema: z.ZodObject<{
     }, z.core.$strict>>;
     verified_completion_reachable: z.ZodBoolean;
     items: z.ZodNullable<z.ZodRecord<z.ZodEnum<{
-        verified: "verified";
         failed: "failed";
+        verified: "verified";
         untouched: "untouched";
         completed_unverified: "completed_unverified";
         parked: "parked";
@@ -3987,8 +4153,8 @@ export declare const RunSnapshotSchema: z.ZodObject<{
             state: z.ZodEnum<{
                 cancelled: "cancelled";
                 running: "running";
-                finished: "finished";
                 failed: "failed";
+                finished: "finished";
             }>;
             slice_model_tokens: z.ZodNumber;
             spent_model_tokens: z.ZodNumber;
@@ -4009,6 +4175,22 @@ export declare const RunSnapshotSchema: z.ZodObject<{
         parent_run_id: z.ZodString;
         depth: z.ZodNumber;
     }, z.core.$strict>>;
+    reversals: z.ZodOptional<z.ZodArray<z.ZodObject<{
+        record_id: z.ZodString;
+        scope: z.ZodEnum<{
+            run: "run";
+            items: "items";
+        }>;
+        item_ids: z.ZodArray<z.ZodString>;
+        grounds: z.ZodEnum<{
+            incorrect: "incorrect";
+            incomplete: "incomplete";
+            "checks-insufficient": "checks-insufficient";
+        }>;
+        reason: z.ZodString;
+        principal: z.ZodString;
+        at: z.ZodString;
+    }, z.core.$strict>>>;
     snapshot_version: z.ZodNumber;
 }, z.core.$strict>;
 export type RunSnapshot = z.infer<typeof RunSnapshotSchema>;
@@ -4017,8 +4199,8 @@ export declare const WorkQueryRequestSchema: z.ZodObject<{
     limit: z.ZodOptional<z.ZodNumber>;
     lifecycle_state: z.ZodOptional<z.ZodEnum<{
         cancelled: "cancelled";
-        created: "created";
         running: "running";
+        created: "created";
         suspended: "suspended";
         finished: "finished";
     }>>;
@@ -4046,8 +4228,8 @@ export declare const WorkQueryItemSchema: z.ZodObject<{
     created_at: z.ZodString;
     status: z.ZodEnum<{
         cancelled: "cancelled";
-        created: "created";
         running: "running";
+        created: "created";
         suspended: "suspended";
         finished: "finished";
     }>;
@@ -4083,6 +4265,10 @@ export declare const WorkQueryItemSchema: z.ZodObject<{
     correlation_id: z.ZodNullable<z.ZodString>;
     agent_name: z.ZodString;
     objective: z.ZodString;
+    reversed: z.ZodOptional<z.ZodEnum<{
+        run: "run";
+        items: "items";
+    }>>;
 }, z.core.$strict>;
 export type WorkQueryItem = z.infer<typeof WorkQueryItemSchema>;
 export declare const WorkQueryPageSchema: z.ZodObject<{
@@ -4091,8 +4277,8 @@ export declare const WorkQueryPageSchema: z.ZodObject<{
         created_at: z.ZodString;
         status: z.ZodEnum<{
             cancelled: "cancelled";
-            created: "created";
             running: "running";
+            created: "created";
             suspended: "suspended";
             finished: "finished";
         }>;
@@ -4128,6 +4314,10 @@ export declare const WorkQueryPageSchema: z.ZodObject<{
         correlation_id: z.ZodNullable<z.ZodString>;
         agent_name: z.ZodString;
         objective: z.ZodString;
+        reversed: z.ZodOptional<z.ZodEnum<{
+            run: "run";
+            items: "items";
+        }>>;
     }, z.core.$strict>>;
     next_cursor: z.ZodNullable<z.ZodString>;
 }, z.core.$strict>;
@@ -4662,6 +4852,29 @@ export declare const ExternalEvidenceComparisonSchema: z.ZodObject<{
     publishable: z.ZodBoolean;
 }, z.core.$strict>;
 export type ExternalEvidenceComparison = z.infer<typeof ExternalEvidenceComparisonSchema>;
+export declare const ResumeCapacityPostureSchema: z.ZodObject<{
+    state: z.ZodEnum<{
+        configured: "configured";
+        unset: "unset";
+    }>;
+    ceilings: z.ZodArray<z.ZodObject<{
+        pool: z.ZodEnum<{
+            repair: "repair";
+            work: "work";
+            verification: "verification";
+        }>;
+        denomination: z.ZodEnum<{
+            model_tokens: "model_tokens";
+            tool_calls: "tool_calls";
+            bytes: "bytes";
+            compute_ms: "compute_ms";
+            attention: "attention";
+        }>;
+        ceiling: z.ZodNumber;
+    }, z.core.$strict>>;
+    statement: z.ZodString;
+}, z.core.$strict>;
+export type ResumeCapacityPosture = z.infer<typeof ResumeCapacityPostureSchema>;
 export declare const IntegrityHealthSchema: z.ZodObject<{
     available: z.ZodBoolean;
     readiness: z.ZodEnum<{
@@ -4677,8 +4890,8 @@ export declare const RunResultSchema: z.ZodObject<{
     run_id: z.ZodString;
     status: z.ZodEnum<{
         cancelled: "cancelled";
-        created: "created";
         running: "running";
+        created: "created";
         suspended: "suspended";
         finished: "finished";
     }>;
@@ -4770,8 +4983,8 @@ export declare const RunResultSchema: z.ZodObject<{
             state: z.ZodEnum<{
                 cancelled: "cancelled";
                 running: "running";
-                finished: "finished";
                 failed: "failed";
+                finished: "finished";
             }>;
             slice_model_tokens: z.ZodNumber;
             spent_model_tokens: z.ZodNumber;
@@ -4787,6 +5000,29 @@ export declare const RunResultSchema: z.ZodObject<{
             }>>;
             gap: z.ZodNullable<z.ZodString>;
         }, z.core.$strict>>;
+    }, z.core.$strict>>;
+    reversals: z.ZodOptional<z.ZodArray<z.ZodObject<{
+        record_id: z.ZodString;
+        scope: z.ZodEnum<{
+            run: "run";
+            items: "items";
+        }>;
+        item_ids: z.ZodArray<z.ZodString>;
+        grounds: z.ZodEnum<{
+            incorrect: "incorrect";
+            incomplete: "incomplete";
+            "checks-insufficient": "checks-insufficient";
+        }>;
+        reason: z.ZodString;
+        principal: z.ZodString;
+        at: z.ZodString;
+    }, z.core.$strict>>>;
+    replay_withdrawn: z.ZodOptional<z.ZodObject<{
+        source_run_id: z.ZodString;
+        reason: z.ZodEnum<{
+            "source-reversed": "source-reversed";
+            "source-absent": "source-absent";
+        }>;
     }, z.core.$strict>>;
 }, z.core.$strict>;
 export type RunResult = z.infer<typeof RunResultSchema>;
@@ -4861,13 +5097,14 @@ export declare const ObservationEventSchema: z.ZodObject<{
         "capability.admission.cancelled": "capability.admission.cancelled";
         "closure.epoch.committed": "closure.epoch.committed";
         "closure.epoch.activated": "closure.epoch.activated";
+        "verification.reversed": "verification.reversed";
     }>;
     family: z.ZodEnum<{
+        review: "review";
         work: "work";
         artifact: "artifact";
         effect: "effect";
         environment: "environment";
-        review: "review";
         quality: "quality";
         terminal: "terminal";
         consumption: "consumption";
@@ -4980,6 +5217,8 @@ export declare const HealthResponseSchema: z.ZodObject<{
             "reversible-http-effect-dispatch": "reversible-http-effect-dispatch";
             "web-search": "web-search";
             "several-cells-one-database": "several-cells-one-database";
+            "sandbox-portable-component": "sandbox-portable-component";
+            "sandbox-isolated-production": "sandbox-isolated-production";
         }>>;
         conditional: z.ZodArray<z.ZodObject<{
             capability: z.ZodEnum<{
@@ -5045,10 +5284,12 @@ export declare const HealthResponseSchema: z.ZodObject<{
                 "reversible-http-effect-dispatch": "reversible-http-effect-dispatch";
                 "web-search": "web-search";
                 "several-cells-one-database": "several-cells-one-database";
+                "sandbox-portable-component": "sandbox-portable-component";
+                "sandbox-isolated-production": "sandbox-isolated-production";
             }>;
             refusal_point: z.ZodEnum<{
-                "profile-compilation": "profile-compilation";
                 publication: "publication";
+                "profile-compilation": "profile-compilation";
                 registration: "registration";
                 intake: "intake";
                 route: "route";
@@ -5121,10 +5362,12 @@ export declare const HealthResponseSchema: z.ZodObject<{
                 "reversible-http-effect-dispatch": "reversible-http-effect-dispatch";
                 "web-search": "web-search";
                 "several-cells-one-database": "several-cells-one-database";
+                "sandbox-portable-component": "sandbox-portable-component";
+                "sandbox-isolated-production": "sandbox-isolated-production";
             }>;
             refusal_point: z.ZodEnum<{
-                "profile-compilation": "profile-compilation";
                 publication: "publication";
+                "profile-compilation": "profile-compilation";
                 registration: "registration";
                 intake: "intake";
                 route: "route";
@@ -5134,6 +5377,7 @@ export declare const HealthResponseSchema: z.ZodObject<{
             summary: z.ZodString;
         }, z.core.$strict>>;
         required_components: z.ZodArray<z.ZodEnum<{
+            memory: "memory";
             store: "store";
             migration: "migration";
             queue: "queue";
@@ -5142,12 +5386,12 @@ export declare const HealthResponseSchema: z.ZodObject<{
             tool_host: "tool_host";
             validator_host: "validator_host";
             authority: "authority";
-            memory: "memory";
             orchestration: "orchestration";
             effect: "effect";
             mcp: "mcp";
         }>>;
         health_probes: z.ZodArray<z.ZodEnum<{
+            memory: "memory";
             store: "store";
             migration: "migration";
             queue: "queue";
@@ -5156,7 +5400,6 @@ export declare const HealthResponseSchema: z.ZodObject<{
             tool_host: "tool_host";
             validator_host: "validator_host";
             authority: "authority";
-            memory: "memory";
             orchestration: "orchestration";
             effect: "effect";
             mcp: "mcp";
@@ -5202,6 +5445,28 @@ export declare const HealthResponseSchema: z.ZodObject<{
             known_deviations: z.ZodArray<z.ZodString>;
             retirement_date: z.ZodNullable<z.ZodString>;
         }, z.core.$strict>>;
+    }, z.core.$strict>>;
+    resume_capacity: z.ZodOptional<z.ZodObject<{
+        state: z.ZodEnum<{
+            configured: "configured";
+            unset: "unset";
+        }>;
+        ceilings: z.ZodArray<z.ZodObject<{
+            pool: z.ZodEnum<{
+                repair: "repair";
+                work: "work";
+                verification: "verification";
+            }>;
+            denomination: z.ZodEnum<{
+                model_tokens: "model_tokens";
+                tool_calls: "tool_calls";
+                bytes: "bytes";
+                compute_ms: "compute_ms";
+                attention: "attention";
+            }>;
+            ceiling: z.ZodNumber;
+        }, z.core.$strict>>;
+        statement: z.ZodString;
     }, z.core.$strict>>;
 }, z.core.$strict>;
 export type HealthResponse = z.infer<typeof HealthResponseSchema>;
@@ -5406,8 +5671,8 @@ export declare const CreatedRunSchema: z.ZodObject<{
         run_id: z.ZodString;
         status: z.ZodEnum<{
             cancelled: "cancelled";
-            created: "created";
             running: "running";
+            created: "created";
             suspended: "suspended";
             finished: "finished";
         }>;
@@ -5463,8 +5728,8 @@ export declare const CreatedRunSchema: z.ZodObject<{
         }, z.core.$strict>>;
         verified_completion_reachable: z.ZodBoolean;
         items: z.ZodNullable<z.ZodRecord<z.ZodEnum<{
-            verified: "verified";
             failed: "failed";
+            verified: "verified";
             untouched: "untouched";
             completed_unverified: "completed_unverified";
             parked: "parked";
@@ -5537,8 +5802,8 @@ export declare const CreatedRunSchema: z.ZodObject<{
                 state: z.ZodEnum<{
                     cancelled: "cancelled";
                     running: "running";
-                    finished: "finished";
                     failed: "failed";
+                    finished: "finished";
                 }>;
                 slice_model_tokens: z.ZodNumber;
                 spent_model_tokens: z.ZodNumber;
@@ -5559,10 +5824,303 @@ export declare const CreatedRunSchema: z.ZodObject<{
             parent_run_id: z.ZodString;
             depth: z.ZodNumber;
         }, z.core.$strict>>;
+        reversals: z.ZodOptional<z.ZodArray<z.ZodObject<{
+            record_id: z.ZodString;
+            scope: z.ZodEnum<{
+                run: "run";
+                items: "items";
+            }>;
+            item_ids: z.ZodArray<z.ZodString>;
+            grounds: z.ZodEnum<{
+                incorrect: "incorrect";
+                incomplete: "incomplete";
+                "checks-insufficient": "checks-insufficient";
+            }>;
+            reason: z.ZodString;
+            principal: z.ZodString;
+            at: z.ZodString;
+        }, z.core.$strict>>>;
         snapshot_version: z.ZodNumber;
     }, z.core.$strict>;
 }, z.core.$strict>;
 export type CreatedRun = z.infer<typeof CreatedRunSchema>;
+export declare const LearningReleasedRunRequestSchema: z.ZodObject<{
+    idempotency_key: z.ZodString;
+    intake: z.ZodObject<{
+        budgets: z.ZodObject<{
+            consumption: z.ZodObject<{
+                model_tokens: z.ZodNumber;
+                tool_calls: z.ZodOptional<z.ZodNumber>;
+                bytes: z.ZodOptional<z.ZodNumber>;
+                compute_ms: z.ZodOptional<z.ZodNumber>;
+            }, z.core.$strict>;
+            attention: z.ZodNumber;
+            verification_reserve_fraction: z.ZodNumber;
+            max_turns: z.ZodNumber;
+        }, z.core.$strict>;
+        posture_ref: z.ZodOptional<z.ZodString>;
+        objective: z.ZodString;
+        principals: z.ZodObject<{
+            executing: z.ZodString;
+            originating: z.ZodString;
+            accountable: z.ZodString;
+        }, z.core.$strict>;
+        task_contract_ref: z.ZodOptional<z.ZodString>;
+        inputs: z.ZodOptional<z.ZodObject<{
+            items: z.ZodOptional<z.ZodArray<z.ZodString>>;
+            artifacts: z.ZodOptional<z.ZodArray<z.ZodObject<{
+                alias: z.ZodOptional<z.ZodString>;
+                artifact_ref: z.ZodString;
+                content_hash: z.ZodString;
+                bytes: z.ZodNumber;
+                media_type: z.ZodString;
+                classification: z.ZodEnum<{
+                    public: "public";
+                    internal: "internal";
+                    confidential: "confidential";
+                    restricted: "restricted";
+                }>;
+                evidence_grade: z.ZodEnum<{
+                    original: "original";
+                    derived: "derived";
+                    "model-generated": "model-generated";
+                }>;
+                required_for_completion: z.ZodDefault<z.ZodBoolean>;
+            }, z.core.$strict>>>;
+            sources: z.ZodOptional<z.ZodArray<z.ZodObject<{
+                alias: z.ZodString;
+                binding_ref: z.ZodString;
+                required_for_completion: z.ZodDefault<z.ZodBoolean>;
+            }, z.core.$strict>>>;
+            memory_subjects: z.ZodOptional<z.ZodRecord<z.ZodString, z.ZodString>>;
+            workspace: z.ZodOptional<z.ZodArray<z.ZodObject<{
+                mount: z.ZodString;
+                instance_ref: z.ZodString;
+            }, z.core.$strict>>>;
+        }, z.core.$strict>>;
+        correlation_id: z.ZodOptional<z.ZodString>;
+    }, z.core.$strict>;
+}, z.core.$strict>;
+export type LearningReleasedRunRequest = z.infer<typeof LearningReleasedRunRequestSchema>;
+export declare const LearningReleasedRunOutcomeSchema: z.ZodObject<{
+    receipt: z.ZodObject<{
+        kind: z.ZodEnum<{
+            "task.registered": "task.registered";
+            "destination.declared": "destination.declared";
+            "rights.granted": "rights.granted";
+            "rights.withdrawn": "rights.withdrawn";
+            "review.recorded": "review.recorded";
+            "review.withdrawn": "review.withdrawn";
+            "outcome.recorded": "outcome.recorded";
+            "dataset.exported": "dataset.exported";
+            "evaluation.frozen": "evaluation.frozen";
+            "qualification.recorded": "qualification.recorded";
+            "lineage.invalidated": "lineage.invalidated";
+            "capacity.set": "capacity.set";
+            "trainer.registered": "trainer.registered";
+            "training.requested": "training.requested";
+            "training.submitted": "training.submitted";
+            "training.observed": "training.observed";
+            "training.settled": "training.settled";
+            "training.unreconcilable": "training.unreconcilable";
+            "training.overrun.acknowledged": "training.overrun.acknowledged";
+            "release.staged": "release.staged";
+            "release.checked": "release.checked";
+            "release.approved": "release.approved";
+            "release.withheld": "release.withheld";
+            "release.rolled_back": "release.rolled_back";
+            "released.admission": "released.admission";
+        }>;
+        event_id: z.ZodString;
+        ref: z.ZodString;
+        body_ref: z.ZodString;
+        repeated: z.ZodBoolean;
+        position: z.ZodNumber;
+    }, z.core.$strict>;
+    release_ref: z.ZodString;
+    agent_ref: z.ZodString;
+    model_ref: z.ZodString;
+    run: z.ZodObject<{
+        run_id: z.ZodString;
+        created: z.ZodBoolean;
+        snapshot: z.ZodObject<{
+            run_id: z.ZodString;
+            status: z.ZodEnum<{
+                cancelled: "cancelled";
+                running: "running";
+                created: "created";
+                suspended: "suspended";
+                finished: "finished";
+            }>;
+            completion_state: z.ZodEnum<{
+                working: "working";
+                checkpoint_verifying: "checkpoint_verifying";
+                completion_proposed: "completion_proposed";
+                verifying: "verifying";
+                gap_open: "gap_open";
+                repair: "repair";
+                complete: "complete";
+                unverified_artifact: "unverified_artifact";
+            }>;
+            terminal: z.ZodNullable<z.ZodEnum<{
+                cancelled: "cancelled";
+                complete: "complete";
+                unverified_artifact: "unverified_artifact";
+            }>>;
+            suspend_reason: z.ZodNullable<z.ZodEnum<{
+                budget_exhausted: "budget_exhausted";
+                provider_failure: "provider_failure";
+                awaiting_answer: "awaiting_answer";
+                operator_pause: "operator_pause";
+                stagnation: "stagnation";
+                remote_task: "remote_task";
+                awaiting_approval: "awaiting_approval";
+                awaiting_external: "awaiting_external";
+                awaiting_subruns: "awaiting_subruns";
+                runtime_defect: "runtime_defect";
+            }>>;
+            turn: z.ZodNumber;
+            current_branch: z.ZodNullable<z.ZodString>;
+            head_entry_id: z.ZodNullable<z.ZodString>;
+            entry_count: z.ZodNumber;
+            agent_name: z.ZodString;
+            model_ref: z.ZodString;
+            objective: z.ZodString;
+            budgets: z.ZodNullable<z.ZodObject<{
+                consumption: z.ZodObject<{
+                    model_tokens: z.ZodNumber;
+                    tool_calls: z.ZodOptional<z.ZodNumber>;
+                    bytes: z.ZodOptional<z.ZodNumber>;
+                    compute_ms: z.ZodOptional<z.ZodNumber>;
+                }, z.core.$strict>;
+                attention: z.ZodNumber;
+                verification_reserve_fraction: z.ZodNumber;
+                max_turns: z.ZodNumber;
+            }, z.core.$strict>>;
+            usage: z.ZodRecord<z.ZodString, z.ZodObject<{
+                reserved: z.ZodNumber;
+                consumed: z.ZodNumber;
+                overrun: z.ZodOptional<z.ZodNumber>;
+            }, z.core.$strict>>;
+            verified_completion_reachable: z.ZodBoolean;
+            items: z.ZodNullable<z.ZodRecord<z.ZodEnum<{
+                failed: "failed";
+                verified: "verified";
+                untouched: "untouched";
+                completed_unverified: "completed_unverified";
+                parked: "parked";
+                dismissed: "dismissed";
+                invalidated: "invalidated";
+            }>, z.ZodNumber>>;
+            contract: z.ZodNullable<z.ZodObject<{
+                name: z.ZodString;
+                ref: z.ZodString;
+                repair_attempts_used: z.ZodNumber;
+                repair_budget: z.ZodNumber;
+            }, z.core.$strict>>;
+            tool_view: z.ZodOptional<z.ZodNullable<z.ZodObject<{
+                schema: z.ZodLiteral<"zero-ar-tool-view/1">;
+                guidance_version: z.ZodOptional<z.ZodLiteral<2>>;
+                ref: z.ZodString;
+                closure_size: z.ZodNumber;
+                budget: z.ZodObject<{
+                    schema_tokens: z.ZodNumber;
+                    schema_bytes: z.ZodNumber;
+                }, z.core.$strict>;
+                used: z.ZodObject<{
+                    schema_tokens: z.ZodNumber;
+                    schema_bytes: z.ZodNumber;
+                }, z.core.$strict>;
+                visible: z.ZodArray<z.ZodObject<{
+                    name: z.ZodString;
+                    contract_ref: z.ZodString;
+                    reason: z.ZodEnum<{
+                        "reserved-local-catalogue": "reserved-local-catalogue";
+                        "reserved-skill": "reserved-skill";
+                        "reserved-artifact": "reserved-artifact";
+                        "reserved-source": "reserved-source";
+                        "reserved-memory": "reserved-memory";
+                        "reserved-plan": "reserved-plan";
+                        "reserved-context": "reserved-context";
+                        "reserved-run": "reserved-run";
+                        "explicit-author": "explicit-author";
+                        "explicit-operator": "explicit-operator";
+                        "skill-allowed-tools": "skill-allowed-tools";
+                        "prior-activation": "prior-activation";
+                        "prior-tool-view": "prior-tool-view";
+                        "task-contract": "task-contract";
+                        "lifecycle-phase": "lifecycle-phase";
+                        "objective-match": "objective-match";
+                        "small-closure": "small-closure";
+                        "budget-fill": "budget-fill";
+                    }>;
+                }, z.core.$strict>>;
+                hidden: z.ZodNumber;
+                refusals: z.ZodArray<z.ZodObject<{
+                    code: z.ZodString;
+                    message: z.ZodString;
+                    alternatives: z.ZodArray<z.ZodString>;
+                }, z.core.$strict>>;
+            }, z.core.$strict>>>;
+            active_closure_epoch: z.ZodOptional<z.ZodNumber>;
+            active_closure_ref: z.ZodOptional<z.ZodString>;
+            pending_capability_admission_count: z.ZodOptional<z.ZodNumber>;
+            sub_runs: z.ZodOptional<z.ZodObject<{
+                counts: z.ZodObject<{
+                    running: z.ZodNumber;
+                    finished: z.ZodNumber;
+                    failed: z.ZodNumber;
+                    cancelled: z.ZodNumber;
+                }, z.core.$strict>;
+                children: z.ZodArray<z.ZodObject<{
+                    run_id: z.ZodString;
+                    objective: z.ZodString;
+                    state: z.ZodEnum<{
+                        cancelled: "cancelled";
+                        running: "running";
+                        failed: "failed";
+                        finished: "finished";
+                    }>;
+                    slice_model_tokens: z.ZodNumber;
+                    spent_model_tokens: z.ZodNumber;
+                    finding: z.ZodEnum<{
+                        gap: "gap";
+                        pending: "pending";
+                        returned: "returned";
+                    }>;
+                    terminal: z.ZodNullable<z.ZodEnum<{
+                        cancelled: "cancelled";
+                        complete: "complete";
+                        unverified_artifact: "unverified_artifact";
+                    }>>;
+                    gap: z.ZodNullable<z.ZodString>;
+                }, z.core.$strict>>;
+            }, z.core.$strict>>;
+            sub_run: z.ZodOptional<z.ZodObject<{
+                parent_run_id: z.ZodString;
+                depth: z.ZodNumber;
+            }, z.core.$strict>>;
+            reversals: z.ZodOptional<z.ZodArray<z.ZodObject<{
+                record_id: z.ZodString;
+                scope: z.ZodEnum<{
+                    run: "run";
+                    items: "items";
+                }>;
+                item_ids: z.ZodArray<z.ZodString>;
+                grounds: z.ZodEnum<{
+                    incorrect: "incorrect";
+                    incomplete: "incomplete";
+                    "checks-insufficient": "checks-insufficient";
+                }>;
+                reason: z.ZodString;
+                principal: z.ZodString;
+                at: z.ZodString;
+            }, z.core.$strict>>>;
+            snapshot_version: z.ZodNumber;
+        }, z.core.$strict>;
+    }, z.core.$strict>;
+}, z.core.$strict>;
+export type LearningReleasedRunOutcome = z.infer<typeof LearningReleasedRunOutcomeSchema>;
 export declare const ControlAcceptedSchema: z.ZodObject<{
     accepted_seq: z.ZodNumber;
 }, z.core.$strict>;
@@ -5596,6 +6154,29 @@ export declare const BudgetAmendmentAcceptedSchema: z.ZodObject<{
     }, z.core.$strict>;
 }, z.core.$strict>;
 export type BudgetAmendmentAccepted = z.infer<typeof BudgetAmendmentAcceptedSchema>;
+export declare const VerificationReversalAcceptedSchema: z.ZodObject<{
+    run_id: z.ZodString;
+    accepted: z.ZodLiteral<true>;
+    repeated: z.ZodBoolean;
+    accepted_seq: z.ZodNumber;
+    reversal: z.ZodObject<{
+        record_id: z.ZodString;
+        scope: z.ZodEnum<{
+            run: "run";
+            items: "items";
+        }>;
+        item_ids: z.ZodArray<z.ZodString>;
+        grounds: z.ZodEnum<{
+            incorrect: "incorrect";
+            incomplete: "incomplete";
+            "checks-insufficient": "checks-insufficient";
+        }>;
+        reason: z.ZodString;
+        principal: z.ZodString;
+        at: z.ZodString;
+    }, z.core.$strict>;
+}, z.core.$strict>;
+export type VerificationReversalAccepted = z.infer<typeof VerificationReversalAcceptedSchema>;
 export declare const RebuildOutcomeSchema: z.ZodObject<{
     equal: z.ZodBoolean;
     healed: z.ZodBoolean;
@@ -5607,11 +6188,13 @@ export declare const ImportOutcomeSchema: z.ZodObject<{
     records: z.ZodNumber;
     projection_migration: z.ZodOptional<z.ZodObject<{
         source_profile: z.ZodEnum<{
+            "run-head-v12": "run-head-v12";
             "run-head-v11": "run-head-v11";
             "run-head-v10": "run-head-v10";
             "run-head-v9": "run-head-v9";
         }>;
         current_profile: z.ZodEnum<{
+            "run-head-v12": "run-head-v12";
             "run-head-v11": "run-head-v11";
             "run-head-v10": "run-head-v10";
             "run-head-v9": "run-head-v9";
@@ -5641,8 +6224,8 @@ export declare const ImportOutcomeSchema: z.ZodObject<{
         members: z.ZodArray<z.ZodObject<{
             kind: z.ZodEnum<{
                 publication: "publication";
-                artifact: "artifact";
                 memory: "memory";
+                artifact: "artifact";
                 integrity: "integrity";
                 workspace: "workspace";
                 context: "context";
@@ -5675,6 +6258,7 @@ export declare const ImportOutcomeSchema: z.ZodObject<{
             }>;
             record_catalogue_ref: z.ZodString;
             fold_profile: z.ZodEnum<{
+                "run-head-v12": "run-head-v12";
                 "run-head-v11": "run-head-v11";
                 "run-head-v10": "run-head-v10";
                 "run-head-v9": "run-head-v9";
@@ -5685,8 +6269,8 @@ export declare const ImportOutcomeSchema: z.ZodObject<{
         lifecycle: z.ZodObject<{
             status: z.ZodEnum<{
                 cancelled: "cancelled";
-                created: "created";
                 running: "running";
+                created: "created";
                 suspended: "suspended";
                 finished: "finished";
             }>;
@@ -5723,9 +6307,9 @@ export declare const ImportOutcomeSchema: z.ZodObject<{
             effect_id: z.ZodString;
             state: z.ZodEnum<{
                 committed: "committed";
-                prepared: "prepared";
-                dispatched: "dispatched";
                 withdrawn: "withdrawn";
+                dispatched: "dispatched";
+                prepared: "prepared";
                 outcome_unknown: "outcome_unknown";
                 unreconcilable: "unreconcilable";
             }>;
@@ -5746,9 +6330,9 @@ export declare const ImportOutcomeSchema: z.ZodObject<{
             kind: z.ZodEnum<{
                 procedure: "procedure";
                 tool: "tool";
+                agent: "agent";
                 publication: "publication";
                 memory: "memory";
-                agent: "agent";
                 closure: "closure";
                 "model-adapter": "model-adapter";
                 validator: "validator";
@@ -5820,6 +6404,7 @@ export declare const RecordsPageSchema: z.ZodObject<{
             "environment.teardown.recorded": "environment.teardown.recorded";
             "environment.abandon.requested": "environment.abandon.requested";
             "environment.abandoned": "environment.abandoned";
+            "environment.server.started": "environment.server.started";
             "effect.prepared": "effect.prepared";
             "effect.authority.decision": "effect.authority.decision";
             "effect.authority.invalidated": "effect.authority.invalidated";
@@ -5855,6 +6440,8 @@ export declare const RecordsPageSchema: z.ZodObject<{
             "wake.claimed": "wake.claimed";
             "memory.event.recorded": "memory.event.recorded";
             "memory.read.recorded": "memory.read.recorded";
+            "learning.event.recorded": "learning.event.recorded";
+            "learning.rebuilt": "learning.rebuilt";
             "external.observation.received": "external.observation.received";
             "external.observation.applied": "external.observation.applied";
             "projection.rebuilt": "projection.rebuilt";
@@ -5868,6 +6455,8 @@ export declare const RecordsPageSchema: z.ZodObject<{
             "state.closure.rehydrated": "state.closure.rehydrated";
             "executor.continuation.accepted": "executor.continuation.accepted";
             "run.handoff.recorded": "run.handoff.recorded";
+            "decision.replayed": "decision.replayed";
+            "verification.reversed": "verification.reversed";
         }>;
         type_version: z.ZodNumber;
         at: z.ZodString;
@@ -5891,6 +6480,7 @@ export declare const ReviewItemSchema: z.ZodObject<{
     opened_at: z.ZodString;
     reason: z.ZodString;
     checkpoint_id: z.ZodString;
+    escalation_class: z.ZodOptional<z.ZodString>;
     due_at: z.ZodOptional<z.ZodNullable<z.ZodString>>;
     question: z.ZodOptional<z.ZodObject<{
         asked_by: z.ZodLiteral<"agent">;
@@ -5917,6 +6507,7 @@ export declare const ReviewInboxSchema: z.ZodObject<{
         opened_at: z.ZodString;
         reason: z.ZodString;
         checkpoint_id: z.ZodString;
+        escalation_class: z.ZodOptional<z.ZodString>;
         due_at: z.ZodOptional<z.ZodNullable<z.ZodString>>;
         question: z.ZodOptional<z.ZodObject<{
             asked_by: z.ZodLiteral<"agent">;
@@ -5929,6 +6520,18 @@ export declare const ReviewInboxSchema: z.ZodObject<{
     truncated: z.ZodBoolean;
 }, z.core.$strict>;
 export type ReviewInbox = z.infer<typeof ReviewInboxSchema>;
+export declare const ReviewInboxQuerySchema: z.ZodObject<{
+    kind: z.ZodOptional<z.ZodEnum<{
+        gap: "gap";
+        "human-validator": "human-validator";
+        approval: "approval";
+    }>>;
+    state: z.ZodOptional<z.ZodEnum<{
+        pending: "pending";
+    }>>;
+    limit: z.ZodOptional<z.ZodNumber>;
+}, z.core.$strict>;
+export type ReviewInboxQuery = z.infer<typeof ReviewInboxQuerySchema>;
 export declare const ErasureRequestSchema: z.ZodObject<{
     subject: z.ZodString;
     entry_ids: z.ZodArray<z.ZodString>;
@@ -5966,6 +6569,9 @@ export declare const PostureSchema: z.ZodObject<{
     verification_reserve_fraction: z.ZodNumber;
     skill_context: z.ZodOptional<z.ZodObject<{
         maximum_window_share_ppm: z.ZodNumber;
+    }, z.core.$strict>>;
+    human_input: z.ZodOptional<z.ZodObject<{
+        window_share_ppm: z.ZodNumber;
     }, z.core.$strict>>;
     optimization: z.ZodOptional<z.ZodObject<{
         checkpoint: z.ZodOptional<z.ZodObject<{
@@ -6067,6 +6673,7 @@ export declare const DomainPackSchema: z.ZodObject<{
         name: z.ZodString;
         version: z.ZodString;
         invariants: z.ZodArray<z.ZodString>;
+        require_content_verification: z.ZodOptional<z.ZodLiteral<true>>;
         acceptance_rules: z.ZodArray<z.ZodString>;
         checkpoint_every_items: z.ZodNumber;
         checkpoint_phase_boundaries: z.ZodOptional<z.ZodArray<z.ZodObject<{
@@ -6366,6 +6973,12 @@ export declare const SCHEMA_REGISTRY: {
                     "fork-or-continue": "fork-or-continue";
                 }>;
                 required_scope: z.ZodNullable<z.ZodEnum<{
+                    "learning:review": "learning:review";
+                    "learning:export": "learning:export";
+                    "learning:evaluate": "learning:evaluate";
+                    "learning:release": "learning:release";
+                    "learning:train": "learning:train";
+                    "learning:promote": "learning:promote";
                     "artifact:write": "artifact:write";
                     "capability:cancel": "capability:cancel";
                     "capability:decide": "capability:decide";
@@ -6416,6 +7029,7 @@ export declare const SCHEMA_REGISTRY: {
                     "run:read": "run:read";
                     "run:reexecute": "run:reexecute";
                     "run:resume": "run:resume";
+                    "run:reverse": "run:reverse";
                     "run:start": "run:start";
                     "source:read": "source:read";
                     "source:write": "source:write";
@@ -6462,6 +7076,12 @@ export declare const SCHEMA_REGISTRY: {
                 "fork-or-continue": "fork-or-continue";
             }>;
             required_scope: z.ZodNullable<z.ZodEnum<{
+                "learning:review": "learning:review";
+                "learning:export": "learning:export";
+                "learning:evaluate": "learning:evaluate";
+                "learning:release": "learning:release";
+                "learning:train": "learning:train";
+                "learning:promote": "learning:promote";
                 "artifact:write": "artifact:write";
                 "capability:cancel": "capability:cancel";
                 "capability:decide": "capability:decide";
@@ -6512,6 +7132,7 @@ export declare const SCHEMA_REGISTRY: {
                 "run:read": "run:read";
                 "run:reexecute": "run:reexecute";
                 "run:resume": "run:resume";
+                "run:reverse": "run:reverse";
                 "run:start": "run:start";
                 "source:read": "source:read";
                 "source:write": "source:write";
@@ -6551,6 +7172,12 @@ export declare const SCHEMA_REGISTRY: {
                 application_principal: z.ZodString;
                 represented_principal: z.ZodNullable<z.ZodString>;
                 scope: z.ZodEnum<{
+                    "learning:review": "learning:review";
+                    "learning:export": "learning:export";
+                    "learning:evaluate": "learning:evaluate";
+                    "learning:release": "learning:release";
+                    "learning:train": "learning:train";
+                    "learning:promote": "learning:promote";
                     "artifact:write": "artifact:write";
                     "capability:cancel": "capability:cancel";
                     "capability:decide": "capability:decide";
@@ -6601,6 +7228,7 @@ export declare const SCHEMA_REGISTRY: {
                     "run:read": "run:read";
                     "run:reexecute": "run:reexecute";
                     "run:resume": "run:resume";
+                    "run:reverse": "run:reverse";
                     "run:start": "run:start";
                     "source:read": "source:read";
                     "source:write": "source:write";
@@ -6723,6 +7351,12 @@ export declare const SCHEMA_REGISTRY: {
                         "fork-or-continue": "fork-or-continue";
                     }>;
                     required_scope: z.ZodNullable<z.ZodEnum<{
+                        "learning:review": "learning:review";
+                        "learning:export": "learning:export";
+                        "learning:evaluate": "learning:evaluate";
+                        "learning:release": "learning:release";
+                        "learning:train": "learning:train";
+                        "learning:promote": "learning:promote";
                         "artifact:write": "artifact:write";
                         "capability:cancel": "capability:cancel";
                         "capability:decide": "capability:decide";
@@ -6773,6 +7407,7 @@ export declare const SCHEMA_REGISTRY: {
                         "run:read": "run:read";
                         "run:reexecute": "run:reexecute";
                         "run:resume": "run:resume";
+                        "run:reverse": "run:reverse";
                         "run:start": "run:start";
                         "source:read": "source:read";
                         "source:write": "source:write";
@@ -6827,6 +7462,12 @@ export declare const SCHEMA_REGISTRY: {
                     "fork-or-continue": "fork-or-continue";
                 }>;
                 required_scope: z.ZodNullable<z.ZodEnum<{
+                    "learning:review": "learning:review";
+                    "learning:export": "learning:export";
+                    "learning:evaluate": "learning:evaluate";
+                    "learning:release": "learning:release";
+                    "learning:train": "learning:train";
+                    "learning:promote": "learning:promote";
                     "artifact:write": "artifact:write";
                     "capability:cancel": "capability:cancel";
                     "capability:decide": "capability:decide";
@@ -6877,6 +7518,7 @@ export declare const SCHEMA_REGISTRY: {
                     "run:read": "run:read";
                     "run:reexecute": "run:reexecute";
                     "run:resume": "run:resume";
+                    "run:reverse": "run:reverse";
                     "run:start": "run:start";
                     "source:read": "source:read";
                     "source:write": "source:write";
@@ -6929,6 +7571,12 @@ export declare const SCHEMA_REGISTRY: {
                     application_principal: z.ZodString;
                     represented_principal: z.ZodNullable<z.ZodString>;
                     scope: z.ZodEnum<{
+                        "learning:review": "learning:review";
+                        "learning:export": "learning:export";
+                        "learning:evaluate": "learning:evaluate";
+                        "learning:release": "learning:release";
+                        "learning:train": "learning:train";
+                        "learning:promote": "learning:promote";
                         "artifact:write": "artifact:write";
                         "capability:cancel": "capability:cancel";
                         "capability:decide": "capability:decide";
@@ -6979,6 +7627,7 @@ export declare const SCHEMA_REGISTRY: {
                         "run:read": "run:read";
                         "run:reexecute": "run:reexecute";
                         "run:resume": "run:resume";
+                        "run:reverse": "run:reverse";
                         "run:start": "run:start";
                         "source:read": "source:read";
                         "source:write": "source:write";
@@ -7101,6 +7750,12 @@ export declare const SCHEMA_REGISTRY: {
                             "fork-or-continue": "fork-or-continue";
                         }>;
                         required_scope: z.ZodNullable<z.ZodEnum<{
+                            "learning:review": "learning:review";
+                            "learning:export": "learning:export";
+                            "learning:evaluate": "learning:evaluate";
+                            "learning:release": "learning:release";
+                            "learning:train": "learning:train";
+                            "learning:promote": "learning:promote";
                             "artifact:write": "artifact:write";
                             "capability:cancel": "capability:cancel";
                             "capability:decide": "capability:decide";
@@ -7151,6 +7806,7 @@ export declare const SCHEMA_REGISTRY: {
                             "run:read": "run:read";
                             "run:reexecute": "run:reexecute";
                             "run:resume": "run:resume";
+                            "run:reverse": "run:reverse";
                             "run:start": "run:start";
                             "source:read": "source:read";
                             "source:write": "source:write";
@@ -7205,6 +7861,12 @@ export declare const SCHEMA_REGISTRY: {
                         "fork-or-continue": "fork-or-continue";
                     }>;
                     required_scope: z.ZodNullable<z.ZodEnum<{
+                        "learning:review": "learning:review";
+                        "learning:export": "learning:export";
+                        "learning:evaluate": "learning:evaluate";
+                        "learning:release": "learning:release";
+                        "learning:train": "learning:train";
+                        "learning:promote": "learning:promote";
                         "artifact:write": "artifact:write";
                         "capability:cancel": "capability:cancel";
                         "capability:decide": "capability:decide";
@@ -7255,6 +7917,7 @@ export declare const SCHEMA_REGISTRY: {
                         "run:read": "run:read";
                         "run:reexecute": "run:reexecute";
                         "run:resume": "run:resume";
+                        "run:reverse": "run:reverse";
                         "run:start": "run:start";
                         "source:read": "source:read";
                         "source:write": "source:write";
@@ -7300,6 +7963,12 @@ export declare const SCHEMA_REGISTRY: {
                     application_principal: z.ZodString;
                     represented_principal: z.ZodNullable<z.ZodString>;
                     scope: z.ZodEnum<{
+                        "learning:review": "learning:review";
+                        "learning:export": "learning:export";
+                        "learning:evaluate": "learning:evaluate";
+                        "learning:release": "learning:release";
+                        "learning:train": "learning:train";
+                        "learning:promote": "learning:promote";
                         "artifact:write": "artifact:write";
                         "capability:cancel": "capability:cancel";
                         "capability:decide": "capability:decide";
@@ -7350,6 +8019,7 @@ export declare const SCHEMA_REGISTRY: {
                         "run:read": "run:read";
                         "run:reexecute": "run:reexecute";
                         "run:resume": "run:resume";
+                        "run:reverse": "run:reverse";
                         "run:start": "run:start";
                         "source:read": "source:read";
                         "source:write": "source:write";
@@ -7472,6 +8142,12 @@ export declare const SCHEMA_REGISTRY: {
                             "fork-or-continue": "fork-or-continue";
                         }>;
                         required_scope: z.ZodNullable<z.ZodEnum<{
+                            "learning:review": "learning:review";
+                            "learning:export": "learning:export";
+                            "learning:evaluate": "learning:evaluate";
+                            "learning:release": "learning:release";
+                            "learning:train": "learning:train";
+                            "learning:promote": "learning:promote";
                             "artifact:write": "artifact:write";
                             "capability:cancel": "capability:cancel";
                             "capability:decide": "capability:decide";
@@ -7522,6 +8198,7 @@ export declare const SCHEMA_REGISTRY: {
                             "run:read": "run:read";
                             "run:reexecute": "run:reexecute";
                             "run:resume": "run:resume";
+                            "run:reverse": "run:reverse";
                             "run:start": "run:start";
                             "source:read": "source:read";
                             "source:write": "source:write";
@@ -7576,6 +8253,12 @@ export declare const SCHEMA_REGISTRY: {
                         "fork-or-continue": "fork-or-continue";
                     }>;
                     required_scope: z.ZodNullable<z.ZodEnum<{
+                        "learning:review": "learning:review";
+                        "learning:export": "learning:export";
+                        "learning:evaluate": "learning:evaluate";
+                        "learning:release": "learning:release";
+                        "learning:train": "learning:train";
+                        "learning:promote": "learning:promote";
                         "artifact:write": "artifact:write";
                         "capability:cancel": "capability:cancel";
                         "capability:decide": "capability:decide";
@@ -7626,6 +8309,7 @@ export declare const SCHEMA_REGISTRY: {
                         "run:read": "run:read";
                         "run:reexecute": "run:reexecute";
                         "run:resume": "run:resume";
+                        "run:reverse": "run:reverse";
                         "run:start": "run:start";
                         "source:read": "source:read";
                         "source:write": "source:write";
@@ -9138,6 +9822,8 @@ export declare const SCHEMA_REGISTRY: {
                     "reversible-http-effect-dispatch": "reversible-http-effect-dispatch";
                     "web-search": "web-search";
                     "several-cells-one-database": "several-cells-one-database";
+                    "sandbox-portable-component": "sandbox-portable-component";
+                    "sandbox-isolated-production": "sandbox-isolated-production";
                 }>>;
                 conditional: z.ZodArray<z.ZodObject<{
                     capability: z.ZodEnum<{
@@ -9203,10 +9889,12 @@ export declare const SCHEMA_REGISTRY: {
                         "reversible-http-effect-dispatch": "reversible-http-effect-dispatch";
                         "web-search": "web-search";
                         "several-cells-one-database": "several-cells-one-database";
+                        "sandbox-portable-component": "sandbox-portable-component";
+                        "sandbox-isolated-production": "sandbox-isolated-production";
                     }>;
                     refusal_point: z.ZodEnum<{
-                        "profile-compilation": "profile-compilation";
                         publication: "publication";
+                        "profile-compilation": "profile-compilation";
                         registration: "registration";
                         intake: "intake";
                         route: "route";
@@ -9279,10 +9967,12 @@ export declare const SCHEMA_REGISTRY: {
                         "reversible-http-effect-dispatch": "reversible-http-effect-dispatch";
                         "web-search": "web-search";
                         "several-cells-one-database": "several-cells-one-database";
+                        "sandbox-portable-component": "sandbox-portable-component";
+                        "sandbox-isolated-production": "sandbox-isolated-production";
                     }>;
                     refusal_point: z.ZodEnum<{
-                        "profile-compilation": "profile-compilation";
                         publication: "publication";
+                        "profile-compilation": "profile-compilation";
                         registration: "registration";
                         intake: "intake";
                         route: "route";
@@ -9292,6 +9982,7 @@ export declare const SCHEMA_REGISTRY: {
                     summary: z.ZodString;
                 }, z.core.$strict>>;
                 required_components: z.ZodArray<z.ZodEnum<{
+                    memory: "memory";
                     store: "store";
                     migration: "migration";
                     queue: "queue";
@@ -9300,12 +9991,12 @@ export declare const SCHEMA_REGISTRY: {
                     tool_host: "tool_host";
                     validator_host: "validator_host";
                     authority: "authority";
-                    memory: "memory";
                     orchestration: "orchestration";
                     effect: "effect";
                     mcp: "mcp";
                 }>>;
                 health_probes: z.ZodArray<z.ZodEnum<{
+                    memory: "memory";
                     store: "store";
                     migration: "migration";
                     queue: "queue";
@@ -9314,7 +10005,6 @@ export declare const SCHEMA_REGISTRY: {
                     tool_host: "tool_host";
                     validator_host: "validator_host";
                     authority: "authority";
-                    memory: "memory";
                     orchestration: "orchestration";
                     effect: "effect";
                     mcp: "mcp";
@@ -9337,6 +10027,7 @@ export declare const SCHEMA_REGISTRY: {
                     max_children: z.ZodNumber;
                     act_on_partial_findings: z.ZodOptional<z.ZodBoolean>;
                 }, z.core.$strict>>;
+                observation_wait: z.ZodOptional<z.ZodLiteral<true>>;
             }, z.core.$strict>;
             context: z.ZodObject<{
                 assembler: z.ZodString;
@@ -9829,6 +10520,15 @@ export declare const SCHEMA_REGISTRY: {
                     manifest_ref: z.ZodString;
                 }, z.core.$strict>>;
             }, z.core.$strict>>>;
+            egress: z.ZodOptional<z.ZodArray<z.ZodObject<{
+                host: z.ZodString;
+                why: z.ZodString;
+                source: z.ZodEnum<{
+                    tool: "tool";
+                    model: "model";
+                    "model-fallback": "model-fallback";
+                }>;
+            }, z.core.$strict>>>;
         }, z.core.$strict>;
         readonly placement: "runtime-identity";
         readonly owner: "runtime-core";
@@ -9898,6 +10598,8 @@ export declare const SCHEMA_REGISTRY: {
                 "reversible-http-effect-dispatch": "reversible-http-effect-dispatch";
                 "web-search": "web-search";
                 "several-cells-one-database": "several-cells-one-database";
+                "sandbox-portable-component": "sandbox-portable-component";
+                "sandbox-isolated-production": "sandbox-isolated-production";
             }>;
             state: z.ZodEnum<{
                 supported: "supported";
@@ -9906,8 +10608,8 @@ export declare const SCHEMA_REGISTRY: {
             }>;
             summary: z.ZodString;
             refusal_point: z.ZodEnum<{
-                "profile-compilation": "profile-compilation";
                 publication: "publication";
+                "profile-compilation": "profile-compilation";
                 registration: "registration";
                 intake: "intake";
                 route: "route";
@@ -9976,6 +10678,7 @@ export declare const SCHEMA_REGISTRY: {
             }>;
             components: z.ZodObject<{
                 required: z.ZodArray<z.ZodEnum<{
+                    memory: "memory";
                     store: "store";
                     migration: "migration";
                     queue: "queue";
@@ -9984,12 +10687,12 @@ export declare const SCHEMA_REGISTRY: {
                     tool_host: "tool_host";
                     validator_host: "validator_host";
                     authority: "authority";
-                    memory: "memory";
                     orchestration: "orchestration";
                     effect: "effect";
                     mcp: "mcp";
                 }>>;
                 health_probes: z.ZodArray<z.ZodEnum<{
+                    memory: "memory";
                     store: "store";
                     migration: "migration";
                     queue: "queue";
@@ -9998,7 +10701,6 @@ export declare const SCHEMA_REGISTRY: {
                     tool_host: "tool_host";
                     validator_host: "validator_host";
                     authority: "authority";
-                    memory: "memory";
                     orchestration: "orchestration";
                     effect: "effect";
                     mcp: "mcp";
@@ -10068,6 +10770,8 @@ export declare const SCHEMA_REGISTRY: {
                     "reversible-http-effect-dispatch": "reversible-http-effect-dispatch";
                     "web-search": "web-search";
                     "several-cells-one-database": "several-cells-one-database";
+                    "sandbox-portable-component": "sandbox-portable-component";
+                    "sandbox-isolated-production": "sandbox-isolated-production";
                 }>;
                 state: z.ZodEnum<{
                     supported: "supported";
@@ -10076,8 +10780,8 @@ export declare const SCHEMA_REGISTRY: {
                 }>;
                 summary: z.ZodString;
                 refusal_point: z.ZodEnum<{
-                    "profile-compilation": "profile-compilation";
                     publication: "publication";
+                    "profile-compilation": "profile-compilation";
                     registration: "registration";
                     intake: "intake";
                     route: "route";
@@ -10087,6 +10791,94 @@ export declare const SCHEMA_REGISTRY: {
                 requirements: z.ZodArray<z.ZodString>;
                 vectors: z.ZodArray<z.ZodString>;
             }, z.core.$strict>>;
+            named_exclusions: z.ZodOptional<z.ZodArray<z.ZodObject<{
+                id: z.ZodEnum<{
+                    "classification-airlocks": "classification-airlocks";
+                    "firecracker-environment": "firecracker-environment";
+                    "apptainer-environment": "apptainer-environment";
+                    "openai-agents-environment": "openai-agents-environment";
+                    "together-provider": "together-provider";
+                    "fireworks-provider": "fireworks-provider";
+                    "litellm-provider": "litellm-provider";
+                    "hosted-aggregators": "hosted-aggregators";
+                    "signed-base-images": "signed-base-images";
+                    "warm-pool": "warm-pool";
+                    "channel-ingress-email": "channel-ingress-email";
+                    "cloudflare-environment": "cloudflare-environment";
+                    "aggregator-trigger-ingress": "aggregator-trigger-ingress";
+                    "network-sources": "network-sources";
+                }>;
+                drift: z.ZodString;
+                summary: z.ZodString;
+                capabilities: z.ZodArray<z.ZodEnum<{
+                    "local-lite": "local-lite";
+                    "hosted-postgresql-service": "hosted-postgresql-service";
+                    "transformation-volume-reference-pack": "transformation-volume-reference-pack";
+                    "provider-openai": "provider-openai";
+                    "provider-anthropic": "provider-anthropic";
+                    "provider-openrouter": "provider-openrouter";
+                    "provider-together": "provider-together";
+                    "provider-fireworks": "provider-fireworks";
+                    "aggregator-composio-observation": "aggregator-composio-observation";
+                    "aggregator-merge-observation": "aggregator-merge-observation";
+                    "restricted-effect-plane-attachment": "restricted-effect-plane-attachment";
+                    "environment-process": "environment-process";
+                    "environment-oci": "environment-oci";
+                    "environment-ssh": "environment-ssh";
+                    "environment-firecracker": "environment-firecracker";
+                    "environment-openai-agents": "environment-openai-agents";
+                    "environment-apptainer": "environment-apptainer";
+                    "full-cell-docker-linux": "full-cell-docker-linux";
+                    "canonical-log": "canonical-log";
+                    "quality-plane": "quality-plane";
+                    artifacts: "artifacts";
+                    suspension: "suspension";
+                    "honest-completion": "honest-completion";
+                    "published-skills": "published-skills";
+                    "runtime-local-tools": "runtime-local-tools";
+                    "author-defined-tools": "author-defined-tools";
+                    "progressive-tool-disclosure": "progressive-tool-disclosure";
+                    "effect-proposal-tools": "effect-proposal-tools";
+                    "unattended-aggregator-mutations": "unattended-aggregator-mutations";
+                    "dynamic-authority": "dynamic-authority";
+                    "production-effect-dispatch": "production-effect-dispatch";
+                    "host-target-effect-dispatch": "host-target-effect-dispatch";
+                    "research-reference-pack": "research-reference-pack";
+                    "video-reference-pack": "video-reference-pack";
+                    "native-packaged-self-hosting": "native-packaged-self-hosting";
+                    "classification-airlocks": "classification-airlocks";
+                    "regulated-workloads": "regulated-workloads";
+                    "cross-run-memory": "cross-run-memory";
+                    "authored-orchestration": "authored-orchestration";
+                    "mcp-work-entrypoints": "mcp-work-entrypoints";
+                    "mcp-imported-tools": "mcp-imported-tools";
+                    "source-local-read-only": "source-local-read-only";
+                    "document-pdf-extraction": "document-pdf-extraction";
+                    "fair-cell-scheduling": "fair-cell-scheduling";
+                    "sequential-sampled-validation": "sequential-sampled-validation";
+                    "context-feature-cache": "context-feature-cache";
+                    "content-defined-chunking": "content-defined-chunking";
+                    "attention-admission": "attention-admission";
+                    "gateway-signed-webhook": "gateway-signed-webhook";
+                    "gateway-interactive-messaging": "gateway-interactive-messaging";
+                    "workspace-binding-profiles": "workspace-binding-profiles";
+                    "automatic-run-recovery": "automatic-run-recovery";
+                    "open-goal-execution": "open-goal-execution";
+                    "operator-pause-and-budget": "operator-pause-and-budget";
+                    "run-fork": "run-fork";
+                    "model-image-input": "model-image-input";
+                    "workspace-exec": "workspace-exec";
+                    "browser-workspace": "browser-workspace";
+                    "hierarchical-context": "hierarchical-context";
+                    "reversible-http-effect-dispatch": "reversible-http-effect-dispatch";
+                    "web-search": "web-search";
+                    "several-cells-one-database": "several-cells-one-database";
+                    "sandbox-portable-component": "sandbox-portable-component";
+                    "sandbox-isolated-production": "sandbox-isolated-production";
+                }>>;
+                requirements: z.ZodArray<z.ZodString>;
+                vectors: z.ZodArray<z.ZodString>;
+            }, z.core.$strict>>>;
         }, z.core.$strict>;
         readonly placement: "capability-profile";
         readonly owner: "release-engineering";
@@ -10165,6 +10957,8 @@ export declare const SCHEMA_REGISTRY: {
                 "reversible-http-effect-dispatch": "reversible-http-effect-dispatch";
                 "web-search": "web-search";
                 "several-cells-one-database": "several-cells-one-database";
+                "sandbox-portable-component": "sandbox-portable-component";
+                "sandbox-isolated-production": "sandbox-isolated-production";
             }>>;
             conditional: z.ZodArray<z.ZodObject<{
                 capability: z.ZodEnum<{
@@ -10230,10 +11024,12 @@ export declare const SCHEMA_REGISTRY: {
                     "reversible-http-effect-dispatch": "reversible-http-effect-dispatch";
                     "web-search": "web-search";
                     "several-cells-one-database": "several-cells-one-database";
+                    "sandbox-portable-component": "sandbox-portable-component";
+                    "sandbox-isolated-production": "sandbox-isolated-production";
                 }>;
                 refusal_point: z.ZodEnum<{
-                    "profile-compilation": "profile-compilation";
                     publication: "publication";
+                    "profile-compilation": "profile-compilation";
                     registration: "registration";
                     intake: "intake";
                     route: "route";
@@ -10306,10 +11102,12 @@ export declare const SCHEMA_REGISTRY: {
                     "reversible-http-effect-dispatch": "reversible-http-effect-dispatch";
                     "web-search": "web-search";
                     "several-cells-one-database": "several-cells-one-database";
+                    "sandbox-portable-component": "sandbox-portable-component";
+                    "sandbox-isolated-production": "sandbox-isolated-production";
                 }>;
                 refusal_point: z.ZodEnum<{
-                    "profile-compilation": "profile-compilation";
                     publication: "publication";
+                    "profile-compilation": "profile-compilation";
                     registration: "registration";
                     intake: "intake";
                     route: "route";
@@ -10319,6 +11117,7 @@ export declare const SCHEMA_REGISTRY: {
                 summary: z.ZodString;
             }, z.core.$strict>>;
             required_components: z.ZodArray<z.ZodEnum<{
+                memory: "memory";
                 store: "store";
                 migration: "migration";
                 queue: "queue";
@@ -10327,12 +11126,12 @@ export declare const SCHEMA_REGISTRY: {
                 tool_host: "tool_host";
                 validator_host: "validator_host";
                 authority: "authority";
-                memory: "memory";
                 orchestration: "orchestration";
                 effect: "effect";
                 mcp: "mcp";
             }>>;
             health_probes: z.ZodArray<z.ZodEnum<{
+                memory: "memory";
                 store: "store";
                 migration: "migration";
                 queue: "queue";
@@ -10341,7 +11140,6 @@ export declare const SCHEMA_REGISTRY: {
                 tool_host: "tool_host";
                 validator_host: "validator_host";
                 authority: "authority";
-                memory: "memory";
                 orchestration: "orchestration";
                 effect: "effect";
                 mcp: "mcp";
@@ -10695,10 +11493,10 @@ export declare const SCHEMA_REGISTRY: {
             run_id: z.ZodString;
             status: z.ZodEnum<{
                 cancelled: "cancelled";
-                working: "working";
-                failed: "failed";
-                input_required: "input_required";
                 completed: "completed";
+                failed: "failed";
+                working: "working";
+                input_required: "input_required";
             }>;
             status_message: z.ZodString;
             pending_inputs: z.ZodArray<z.ZodObject<{
@@ -10800,8 +11598,8 @@ export declare const SCHEMA_REGISTRY: {
                 server: "server";
             }>;
             state: z.ZodEnum<{
-                implemented: "implemented";
                 configured: "configured";
+                implemented: "implemented";
                 healthy: "healthy";
                 admitted: "admitted";
                 selectable: "selectable";
@@ -10881,6 +11679,7 @@ export declare const SCHEMA_REGISTRY: {
             name: z.ZodString;
             version: z.ZodString;
             invariants: z.ZodArray<z.ZodString>;
+            require_content_verification: z.ZodOptional<z.ZodLiteral<true>>;
             acceptance_rules: z.ZodArray<z.ZodString>;
             checkpoint_every_items: z.ZodNumber;
             checkpoint_phase_boundaries: z.ZodOptional<z.ZodArray<z.ZodObject<{
@@ -11313,6 +12112,7 @@ export declare const SCHEMA_REGISTRY: {
                 name: z.ZodString;
                 version: z.ZodString;
                 invariants: z.ZodArray<z.ZodString>;
+                require_content_verification: z.ZodOptional<z.ZodLiteral<true>>;
                 acceptance_rules: z.ZodArray<z.ZodString>;
                 checkpoint_every_items: z.ZodNumber;
                 checkpoint_phase_boundaries: z.ZodOptional<z.ZodArray<z.ZodObject<{
@@ -11461,6 +12261,8 @@ export declare const SCHEMA_REGISTRY: {
                         "reversible-http-effect-dispatch": "reversible-http-effect-dispatch";
                         "web-search": "web-search";
                         "several-cells-one-database": "several-cells-one-database";
+                        "sandbox-portable-component": "sandbox-portable-component";
+                        "sandbox-isolated-production": "sandbox-isolated-production";
                     }>>;
                     conditional: z.ZodArray<z.ZodObject<{
                         capability: z.ZodEnum<{
@@ -11526,10 +12328,12 @@ export declare const SCHEMA_REGISTRY: {
                             "reversible-http-effect-dispatch": "reversible-http-effect-dispatch";
                             "web-search": "web-search";
                             "several-cells-one-database": "several-cells-one-database";
+                            "sandbox-portable-component": "sandbox-portable-component";
+                            "sandbox-isolated-production": "sandbox-isolated-production";
                         }>;
                         refusal_point: z.ZodEnum<{
-                            "profile-compilation": "profile-compilation";
                             publication: "publication";
+                            "profile-compilation": "profile-compilation";
                             registration: "registration";
                             intake: "intake";
                             route: "route";
@@ -11602,10 +12406,12 @@ export declare const SCHEMA_REGISTRY: {
                             "reversible-http-effect-dispatch": "reversible-http-effect-dispatch";
                             "web-search": "web-search";
                             "several-cells-one-database": "several-cells-one-database";
+                            "sandbox-portable-component": "sandbox-portable-component";
+                            "sandbox-isolated-production": "sandbox-isolated-production";
                         }>;
                         refusal_point: z.ZodEnum<{
-                            "profile-compilation": "profile-compilation";
                             publication: "publication";
+                            "profile-compilation": "profile-compilation";
                             registration: "registration";
                             intake: "intake";
                             route: "route";
@@ -11615,6 +12421,7 @@ export declare const SCHEMA_REGISTRY: {
                         summary: z.ZodString;
                     }, z.core.$strict>>;
                     required_components: z.ZodArray<z.ZodEnum<{
+                        memory: "memory";
                         store: "store";
                         migration: "migration";
                         queue: "queue";
@@ -11623,12 +12430,12 @@ export declare const SCHEMA_REGISTRY: {
                         tool_host: "tool_host";
                         validator_host: "validator_host";
                         authority: "authority";
-                        memory: "memory";
                         orchestration: "orchestration";
                         effect: "effect";
                         mcp: "mcp";
                     }>>;
                     health_probes: z.ZodArray<z.ZodEnum<{
+                        memory: "memory";
                         store: "store";
                         migration: "migration";
                         queue: "queue";
@@ -11637,7 +12444,6 @@ export declare const SCHEMA_REGISTRY: {
                         tool_host: "tool_host";
                         validator_host: "validator_host";
                         authority: "authority";
-                        memory: "memory";
                         orchestration: "orchestration";
                         effect: "effect";
                         mcp: "mcp";
@@ -11660,6 +12466,7 @@ export declare const SCHEMA_REGISTRY: {
                         max_children: z.ZodNumber;
                         act_on_partial_findings: z.ZodOptional<z.ZodBoolean>;
                     }, z.core.$strict>>;
+                    observation_wait: z.ZodOptional<z.ZodLiteral<true>>;
                 }, z.core.$strict>;
                 context: z.ZodObject<{
                     assembler: z.ZodString;
@@ -12152,6 +12959,15 @@ export declare const SCHEMA_REGISTRY: {
                         manifest_ref: z.ZodString;
                     }, z.core.$strict>>;
                 }, z.core.$strict>>>;
+                egress: z.ZodOptional<z.ZodArray<z.ZodObject<{
+                    host: z.ZodString;
+                    why: z.ZodString;
+                    source: z.ZodEnum<{
+                        tool: "tool";
+                        model: "model";
+                        "model-fallback": "model-fallback";
+                    }>;
+                }, z.core.$strict>>>;
             }, z.core.$strict>>;
             publication_ref: z.ZodNullable<z.ZodString>;
             catalogue: z.ZodArray<z.ZodObject<{
@@ -12282,6 +13098,9 @@ export declare const SCHEMA_REGISTRY: {
                     verification_reserve_fraction: z.ZodNumber;
                     skill_context: z.ZodOptional<z.ZodObject<{
                         maximum_window_share_ppm: z.ZodNumber;
+                    }, z.core.$strict>>;
+                    human_input: z.ZodOptional<z.ZodObject<{
+                        window_share_ppm: z.ZodNumber;
                     }, z.core.$strict>>;
                     optimization: z.ZodOptional<z.ZodObject<{
                         checkpoint: z.ZodOptional<z.ZodObject<{
@@ -12518,6 +13337,8 @@ export declare const SCHEMA_REGISTRY: {
                     "reversible-http-effect-dispatch": "reversible-http-effect-dispatch";
                     "web-search": "web-search";
                     "several-cells-one-database": "several-cells-one-database";
+                    "sandbox-portable-component": "sandbox-portable-component";
+                    "sandbox-isolated-production": "sandbox-isolated-production";
                 }>>;
                 conditional: z.ZodArray<z.ZodObject<{
                     capability: z.ZodEnum<{
@@ -12583,10 +13404,12 @@ export declare const SCHEMA_REGISTRY: {
                         "reversible-http-effect-dispatch": "reversible-http-effect-dispatch";
                         "web-search": "web-search";
                         "several-cells-one-database": "several-cells-one-database";
+                        "sandbox-portable-component": "sandbox-portable-component";
+                        "sandbox-isolated-production": "sandbox-isolated-production";
                     }>;
                     refusal_point: z.ZodEnum<{
-                        "profile-compilation": "profile-compilation";
                         publication: "publication";
+                        "profile-compilation": "profile-compilation";
                         registration: "registration";
                         intake: "intake";
                         route: "route";
@@ -12659,10 +13482,12 @@ export declare const SCHEMA_REGISTRY: {
                         "reversible-http-effect-dispatch": "reversible-http-effect-dispatch";
                         "web-search": "web-search";
                         "several-cells-one-database": "several-cells-one-database";
+                        "sandbox-portable-component": "sandbox-portable-component";
+                        "sandbox-isolated-production": "sandbox-isolated-production";
                     }>;
                     refusal_point: z.ZodEnum<{
-                        "profile-compilation": "profile-compilation";
                         publication: "publication";
+                        "profile-compilation": "profile-compilation";
                         registration: "registration";
                         intake: "intake";
                         route: "route";
@@ -12672,6 +13497,7 @@ export declare const SCHEMA_REGISTRY: {
                     summary: z.ZodString;
                 }, z.core.$strict>>;
                 required_components: z.ZodArray<z.ZodEnum<{
+                    memory: "memory";
                     store: "store";
                     migration: "migration";
                     queue: "queue";
@@ -12680,12 +13506,12 @@ export declare const SCHEMA_REGISTRY: {
                     tool_host: "tool_host";
                     validator_host: "validator_host";
                     authority: "authority";
-                    memory: "memory";
                     orchestration: "orchestration";
                     effect: "effect";
                     mcp: "mcp";
                 }>>;
                 health_probes: z.ZodArray<z.ZodEnum<{
+                    memory: "memory";
                     store: "store";
                     migration: "migration";
                     queue: "queue";
@@ -12694,7 +13520,6 @@ export declare const SCHEMA_REGISTRY: {
                     tool_host: "tool_host";
                     validator_host: "validator_host";
                     authority: "authority";
-                    memory: "memory";
                     orchestration: "orchestration";
                     effect: "effect";
                     mcp: "mcp";
@@ -13708,6 +14533,7 @@ export declare const SCHEMA_REGISTRY: {
             adapter_digest: z.ZodNullable<z.ZodString>;
             profile_ref: z.ZodNullable<z.ZodString>;
             product_state: z.ZodEnum<{
+                excluded: "excluded";
                 "default-supported": "default-supported";
                 "conditional-supported": "conditional-supported";
                 "future-optional": "future-optional";
@@ -13720,9 +14546,9 @@ export declare const SCHEMA_REGISTRY: {
             selectable: z.ZodBoolean;
             acceptance_state: z.ZodEnum<{
                 expired: "expired";
+                current: "current";
                 pending: "pending";
                 "not-required": "not-required";
-                current: "current";
                 mismatched: "mismatched";
             }>;
             acceptance_report_ref: z.ZodNullable<z.ZodString>;
@@ -13750,6 +14576,7 @@ export declare const SCHEMA_REGISTRY: {
                 adapter_digest: z.ZodNullable<z.ZodString>;
                 profile_ref: z.ZodNullable<z.ZodString>;
                 product_state: z.ZodEnum<{
+                    excluded: "excluded";
                     "default-supported": "default-supported";
                     "conditional-supported": "conditional-supported";
                     "future-optional": "future-optional";
@@ -13762,9 +14589,9 @@ export declare const SCHEMA_REGISTRY: {
                 selectable: z.ZodBoolean;
                 acceptance_state: z.ZodEnum<{
                     expired: "expired";
+                    current: "current";
                     pending: "pending";
                     "not-required": "not-required";
-                    current: "current";
                     mismatched: "mismatched";
                 }>;
                 acceptance_report_ref: z.ZodNullable<z.ZodString>;
@@ -14667,6 +15494,8 @@ export declare const SCHEMA_REGISTRY: {
             p99: z.ZodNumber;
             maximum: z.ZodNumber;
             mean: z.ZodNumber;
+            window_started_at: z.ZodOptional<z.ZodString>;
+            window_ended_at: z.ZodOptional<z.ZodString>;
         }, z.core.$strict>;
         readonly placement: "operator-management";
         readonly owner: "runtime-core";
@@ -14708,6 +15537,8 @@ export declare const SCHEMA_REGISTRY: {
                 p99: z.ZodNumber;
                 maximum: z.ZodNumber;
                 mean: z.ZodNumber;
+                window_started_at: z.ZodOptional<z.ZodString>;
+                window_ended_at: z.ZodOptional<z.ZodString>;
             }, z.core.$strict>>>;
             cost_by_adapter: z.ZodRecord<z.ZodString, z.ZodRecord<z.ZodString, z.ZodNumber>>;
         }, z.core.$strict>;
@@ -17204,6 +18035,7 @@ export declare const SCHEMA_REGISTRY: {
                 "environment.teardown.recorded": "environment.teardown.recorded";
                 "environment.abandon.requested": "environment.abandon.requested";
                 "environment.abandoned": "environment.abandoned";
+                "environment.server.started": "environment.server.started";
                 "effect.prepared": "effect.prepared";
                 "effect.authority.decision": "effect.authority.decision";
                 "effect.authority.invalidated": "effect.authority.invalidated";
@@ -17239,6 +18071,8 @@ export declare const SCHEMA_REGISTRY: {
                 "wake.claimed": "wake.claimed";
                 "memory.event.recorded": "memory.event.recorded";
                 "memory.read.recorded": "memory.read.recorded";
+                "learning.event.recorded": "learning.event.recorded";
+                "learning.rebuilt": "learning.rebuilt";
                 "external.observation.received": "external.observation.received";
                 "external.observation.applied": "external.observation.applied";
                 "projection.rebuilt": "projection.rebuilt";
@@ -17252,6 +18086,8 @@ export declare const SCHEMA_REGISTRY: {
                 "state.closure.rehydrated": "state.closure.rehydrated";
                 "executor.continuation.accepted": "executor.continuation.accepted";
                 "run.handoff.recorded": "run.handoff.recorded";
+                "decision.replayed": "decision.replayed";
+                "verification.reversed": "verification.reversed";
             }>;
             type_version: z.ZodNumber;
             at: z.ZodString;
@@ -17313,6 +18149,7 @@ export declare const SCHEMA_REGISTRY: {
                 "environment.teardown.recorded": "environment.teardown.recorded";
                 "environment.abandon.requested": "environment.abandon.requested";
                 "environment.abandoned": "environment.abandoned";
+                "environment.server.started": "environment.server.started";
                 "effect.prepared": "effect.prepared";
                 "effect.authority.decision": "effect.authority.decision";
                 "effect.authority.invalidated": "effect.authority.invalidated";
@@ -17348,6 +18185,8 @@ export declare const SCHEMA_REGISTRY: {
                 "wake.claimed": "wake.claimed";
                 "memory.event.recorded": "memory.event.recorded";
                 "memory.read.recorded": "memory.read.recorded";
+                "learning.event.recorded": "learning.event.recorded";
+                "learning.rebuilt": "learning.rebuilt";
                 "external.observation.received": "external.observation.received";
                 "external.observation.applied": "external.observation.applied";
                 "projection.rebuilt": "projection.rebuilt";
@@ -17361,13 +18200,15 @@ export declare const SCHEMA_REGISTRY: {
                 "state.closure.rehydrated": "state.closure.rehydrated";
                 "executor.continuation.accepted": "executor.continuation.accepted";
                 "run.handoff.recorded": "run.handoff.recorded";
+                "decision.replayed": "decision.replayed";
+                "verification.reversed": "verification.reversed";
             }>;
             run_id: z.ZodString;
             logical_clock: z.ZodNumber;
             record_id: z.ZodString;
+            chain_hash: z.ZodString;
             causal_parent: z.ZodNullable<z.ZodString>;
             type_version: z.ZodNumber;
-            chain_hash: z.ZodString;
         }, z.core.$strict>;
         readonly placement: "observation";
         readonly owner: "runtime-core";
@@ -17404,6 +18245,7 @@ export declare const SCHEMA_REGISTRY: {
             record_catalogue_ref: z.ZodString;
             projection_kind: z.ZodLiteral<"run-head">;
             fold_profile: z.ZodEnum<{
+                "run-head-v12": "run-head-v12";
                 "run-head-v11": "run-head-v11";
                 "run-head-v10": "run-head-v10";
                 "run-head-v9": "run-head-v9";
@@ -17439,6 +18281,7 @@ export declare const SCHEMA_REGISTRY: {
             record_catalogue_ref: z.ZodString;
             projection_kind: z.ZodLiteral<"run-head">;
             fold_profile: z.ZodEnum<{
+                "run-head-v12": "run-head-v12";
                 "run-head-v11": "run-head-v11";
                 "run-head-v10": "run-head-v10";
                 "run-head-v9": "run-head-v9";
@@ -17459,6 +18302,7 @@ export declare const SCHEMA_REGISTRY: {
             record_catalogue_ref: z.ZodString;
             projection_kind: z.ZodLiteral<"run-head">;
             fold_profile: z.ZodEnum<{
+                "run-head-v12": "run-head-v12";
                 "run-head-v11": "run-head-v11";
                 "run-head-v10": "run-head-v10";
                 "run-head-v9": "run-head-v9";
@@ -17481,8 +18325,8 @@ export declare const SCHEMA_REGISTRY: {
             run_id: z.ZodString;
             status: z.ZodEnum<{
                 cancelled: "cancelled";
-                created: "created";
                 running: "running";
+                created: "created";
                 suspended: "suspended";
                 finished: "finished";
             }>;
@@ -17538,8 +18382,8 @@ export declare const SCHEMA_REGISTRY: {
             }, z.core.$strict>>;
             verified_completion_reachable: z.ZodBoolean;
             items: z.ZodNullable<z.ZodRecord<z.ZodEnum<{
-                verified: "verified";
                 failed: "failed";
+                verified: "verified";
                 untouched: "untouched";
                 completed_unverified: "completed_unverified";
                 parked: "parked";
@@ -17612,8 +18456,8 @@ export declare const SCHEMA_REGISTRY: {
                     state: z.ZodEnum<{
                         cancelled: "cancelled";
                         running: "running";
-                        finished: "finished";
                         failed: "failed";
+                        finished: "finished";
                     }>;
                     slice_model_tokens: z.ZodNumber;
                     spent_model_tokens: z.ZodNumber;
@@ -17634,6 +18478,22 @@ export declare const SCHEMA_REGISTRY: {
                 parent_run_id: z.ZodString;
                 depth: z.ZodNumber;
             }, z.core.$strict>>;
+            reversals: z.ZodOptional<z.ZodArray<z.ZodObject<{
+                record_id: z.ZodString;
+                scope: z.ZodEnum<{
+                    run: "run";
+                    items: "items";
+                }>;
+                item_ids: z.ZodArray<z.ZodString>;
+                grounds: z.ZodEnum<{
+                    incorrect: "incorrect";
+                    incomplete: "incomplete";
+                    "checks-insufficient": "checks-insufficient";
+                }>;
+                reason: z.ZodString;
+                principal: z.ZodString;
+                at: z.ZodString;
+            }, z.core.$strict>>>;
             snapshot_version: z.ZodNumber;
         }, z.core.$strict>;
         readonly placement: "observation";
@@ -17645,8 +18505,8 @@ export declare const SCHEMA_REGISTRY: {
             limit: z.ZodOptional<z.ZodNumber>;
             lifecycle_state: z.ZodOptional<z.ZodEnum<{
                 cancelled: "cancelled";
-                created: "created";
                 running: "running";
+                created: "created";
                 suspended: "suspended";
                 finished: "finished";
             }>>;
@@ -17677,8 +18537,8 @@ export declare const SCHEMA_REGISTRY: {
             created_at: z.ZodString;
             status: z.ZodEnum<{
                 cancelled: "cancelled";
-                created: "created";
                 running: "running";
+                created: "created";
                 suspended: "suspended";
                 finished: "finished";
             }>;
@@ -17714,6 +18574,10 @@ export declare const SCHEMA_REGISTRY: {
             correlation_id: z.ZodNullable<z.ZodString>;
             agent_name: z.ZodString;
             objective: z.ZodString;
+            reversed: z.ZodOptional<z.ZodEnum<{
+                run: "run";
+                items: "items";
+            }>>;
         }, z.core.$strict>;
         readonly placement: "observation";
         readonly owner: "runtime-core";
@@ -17725,8 +18589,8 @@ export declare const SCHEMA_REGISTRY: {
                 created_at: z.ZodString;
                 status: z.ZodEnum<{
                     cancelled: "cancelled";
-                    created: "created";
                     running: "running";
+                    created: "created";
                     suspended: "suspended";
                     finished: "finished";
                 }>;
@@ -17762,6 +18626,10 @@ export declare const SCHEMA_REGISTRY: {
                 correlation_id: z.ZodNullable<z.ZodString>;
                 agent_name: z.ZodString;
                 objective: z.ZodString;
+                reversed: z.ZodOptional<z.ZodEnum<{
+                    run: "run";
+                    items: "items";
+                }>>;
             }, z.core.$strict>>;
             next_cursor: z.ZodNullable<z.ZodString>;
         }, z.core.$strict>;
@@ -18345,8 +19213,8 @@ export declare const SCHEMA_REGISTRY: {
             run_id: z.ZodString;
             status: z.ZodEnum<{
                 cancelled: "cancelled";
-                created: "created";
                 running: "running";
+                created: "created";
                 suspended: "suspended";
                 finished: "finished";
             }>;
@@ -18438,8 +19306,8 @@ export declare const SCHEMA_REGISTRY: {
                     state: z.ZodEnum<{
                         cancelled: "cancelled";
                         running: "running";
-                        finished: "finished";
                         failed: "failed";
+                        finished: "finished";
                     }>;
                     slice_model_tokens: z.ZodNumber;
                     spent_model_tokens: z.ZodNumber;
@@ -18455,6 +19323,29 @@ export declare const SCHEMA_REGISTRY: {
                     }>>;
                     gap: z.ZodNullable<z.ZodString>;
                 }, z.core.$strict>>;
+            }, z.core.$strict>>;
+            reversals: z.ZodOptional<z.ZodArray<z.ZodObject<{
+                record_id: z.ZodString;
+                scope: z.ZodEnum<{
+                    run: "run";
+                    items: "items";
+                }>;
+                item_ids: z.ZodArray<z.ZodString>;
+                grounds: z.ZodEnum<{
+                    incorrect: "incorrect";
+                    incomplete: "incomplete";
+                    "checks-insufficient": "checks-insufficient";
+                }>;
+                reason: z.ZodString;
+                principal: z.ZodString;
+                at: z.ZodString;
+            }, z.core.$strict>>>;
+            replay_withdrawn: z.ZodOptional<z.ZodObject<{
+                source_run_id: z.ZodString;
+                reason: z.ZodEnum<{
+                    "source-reversed": "source-reversed";
+                    "source-absent": "source-absent";
+                }>;
             }, z.core.$strict>>;
         }, z.core.$strict>;
         readonly placement: "observation";
@@ -18536,13 +19427,14 @@ export declare const SCHEMA_REGISTRY: {
                 "capability.admission.cancelled": "capability.admission.cancelled";
                 "closure.epoch.committed": "closure.epoch.committed";
                 "closure.epoch.activated": "closure.epoch.activated";
+                "verification.reversed": "verification.reversed";
             }>;
             family: z.ZodEnum<{
+                review: "review";
                 work: "work";
                 artifact: "artifact";
                 effect: "effect";
                 environment: "environment";
-                review: "review";
                 quality: "quality";
                 terminal: "terminal";
                 consumption: "consumption";
@@ -18661,6 +19553,8 @@ export declare const SCHEMA_REGISTRY: {
                     "reversible-http-effect-dispatch": "reversible-http-effect-dispatch";
                     "web-search": "web-search";
                     "several-cells-one-database": "several-cells-one-database";
+                    "sandbox-portable-component": "sandbox-portable-component";
+                    "sandbox-isolated-production": "sandbox-isolated-production";
                 }>>;
                 conditional: z.ZodArray<z.ZodObject<{
                     capability: z.ZodEnum<{
@@ -18726,10 +19620,12 @@ export declare const SCHEMA_REGISTRY: {
                         "reversible-http-effect-dispatch": "reversible-http-effect-dispatch";
                         "web-search": "web-search";
                         "several-cells-one-database": "several-cells-one-database";
+                        "sandbox-portable-component": "sandbox-portable-component";
+                        "sandbox-isolated-production": "sandbox-isolated-production";
                     }>;
                     refusal_point: z.ZodEnum<{
-                        "profile-compilation": "profile-compilation";
                         publication: "publication";
+                        "profile-compilation": "profile-compilation";
                         registration: "registration";
                         intake: "intake";
                         route: "route";
@@ -18802,10 +19698,12 @@ export declare const SCHEMA_REGISTRY: {
                         "reversible-http-effect-dispatch": "reversible-http-effect-dispatch";
                         "web-search": "web-search";
                         "several-cells-one-database": "several-cells-one-database";
+                        "sandbox-portable-component": "sandbox-portable-component";
+                        "sandbox-isolated-production": "sandbox-isolated-production";
                     }>;
                     refusal_point: z.ZodEnum<{
-                        "profile-compilation": "profile-compilation";
                         publication: "publication";
+                        "profile-compilation": "profile-compilation";
                         registration: "registration";
                         intake: "intake";
                         route: "route";
@@ -18815,6 +19713,7 @@ export declare const SCHEMA_REGISTRY: {
                     summary: z.ZodString;
                 }, z.core.$strict>>;
                 required_components: z.ZodArray<z.ZodEnum<{
+                    memory: "memory";
                     store: "store";
                     migration: "migration";
                     queue: "queue";
@@ -18823,12 +19722,12 @@ export declare const SCHEMA_REGISTRY: {
                     tool_host: "tool_host";
                     validator_host: "validator_host";
                     authority: "authority";
-                    memory: "memory";
                     orchestration: "orchestration";
                     effect: "effect";
                     mcp: "mcp";
                 }>>;
                 health_probes: z.ZodArray<z.ZodEnum<{
+                    memory: "memory";
                     store: "store";
                     migration: "migration";
                     queue: "queue";
@@ -18837,7 +19736,6 @@ export declare const SCHEMA_REGISTRY: {
                     tool_host: "tool_host";
                     validator_host: "validator_host";
                     authority: "authority";
-                    memory: "memory";
                     orchestration: "orchestration";
                     effect: "effect";
                     mcp: "mcp";
@@ -18883,6 +19781,28 @@ export declare const SCHEMA_REGISTRY: {
                     known_deviations: z.ZodArray<z.ZodString>;
                     retirement_date: z.ZodNullable<z.ZodString>;
                 }, z.core.$strict>>;
+            }, z.core.$strict>>;
+            resume_capacity: z.ZodOptional<z.ZodObject<{
+                state: z.ZodEnum<{
+                    configured: "configured";
+                    unset: "unset";
+                }>;
+                ceilings: z.ZodArray<z.ZodObject<{
+                    pool: z.ZodEnum<{
+                        repair: "repair";
+                        work: "work";
+                        verification: "verification";
+                    }>;
+                    denomination: z.ZodEnum<{
+                        model_tokens: "model_tokens";
+                        tool_calls: "tool_calls";
+                        bytes: "bytes";
+                        compute_ms: "compute_ms";
+                        attention: "attention";
+                    }>;
+                    ceiling: z.ZodNumber;
+                }, z.core.$strict>>;
+                statement: z.ZodString;
             }, z.core.$strict>>;
         }, z.core.$strict>;
         readonly placement: "observation";
@@ -19108,8 +20028,8 @@ export declare const SCHEMA_REGISTRY: {
                 run_id: z.ZodString;
                 status: z.ZodEnum<{
                     cancelled: "cancelled";
-                    created: "created";
                     running: "running";
+                    created: "created";
                     suspended: "suspended";
                     finished: "finished";
                 }>;
@@ -19165,8 +20085,8 @@ export declare const SCHEMA_REGISTRY: {
                 }, z.core.$strict>>;
                 verified_completion_reachable: z.ZodBoolean;
                 items: z.ZodNullable<z.ZodRecord<z.ZodEnum<{
-                    verified: "verified";
                     failed: "failed";
+                    verified: "verified";
                     untouched: "untouched";
                     completed_unverified: "completed_unverified";
                     parked: "parked";
@@ -19239,8 +20159,8 @@ export declare const SCHEMA_REGISTRY: {
                         state: z.ZodEnum<{
                             cancelled: "cancelled";
                             running: "running";
-                            finished: "finished";
                             failed: "failed";
+                            finished: "finished";
                         }>;
                         slice_model_tokens: z.ZodNumber;
                         spent_model_tokens: z.ZodNumber;
@@ -19261,6 +20181,22 @@ export declare const SCHEMA_REGISTRY: {
                     parent_run_id: z.ZodString;
                     depth: z.ZodNumber;
                 }, z.core.$strict>>;
+                reversals: z.ZodOptional<z.ZodArray<z.ZodObject<{
+                    record_id: z.ZodString;
+                    scope: z.ZodEnum<{
+                        run: "run";
+                        items: "items";
+                    }>;
+                    item_ids: z.ZodArray<z.ZodString>;
+                    grounds: z.ZodEnum<{
+                        incorrect: "incorrect";
+                        incomplete: "incomplete";
+                        "checks-insufficient": "checks-insufficient";
+                    }>;
+                    reason: z.ZodString;
+                    principal: z.ZodString;
+                    at: z.ZodString;
+                }, z.core.$strict>>>;
                 snapshot_version: z.ZodNumber;
             }, z.core.$strict>;
         }, z.core.$strict>;
@@ -19319,6 +20255,61 @@ export declare const SCHEMA_REGISTRY: {
         readonly placement: "run-management";
         readonly owner: "runtime-core";
     };
+    readonly VerificationReversalRequestSchema: {
+        readonly schema: z.ZodObject<{
+            idempotency_key: z.ZodString;
+            scope: z.ZodEnum<{
+                run: "run";
+                items: "items";
+            }>;
+            item_ids: z.ZodOptional<z.ZodArray<z.ZodString>>;
+            grounds: z.ZodEnum<{
+                incorrect: "incorrect";
+                incomplete: "incomplete";
+                "checks-insufficient": "checks-insufficient";
+            }>;
+            reason: z.ZodString;
+        }, z.core.$strict>;
+        readonly placement: "run-management";
+        readonly owner: "runtime-core";
+    };
+    readonly VerificationReversalAcceptedSchema: {
+        readonly schema: z.ZodObject<{
+            run_id: z.ZodString;
+            accepted: z.ZodLiteral<true>;
+            repeated: z.ZodBoolean;
+            accepted_seq: z.ZodNumber;
+            reversal: z.ZodObject<{
+                record_id: z.ZodString;
+                scope: z.ZodEnum<{
+                    run: "run";
+                    items: "items";
+                }>;
+                item_ids: z.ZodArray<z.ZodString>;
+                grounds: z.ZodEnum<{
+                    incorrect: "incorrect";
+                    incomplete: "incomplete";
+                    "checks-insufficient": "checks-insufficient";
+                }>;
+                reason: z.ZodString;
+                principal: z.ZodString;
+                at: z.ZodString;
+            }, z.core.$strict>;
+        }, z.core.$strict>;
+        readonly placement: "run-management";
+        readonly owner: "runtime-core";
+    };
+    readonly DecisionReplayRequestSchema: {
+        readonly schema: z.ZodObject<{
+            idempotency_key: z.ZodString;
+            artifact_ref: z.ZodString;
+            evidence_ref: z.ZodString;
+            procedure_ref: z.ZodString;
+            task_contract_ref: z.ZodString;
+        }, z.core.$strict>;
+        readonly placement: "run-management";
+        readonly owner: "runtime-core";
+    };
     readonly RunRefSchema: {
         readonly schema: z.ZodObject<{
             run_id: z.ZodString;
@@ -19351,11 +20342,13 @@ export declare const SCHEMA_REGISTRY: {
             records: z.ZodNumber;
             projection_migration: z.ZodOptional<z.ZodObject<{
                 source_profile: z.ZodEnum<{
+                    "run-head-v12": "run-head-v12";
                     "run-head-v11": "run-head-v11";
                     "run-head-v10": "run-head-v10";
                     "run-head-v9": "run-head-v9";
                 }>;
                 current_profile: z.ZodEnum<{
+                    "run-head-v12": "run-head-v12";
                     "run-head-v11": "run-head-v11";
                     "run-head-v10": "run-head-v10";
                     "run-head-v9": "run-head-v9";
@@ -19385,8 +20378,8 @@ export declare const SCHEMA_REGISTRY: {
                 members: z.ZodArray<z.ZodObject<{
                     kind: z.ZodEnum<{
                         publication: "publication";
-                        artifact: "artifact";
                         memory: "memory";
+                        artifact: "artifact";
                         integrity: "integrity";
                         workspace: "workspace";
                         context: "context";
@@ -19419,6 +20412,7 @@ export declare const SCHEMA_REGISTRY: {
                     }>;
                     record_catalogue_ref: z.ZodString;
                     fold_profile: z.ZodEnum<{
+                        "run-head-v12": "run-head-v12";
                         "run-head-v11": "run-head-v11";
                         "run-head-v10": "run-head-v10";
                         "run-head-v9": "run-head-v9";
@@ -19429,8 +20423,8 @@ export declare const SCHEMA_REGISTRY: {
                 lifecycle: z.ZodObject<{
                     status: z.ZodEnum<{
                         cancelled: "cancelled";
-                        created: "created";
                         running: "running";
+                        created: "created";
                         suspended: "suspended";
                         finished: "finished";
                     }>;
@@ -19467,9 +20461,9 @@ export declare const SCHEMA_REGISTRY: {
                     effect_id: z.ZodString;
                     state: z.ZodEnum<{
                         committed: "committed";
-                        prepared: "prepared";
-                        dispatched: "dispatched";
                         withdrawn: "withdrawn";
+                        dispatched: "dispatched";
+                        prepared: "prepared";
                         outcome_unknown: "outcome_unknown";
                         unreconcilable: "unreconcilable";
                     }>;
@@ -19490,9 +20484,9 @@ export declare const SCHEMA_REGISTRY: {
                     kind: z.ZodEnum<{
                         procedure: "procedure";
                         tool: "tool";
+                        agent: "agent";
                         publication: "publication";
                         memory: "memory";
-                        agent: "agent";
                         closure: "closure";
                         "model-adapter": "model-adapter";
                         validator: "validator";
@@ -19529,6 +20523,7 @@ export declare const SCHEMA_REGISTRY: {
                 }>;
                 record_catalogue_ref: z.ZodString;
                 fold_profile: z.ZodEnum<{
+                    "run-head-v12": "run-head-v12";
                     "run-head-v11": "run-head-v11";
                     "run-head-v10": "run-head-v10";
                     "run-head-v9": "run-head-v9";
@@ -19539,8 +20534,8 @@ export declare const SCHEMA_REGISTRY: {
             lifecycle: z.ZodObject<{
                 status: z.ZodEnum<{
                     cancelled: "cancelled";
-                    created: "created";
                     running: "running";
+                    created: "created";
                     suspended: "suspended";
                     finished: "finished";
                 }>;
@@ -19577,9 +20572,9 @@ export declare const SCHEMA_REGISTRY: {
                 effect_id: z.ZodString;
                 state: z.ZodEnum<{
                     committed: "committed";
-                    prepared: "prepared";
-                    dispatched: "dispatched";
                     withdrawn: "withdrawn";
+                    dispatched: "dispatched";
+                    prepared: "prepared";
                     outcome_unknown: "outcome_unknown";
                     unreconcilable: "unreconcilable";
                 }>;
@@ -19600,9 +20595,9 @@ export declare const SCHEMA_REGISTRY: {
                 kind: z.ZodEnum<{
                     procedure: "procedure";
                     tool: "tool";
+                    agent: "agent";
                     publication: "publication";
                     memory: "memory";
-                    agent: "agent";
                     closure: "closure";
                     "model-adapter": "model-adapter";
                     validator: "validator";
@@ -19668,6 +20663,7 @@ export declare const SCHEMA_REGISTRY: {
                 version: z.ZodString;
             }, z.core.$strict>;
             supported_fold_profiles: z.ZodArray<z.ZodEnum<{
+                "run-head-v12": "run-head-v12";
                 "run-head-v11": "run-head-v11";
                 "run-head-v10": "run-head-v10";
                 "run-head-v9": "run-head-v9";
@@ -19677,9 +20673,9 @@ export declare const SCHEMA_REGISTRY: {
                 kind: z.ZodEnum<{
                     procedure: "procedure";
                     tool: "tool";
+                    agent: "agent";
                     publication: "publication";
                     memory: "memory";
-                    agent: "agent";
                     closure: "closure";
                     "model-adapter": "model-adapter";
                     validator: "validator";
@@ -19706,6 +20702,7 @@ export declare const SCHEMA_REGISTRY: {
                     version: z.ZodString;
                 }, z.core.$strict>;
                 supported_fold_profiles: z.ZodArray<z.ZodEnum<{
+                    "run-head-v12": "run-head-v12";
                     "run-head-v11": "run-head-v11";
                     "run-head-v10": "run-head-v10";
                     "run-head-v9": "run-head-v9";
@@ -19715,9 +20712,9 @@ export declare const SCHEMA_REGISTRY: {
                     kind: z.ZodEnum<{
                         procedure: "procedure";
                         tool: "tool";
+                        agent: "agent";
                         publication: "publication";
                         memory: "memory";
-                        agent: "agent";
                         closure: "closure";
                         "model-adapter": "model-adapter";
                         validator: "validator";
@@ -19763,9 +20760,9 @@ export declare const SCHEMA_REGISTRY: {
                 kind: z.ZodEnum<{
                     procedure: "procedure";
                     tool: "tool";
+                    agent: "agent";
                     publication: "publication";
                     memory: "memory";
-                    agent: "agent";
                     closure: "closure";
                     "model-adapter": "model-adapter";
                     validator: "validator";
@@ -19805,6 +20802,7 @@ export declare const SCHEMA_REGISTRY: {
                     }>;
                     record_catalogue_ref: z.ZodString;
                     fold_profile: z.ZodEnum<{
+                        "run-head-v12": "run-head-v12";
                         "run-head-v11": "run-head-v11";
                         "run-head-v10": "run-head-v10";
                         "run-head-v9": "run-head-v9";
@@ -19815,8 +20813,8 @@ export declare const SCHEMA_REGISTRY: {
                 lifecycle: z.ZodObject<{
                     status: z.ZodEnum<{
                         cancelled: "cancelled";
-                        created: "created";
                         running: "running";
+                        created: "created";
                         suspended: "suspended";
                         finished: "finished";
                     }>;
@@ -19853,9 +20851,9 @@ export declare const SCHEMA_REGISTRY: {
                     effect_id: z.ZodString;
                     state: z.ZodEnum<{
                         committed: "committed";
-                        prepared: "prepared";
-                        dispatched: "dispatched";
                         withdrawn: "withdrawn";
+                        dispatched: "dispatched";
+                        prepared: "prepared";
                         outcome_unknown: "outcome_unknown";
                         unreconcilable: "unreconcilable";
                     }>;
@@ -19876,9 +20874,9 @@ export declare const SCHEMA_REGISTRY: {
                     kind: z.ZodEnum<{
                         procedure: "procedure";
                         tool: "tool";
+                        agent: "agent";
                         publication: "publication";
                         memory: "memory";
-                        agent: "agent";
                         closure: "closure";
                         "model-adapter": "model-adapter";
                         validator: "validator";
@@ -19920,9 +20918,9 @@ export declare const SCHEMA_REGISTRY: {
                     kind: z.ZodEnum<{
                         procedure: "procedure";
                         tool: "tool";
+                        agent: "agent";
                         publication: "publication";
                         memory: "memory";
-                        agent: "agent";
                         closure: "closure";
                         "model-adapter": "model-adapter";
                         validator: "validator";
@@ -19996,6 +20994,7 @@ export declare const SCHEMA_REGISTRY: {
                     "environment.teardown.recorded": "environment.teardown.recorded";
                     "environment.abandon.requested": "environment.abandon.requested";
                     "environment.abandoned": "environment.abandoned";
+                    "environment.server.started": "environment.server.started";
                     "effect.prepared": "effect.prepared";
                     "effect.authority.decision": "effect.authority.decision";
                     "effect.authority.invalidated": "effect.authority.invalidated";
@@ -20031,6 +21030,8 @@ export declare const SCHEMA_REGISTRY: {
                     "wake.claimed": "wake.claimed";
                     "memory.event.recorded": "memory.event.recorded";
                     "memory.read.recorded": "memory.read.recorded";
+                    "learning.event.recorded": "learning.event.recorded";
+                    "learning.rebuilt": "learning.rebuilt";
                     "external.observation.received": "external.observation.received";
                     "external.observation.applied": "external.observation.applied";
                     "projection.rebuilt": "projection.rebuilt";
@@ -20044,6 +21045,8 @@ export declare const SCHEMA_REGISTRY: {
                     "state.closure.rehydrated": "state.closure.rehydrated";
                     "executor.continuation.accepted": "executor.continuation.accepted";
                     "run.handoff.recorded": "run.handoff.recorded";
+                    "decision.replayed": "decision.replayed";
+                    "verification.reversed": "verification.reversed";
                 }>;
                 type_version: z.ZodNumber;
                 at: z.ZodString;
@@ -20070,6 +21073,7 @@ export declare const SCHEMA_REGISTRY: {
             opened_at: z.ZodString;
             reason: z.ZodString;
             checkpoint_id: z.ZodString;
+            escalation_class: z.ZodOptional<z.ZodString>;
             due_at: z.ZodOptional<z.ZodNullable<z.ZodString>>;
             question: z.ZodOptional<z.ZodObject<{
                 asked_by: z.ZodLiteral<"agent">;
@@ -20099,6 +21103,7 @@ export declare const SCHEMA_REGISTRY: {
                 opened_at: z.ZodString;
                 reason: z.ZodString;
                 checkpoint_id: z.ZodString;
+                escalation_class: z.ZodOptional<z.ZodString>;
                 due_at: z.ZodOptional<z.ZodNullable<z.ZodString>>;
                 question: z.ZodOptional<z.ZodObject<{
                     asked_by: z.ZodLiteral<"agent">;
@@ -20109,6 +21114,21 @@ export declare const SCHEMA_REGISTRY: {
                 }, z.core.$strict>>;
             }, z.core.$strict>>;
             truncated: z.ZodBoolean;
+        }, z.core.$strict>;
+        readonly placement: "observation";
+        readonly owner: "quality-plane";
+    };
+    readonly ReviewInboxQuerySchema: {
+        readonly schema: z.ZodObject<{
+            kind: z.ZodOptional<z.ZodEnum<{
+                gap: "gap";
+                "human-validator": "human-validator";
+                approval: "approval";
+            }>>;
+            state: z.ZodOptional<z.ZodEnum<{
+                pending: "pending";
+            }>>;
+            limit: z.ZodOptional<z.ZodNumber>;
         }, z.core.$strict>;
         readonly placement: "observation";
         readonly owner: "quality-plane";
@@ -20139,6 +21159,7 @@ export declare const SCHEMA_REGISTRY: {
                 name: z.ZodString;
                 version: z.ZodString;
                 invariants: z.ZodArray<z.ZodString>;
+                require_content_verification: z.ZodOptional<z.ZodLiteral<true>>;
                 acceptance_rules: z.ZodArray<z.ZodString>;
                 checkpoint_every_items: z.ZodNumber;
                 checkpoint_phase_boundaries: z.ZodOptional<z.ZodArray<z.ZodObject<{
@@ -20259,8 +21280,8 @@ export declare const SCHEMA_REGISTRY: {
             root_kind: z.ZodEnum<{
                 procedure: "procedure";
                 tool: "tool";
-                "task-contract": "task-contract";
                 agent: "agent";
+                "task-contract": "task-contract";
                 validator: "validator";
                 "domain-pack": "domain-pack";
                 posture: "posture";
@@ -20272,8 +21293,8 @@ export declare const SCHEMA_REGISTRY: {
                 kind: z.ZodEnum<{
                     procedure: "procedure";
                     tool: "tool";
-                    "task-contract": "task-contract";
                     agent: "agent";
+                    "task-contract": "task-contract";
                     validator: "validator";
                     "domain-pack": "domain-pack";
                     posture: "posture";
@@ -20332,8 +21353,8 @@ export declare const SCHEMA_REGISTRY: {
             kind: z.ZodEnum<{
                 procedure: "procedure";
                 tool: "tool";
-                "task-contract": "task-contract";
                 agent: "agent";
+                "task-contract": "task-contract";
                 validator: "validator";
                 "domain-pack": "domain-pack";
                 posture: "posture";
@@ -20408,8 +21429,8 @@ export declare const SCHEMA_REGISTRY: {
             root_kind: z.ZodEnum<{
                 procedure: "procedure";
                 tool: "tool";
-                "task-contract": "task-contract";
                 agent: "agent";
+                "task-contract": "task-contract";
                 validator: "validator";
                 "domain-pack": "domain-pack";
                 posture: "posture";
@@ -20451,8 +21472,8 @@ export declare const SCHEMA_REGISTRY: {
                 root_kind: z.ZodEnum<{
                     procedure: "procedure";
                     tool: "tool";
-                    "task-contract": "task-contract";
                     agent: "agent";
+                    "task-contract": "task-contract";
                     validator: "validator";
                     "domain-pack": "domain-pack";
                     posture: "posture";
@@ -20464,8 +21485,8 @@ export declare const SCHEMA_REGISTRY: {
                     kind: z.ZodEnum<{
                         procedure: "procedure";
                         tool: "tool";
-                        "task-contract": "task-contract";
                         agent: "agent";
+                        "task-contract": "task-contract";
                         validator: "validator";
                         "domain-pack": "domain-pack";
                         posture: "posture";
@@ -20574,8 +21595,8 @@ export declare const SCHEMA_REGISTRY: {
                 root_kind: z.ZodEnum<{
                     procedure: "procedure";
                     tool: "tool";
-                    "task-contract": "task-contract";
                     agent: "agent";
+                    "task-contract": "task-contract";
                     validator: "validator";
                     "domain-pack": "domain-pack";
                     posture: "posture";
@@ -20747,6 +21768,9 @@ export declare const SCHEMA_REGISTRY: {
             verification_reserve_fraction: z.ZodNumber;
             skill_context: z.ZodOptional<z.ZodObject<{
                 maximum_window_share_ppm: z.ZodNumber;
+            }, z.core.$strict>>;
+            human_input: z.ZodOptional<z.ZodObject<{
+                window_share_ppm: z.ZodNumber;
             }, z.core.$strict>>;
             optimization: z.ZodOptional<z.ZodObject<{
                 checkpoint: z.ZodOptional<z.ZodObject<{
@@ -22015,6 +23039,7 @@ export declare const SCHEMA_REGISTRY: {
             annotations: z.ZodOptional<z.ZodRecord<z.ZodString, z.ZodUnknown>>;
             tool_entry_ref: z.ZodString;
             source_ref: z.ZodString;
+            snapshot_ref: z.ZodString;
             imported_name: z.ZodString;
             binding_ref: z.ZodNullable<z.ZodString>;
             operation_class: z.ZodNullable<z.ZodType<"observation" | "effect-proposal", unknown, z.core.$ZodTypeInternals<"observation" | "effect-proposal", unknown>>>;
@@ -22040,6 +23065,7 @@ export declare const SCHEMA_REGISTRY: {
                 annotations: z.ZodOptional<z.ZodRecord<z.ZodString, z.ZodUnknown>>;
                 tool_entry_ref: z.ZodString;
                 source_ref: z.ZodString;
+                snapshot_ref: z.ZodString;
                 imported_name: z.ZodString;
                 binding_ref: z.ZodNullable<z.ZodString>;
                 operation_class: z.ZodNullable<z.ZodType<"observation" | "effect-proposal", unknown, z.core.$ZodTypeInternals<"observation" | "effect-proposal", unknown>>>;
@@ -22112,6 +23138,7 @@ export declare const SCHEMA_REGISTRY: {
                 annotations: z.ZodOptional<z.ZodRecord<z.ZodString, z.ZodUnknown>>;
                 tool_entry_ref: z.ZodString;
                 source_ref: z.ZodString;
+                snapshot_ref: z.ZodString;
                 imported_name: z.ZodString;
                 binding_ref: z.ZodNullable<z.ZodString>;
                 operation_class: z.ZodNullable<z.ZodType<"observation" | "effect-proposal", unknown, z.core.$ZodTypeInternals<"observation" | "effect-proposal", unknown>>>;
@@ -23584,8 +24611,8 @@ export declare const SCHEMA_REGISTRY: {
             state_transfer_ref: z.ZodOptional<z.ZodString>;
             kind: z.ZodEnum<{
                 publication: "publication";
-                artifact: "artifact";
                 memory: "memory";
+                artifact: "artifact";
                 integrity: "integrity";
                 workspace: "workspace";
                 context: "context";
@@ -23597,8 +24624,8 @@ export declare const SCHEMA_REGISTRY: {
             reason: z.ZodString;
             kind: z.ZodEnum<{
                 publication: "publication";
-                artifact: "artifact";
                 memory: "memory";
+                artifact: "artifact";
                 integrity: "integrity";
                 workspace: "workspace";
                 context: "context";
@@ -23610,8 +24637,8 @@ export declare const SCHEMA_REGISTRY: {
             reason: z.ZodString;
             kind: z.ZodEnum<{
                 publication: "publication";
-                artifact: "artifact";
                 memory: "memory";
+                artifact: "artifact";
                 integrity: "integrity";
                 workspace: "workspace";
                 context: "context";
@@ -23640,8 +24667,8 @@ export declare const SCHEMA_REGISTRY: {
                 state_transfer_ref: z.ZodOptional<z.ZodString>;
                 kind: z.ZodEnum<{
                     publication: "publication";
-                    artifact: "artifact";
                     memory: "memory";
+                    artifact: "artifact";
                     integrity: "integrity";
                     workspace: "workspace";
                     context: "context";
@@ -23653,8 +24680,8 @@ export declare const SCHEMA_REGISTRY: {
                 reason: z.ZodString;
                 kind: z.ZodEnum<{
                     publication: "publication";
-                    artifact: "artifact";
                     memory: "memory";
+                    artifact: "artifact";
                     integrity: "integrity";
                     workspace: "workspace";
                     context: "context";
@@ -23666,8 +24693,8 @@ export declare const SCHEMA_REGISTRY: {
                 reason: z.ZodString;
                 kind: z.ZodEnum<{
                     publication: "publication";
-                    artifact: "artifact";
                     memory: "memory";
+                    artifact: "artifact";
                     integrity: "integrity";
                     workspace: "workspace";
                     context: "context";
@@ -23684,8 +24711,8 @@ export declare const SCHEMA_REGISTRY: {
         readonly schema: z.ZodObject<{
             kind: z.ZodEnum<{
                 publication: "publication";
-                artifact: "artifact";
                 memory: "memory";
+                artifact: "artifact";
                 integrity: "integrity";
                 workspace: "workspace";
                 context: "context";
@@ -23711,8 +24738,8 @@ export declare const SCHEMA_REGISTRY: {
             members: z.ZodArray<z.ZodObject<{
                 kind: z.ZodEnum<{
                     publication: "publication";
-                    artifact: "artifact";
                     memory: "memory";
+                    artifact: "artifact";
                     integrity: "integrity";
                     workspace: "workspace";
                     context: "context";
@@ -23752,6 +24779,2054 @@ export declare const SCHEMA_REGISTRY: {
         readonly placement: "publication";
         readonly owner: "contracts-dx";
     };
+    readonly LearningRebuildOutcomeSchema: {
+        readonly schema: z.ZodObject<{
+            events: z.ZodNumber;
+            position: z.ZodNumber;
+            state_ref: z.ZodString;
+            previous_state_ref: z.ZodNullable<z.ZodString>;
+            equal: z.ZodNullable<z.ZodBoolean>;
+            head_healed: z.ZodBoolean;
+            unreadable: z.ZodNumber;
+        }, z.core.$strict>;
+        readonly placement: "operator-management";
+        readonly owner: "runtime-core";
+    };
+    readonly LearningTaskRequestSchema: {
+        readonly schema: z.ZodObject<{
+            idempotency_key: z.ZodString;
+            task: z.ZodString;
+            owner: z.ZodString;
+            assignment_classes: z.ZodArray<z.ZodString>;
+        }, z.core.$strict>;
+        readonly placement: "operator-management";
+        readonly owner: "quality-plane";
+    };
+    readonly LearningDestinationRequestSchema: {
+        readonly schema: z.ZodObject<{
+            idempotency_key: z.ZodString;
+            destination_id: z.ZodString;
+            kind: z.ZodEnum<{
+                file: "file";
+                trainer: "trainer";
+                host: "host";
+            }>;
+            origin: z.ZodNullable<z.ZodString>;
+            purposes: z.ZodArray<z.ZodEnum<{
+                review: "review";
+                evaluation: "evaluation";
+                training: "training";
+                distribution: "distribution";
+            }>>;
+            redaction_policy_ref: z.ZodNullable<z.ZodString>;
+        }, z.core.$strict>;
+        readonly placement: "operator-management";
+        readonly owner: "quality-plane";
+    };
+    readonly LearningRightsRequestSchema: {
+        readonly schema: z.ZodObject<{
+            idempotency_key: z.ZodString;
+            subject: z.ZodObject<{
+                kind: z.ZodEnum<{
+                    run: "run";
+                    family: "family";
+                }>;
+                id: z.ZodString;
+            }, z.core.$strict>;
+            case_purposes: z.ZodArray<z.ZodEnum<{
+                review: "review";
+                evaluation: "evaluation";
+                training: "training";
+                distribution: "distribution";
+            }>>;
+            target_purposes: z.ZodArray<z.ZodEnum<{
+                review: "review";
+                evaluation: "evaluation";
+                training: "training";
+                distribution: "distribution";
+            }>>;
+            destinations: z.ZodArray<z.ZodString>;
+            terms_ref: z.ZodString;
+            client_scope: z.ZodString;
+        }, z.core.$strict>;
+        readonly placement: "operator-management";
+        readonly owner: "quality-plane";
+    };
+    readonly LearningWithdrawalRequestSchema: {
+        readonly schema: z.ZodObject<{
+            idempotency_key: z.ZodString;
+            reason: z.ZodString;
+        }, z.core.$strict>;
+        readonly placement: "operator-management";
+        readonly owner: "quality-plane";
+    };
+    readonly LearningReviewRequestSchema: {
+        readonly schema: z.ZodObject<{
+            idempotency_key: z.ZodString;
+            action: z.ZodEnum<{
+                accept: "accept";
+                correct: "correct";
+                "request-evidence": "request-evidence";
+                unresolved: "unresolved";
+            }>;
+            target: z.ZodOptional<z.ZodString>;
+            reason: z.ZodString;
+            evidence_refs: z.ZodOptional<z.ZodArray<z.ZodString>>;
+            task: z.ZodString;
+            criterion: z.ZodString;
+            family: z.ZodString;
+            scope: z.ZodEnum<{
+                case: "case";
+                client: "client";
+            }>;
+            reusable: z.ZodBoolean;
+            supersedes: z.ZodOptional<z.ZodString>;
+        }, z.core.$strict>;
+        readonly placement: "operator-management";
+        readonly owner: "quality-plane";
+    };
+    readonly LearningOutcomeRequestSchema: {
+        readonly schema: z.ZodObject<{
+            idempotency_key: z.ZodString;
+            run_id: z.ZodString;
+            turn: z.ZodNumber;
+            correct: z.ZodBoolean;
+            source: z.ZodString;
+            evidence_ref: z.ZodOptional<z.ZodString>;
+        }, z.core.$strict>;
+        readonly placement: "operator-management";
+        readonly owner: "quality-plane";
+    };
+    readonly LearningEventReceiptSchema: {
+        readonly schema: z.ZodObject<{
+            kind: z.ZodEnum<{
+                "task.registered": "task.registered";
+                "destination.declared": "destination.declared";
+                "rights.granted": "rights.granted";
+                "rights.withdrawn": "rights.withdrawn";
+                "review.recorded": "review.recorded";
+                "review.withdrawn": "review.withdrawn";
+                "outcome.recorded": "outcome.recorded";
+                "dataset.exported": "dataset.exported";
+                "evaluation.frozen": "evaluation.frozen";
+                "qualification.recorded": "qualification.recorded";
+                "lineage.invalidated": "lineage.invalidated";
+                "capacity.set": "capacity.set";
+                "trainer.registered": "trainer.registered";
+                "training.requested": "training.requested";
+                "training.submitted": "training.submitted";
+                "training.observed": "training.observed";
+                "training.settled": "training.settled";
+                "training.unreconcilable": "training.unreconcilable";
+                "training.overrun.acknowledged": "training.overrun.acknowledged";
+                "release.staged": "release.staged";
+                "release.checked": "release.checked";
+                "release.approved": "release.approved";
+                "release.withheld": "release.withheld";
+                "release.rolled_back": "release.rolled_back";
+                "released.admission": "released.admission";
+            }>;
+            event_id: z.ZodString;
+            ref: z.ZodString;
+            body_ref: z.ZodString;
+            repeated: z.ZodBoolean;
+            position: z.ZodNumber;
+        }, z.core.$strict>;
+        readonly placement: "operator-management";
+        readonly owner: "quality-plane";
+    };
+    readonly LearningDecisionCaptureSchema: {
+        readonly schema: z.ZodObject<{
+            decision_ref: z.ZodString;
+            decision: z.ZodObject<{
+                format: z.ZodLiteral<"zero-ar-decision/1">;
+                tenant: z.ZodString;
+                run_id: z.ZodString;
+                turn: z.ZodNumber;
+                context_ref: z.ZodString;
+                instructions_hash: z.ZodString;
+                model_ref: z.ZodString;
+                agent_ref: z.ZodString;
+                contract_ref: z.ZodNullable<z.ZodString>;
+                input_entry_ids: z.ZodArray<z.ZodString>;
+                input_hashes: z.ZodArray<z.ZodString>;
+                output_entry_id: z.ZodNullable<z.ZodString>;
+                output_hash: z.ZodNullable<z.ZodString>;
+                missing: z.ZodArray<z.ZodString>;
+            }, z.core.$strict>;
+        }, z.core.$strict>;
+        readonly placement: "operator-management";
+        readonly owner: "quality-plane";
+    };
+    readonly LearningReviewHistorySchema: {
+        readonly schema: z.ZodObject<{
+            run_id: z.ZodString;
+            turn: z.ZodNumber;
+            run_verdict: z.ZodNullable<z.ZodEnum<{
+                verified: "verified";
+                rejected: "rejected";
+                indeterminate: "indeterminate";
+                exhausted: "exhausted";
+            }>>;
+            reviews: z.ZodArray<z.ZodObject<{
+                review_ref: z.ZodString;
+                record_ref: z.ZodString;
+                review: z.ZodObject<{
+                    format: z.ZodLiteral<"zero-ar-review/1">;
+                    tenant: z.ZodString;
+                    run_id: z.ZodString;
+                    turn: z.ZodNumber;
+                    decision_ref: z.ZodString;
+                    action: z.ZodEnum<{
+                        accept: "accept";
+                        correct: "correct";
+                        "request-evidence": "request-evidence";
+                        unresolved: "unresolved";
+                    }>;
+                    target: z.ZodOptional<z.ZodString>;
+                    reason: z.ZodString;
+                    evidence_refs: z.ZodArray<z.ZodString>;
+                    task: z.ZodString;
+                    criterion: z.ZodString;
+                    family: z.ZodString;
+                    scope: z.ZodEnum<{
+                        case: "case";
+                        client: "client";
+                    }>;
+                    reusable: z.ZodBoolean;
+                    supersedes: z.ZodNullable<z.ZodString>;
+                    reviewer: z.ZodString;
+                }, z.core.$strict>;
+                review_time_verdict: z.ZodNullable<z.ZodEnum<{
+                    verified: "verified";
+                    rejected: "rejected";
+                    indeterminate: "indeterminate";
+                    exhausted: "exhausted";
+                }>>;
+                position: z.ZodNumber;
+                standing: z.ZodEnum<{
+                    superseded: "superseded";
+                    current: "current";
+                    withdrawn: "withdrawn";
+                }>;
+                superseded_by: z.ZodNullable<z.ZodString>;
+                withdrawal: z.ZodNullable<z.ZodObject<{
+                    ref: z.ZodString;
+                    reason: z.ZodString;
+                    position: z.ZodNumber;
+                }, z.core.$strict>>;
+            }, z.core.$strict>>;
+            outcomes: z.ZodArray<z.ZodObject<{
+                ref: z.ZodString;
+                outcome: z.ZodObject<{
+                    format: z.ZodLiteral<"zero-ar-outcome/1">;
+                    tenant: z.ZodString;
+                    run_id: z.ZodString;
+                    turn: z.ZodNumber;
+                    correct: z.ZodBoolean;
+                    source: z.ZodString;
+                    evidence_ref: z.ZodNullable<z.ZodString>;
+                }, z.core.$strict>;
+                position: z.ZodNumber;
+            }, z.core.$strict>>;
+            disagreement: z.ZodBoolean;
+        }, z.core.$strict>;
+        readonly placement: "operator-management";
+        readonly owner: "quality-plane";
+    };
+    readonly LearningDatasetExportRequestSchema: {
+        readonly schema: z.ZodObject<{
+            idempotency_key: z.ZodString;
+            task: z.ZodString;
+            destination: z.ZodString;
+            policy: z.ZodObject<{
+                version: z.ZodNumber;
+                purpose: z.ZodEnum<{
+                    evaluation: "evaluation";
+                    training: "training";
+                }>;
+                splits: z.ZodObject<{
+                    by: z.ZodEnum<{
+                        family: "family";
+                    }>;
+                    train_ppm: z.ZodNumber;
+                    validation_ppm: z.ZodNumber;
+                }, z.core.$strict>;
+                redactions: z.ZodArray<z.ZodObject<{
+                    entry_id: z.ZodString;
+                    source_hash: z.ZodString;
+                    replacement_hash: z.ZodString;
+                    reason: z.ZodString;
+                }, z.core.$strict>>;
+            }, z.core.$strict>;
+        }, z.core.$strict>;
+        readonly placement: "operator-management";
+        readonly owner: "quality-plane";
+    };
+    readonly LearningDatasetExportOutcomeSchema: {
+        readonly schema: z.ZodObject<{
+            receipt: z.ZodObject<{
+                kind: z.ZodEnum<{
+                    "task.registered": "task.registered";
+                    "destination.declared": "destination.declared";
+                    "rights.granted": "rights.granted";
+                    "rights.withdrawn": "rights.withdrawn";
+                    "review.recorded": "review.recorded";
+                    "review.withdrawn": "review.withdrawn";
+                    "outcome.recorded": "outcome.recorded";
+                    "dataset.exported": "dataset.exported";
+                    "evaluation.frozen": "evaluation.frozen";
+                    "qualification.recorded": "qualification.recorded";
+                    "lineage.invalidated": "lineage.invalidated";
+                    "capacity.set": "capacity.set";
+                    "trainer.registered": "trainer.registered";
+                    "training.requested": "training.requested";
+                    "training.submitted": "training.submitted";
+                    "training.observed": "training.observed";
+                    "training.settled": "training.settled";
+                    "training.unreconcilable": "training.unreconcilable";
+                    "training.overrun.acknowledged": "training.overrun.acknowledged";
+                    "release.staged": "release.staged";
+                    "release.checked": "release.checked";
+                    "release.approved": "release.approved";
+                    "release.withheld": "release.withheld";
+                    "release.rolled_back": "release.rolled_back";
+                    "released.admission": "released.admission";
+                }>;
+                event_id: z.ZodString;
+                ref: z.ZodString;
+                body_ref: z.ZodString;
+                repeated: z.ZodBoolean;
+                position: z.ZodNumber;
+            }, z.core.$strict>;
+            export: z.ZodObject<{
+                format: z.ZodLiteral<"zero-ar-dataset-export/1">;
+                tenant: z.ZodString;
+                task: z.ZodString;
+                dataset_ref: z.ZodString;
+                destination_ref: z.ZodString;
+                source_positions: z.ZodArray<z.ZodObject<{
+                    run_id: z.ZodString;
+                    seq: z.ZodNumber;
+                    chain_hash: z.ZodString;
+                }, z.core.$strict>>;
+                review_refs: z.ZodArray<z.ZodString>;
+                rights_refs: z.ZodArray<z.ZodString>;
+                families: z.ZodOptional<z.ZodArray<z.ZodString>>;
+                eligible: z.ZodNumber;
+                excluded: z.ZodRecord<z.ZodEnum<{
+                    "run-not-verified": "run-not-verified";
+                    "verification-reversed": "verification-reversed";
+                    "source-erased": "source-erased";
+                    "missing-rights": "missing-rights";
+                    "destination-not-granted": "destination-not-granted";
+                    "missing-context": "missing-context";
+                    "redaction-source-changed": "redaction-source-changed";
+                    "withdrawn-or-superseded": "withdrawn-or-superseded";
+                    "reviewer-disagreement": "reviewer-disagreement";
+                    "independently-incorrect": "independently-incorrect";
+                    "no-reusable-target": "no-reusable-target";
+                    "frozen-evaluation-family": "frozen-evaluation-family";
+                    "outside-selection-split": "outside-selection-split";
+                }> & z.core.$partial, z.ZodNumber>;
+                exclusions_hash: z.ZodString;
+                artifact_ref: z.ZodNullable<z.ZodString>;
+                byte_length: z.ZodNumber;
+            }, z.core.$strict>;
+            dataset: z.ZodObject<{
+                ref: z.ZodString;
+                body: z.ZodObject<{
+                    format: z.ZodLiteral<"zero-ar-dataset/1">;
+                    tenant: z.ZodString;
+                    task: z.ZodString;
+                    policy: z.ZodObject<{
+                        version: z.ZodNumber;
+                        purpose: z.ZodEnum<{
+                            evaluation: "evaluation";
+                            training: "training";
+                        }>;
+                        splits: z.ZodObject<{
+                            by: z.ZodEnum<{
+                                family: "family";
+                            }>;
+                            train_ppm: z.ZodNumber;
+                            validation_ppm: z.ZodNumber;
+                        }, z.core.$strict>;
+                        redactions: z.ZodArray<z.ZodObject<{
+                            entry_id: z.ZodString;
+                            source_hash: z.ZodString;
+                            replacement_hash: z.ZodString;
+                            reason: z.ZodString;
+                        }, z.core.$strict>>;
+                    }, z.core.$strict>;
+                    destination_ref: z.ZodString;
+                    source_positions: z.ZodArray<z.ZodObject<{
+                        run_id: z.ZodString;
+                        seq: z.ZodNumber;
+                        chain_hash: z.ZodString;
+                    }, z.core.$strict>>;
+                    examples: z.ZodArray<z.ZodObject<{
+                        example_id: z.ZodString;
+                        run_id: z.ZodString;
+                        turn: z.ZodNumber;
+                        run_verdict: z.ZodLiteral<"verified">;
+                        verdict_record_ref: z.ZodString;
+                        review_state: z.ZodEnum<{
+                            "agent-accepted": "agent-accepted";
+                            corrected: "corrected";
+                        }>;
+                        review_refs: z.ZodArray<z.ZodString>;
+                        rights_ref: z.ZodString;
+                        origin: z.ZodEnum<{
+                            agent: "agent";
+                            expert: "expert";
+                        }>;
+                        criterion: z.ZodString;
+                        family: z.ZodString;
+                        split: z.ZodEnum<{
+                            train: "train";
+                            validation: "validation";
+                        }>;
+                        evidence_links: z.ZodArray<z.ZodObject<{
+                            run_id: z.ZodString;
+                            entry_id: z.ZodString;
+                            content_hash: z.ZodString;
+                        }, z.core.$strict>>;
+                        input: z.ZodArray<z.ZodObject<{
+                            entry_id: z.ZodString;
+                            content_hash: z.ZodString;
+                            source_content_hash: z.ZodString;
+                        }, z.core.$strict>>;
+                        context_ref: z.ZodString;
+                        instructions_hash: z.ZodString;
+                        model_ref: z.ZodString;
+                        agent_ref: z.ZodString;
+                        contract_ref: z.ZodNullable<z.ZodString>;
+                        target: z.ZodString;
+                        target_hash: z.ZodString;
+                    }, z.core.$strict>>;
+                    exclusions: z.ZodArray<z.ZodObject<{
+                        run_id: z.ZodString;
+                        turn: z.ZodNumber;
+                        reason: z.ZodEnum<{
+                            "run-not-verified": "run-not-verified";
+                            "verification-reversed": "verification-reversed";
+                            "source-erased": "source-erased";
+                            "missing-rights": "missing-rights";
+                            "destination-not-granted": "destination-not-granted";
+                            "missing-context": "missing-context";
+                            "redaction-source-changed": "redaction-source-changed";
+                            "withdrawn-or-superseded": "withdrawn-or-superseded";
+                            "reviewer-disagreement": "reviewer-disagreement";
+                            "independently-incorrect": "independently-incorrect";
+                            "no-reusable-target": "no-reusable-target";
+                            "frozen-evaluation-family": "frozen-evaluation-family";
+                            "outside-selection-split": "outside-selection-split";
+                        }>;
+                    }, z.core.$strict>>;
+                }, z.core.$strict>;
+            }, z.core.$strict>;
+        }, z.core.$strict>;
+        readonly placement: "operator-management";
+        readonly owner: "quality-plane";
+    };
+    readonly LearningDatasetStatusSchema: {
+        readonly schema: z.ZodObject<{
+            dataset_ref: z.ZodString;
+            export_ref: z.ZodString;
+            export: z.ZodObject<{
+                format: z.ZodLiteral<"zero-ar-dataset-export/1">;
+                tenant: z.ZodString;
+                task: z.ZodString;
+                dataset_ref: z.ZodString;
+                destination_ref: z.ZodString;
+                source_positions: z.ZodArray<z.ZodObject<{
+                    run_id: z.ZodString;
+                    seq: z.ZodNumber;
+                    chain_hash: z.ZodString;
+                }, z.core.$strict>>;
+                review_refs: z.ZodArray<z.ZodString>;
+                rights_refs: z.ZodArray<z.ZodString>;
+                families: z.ZodOptional<z.ZodArray<z.ZodString>>;
+                eligible: z.ZodNumber;
+                excluded: z.ZodRecord<z.ZodEnum<{
+                    "run-not-verified": "run-not-verified";
+                    "verification-reversed": "verification-reversed";
+                    "source-erased": "source-erased";
+                    "missing-rights": "missing-rights";
+                    "destination-not-granted": "destination-not-granted";
+                    "missing-context": "missing-context";
+                    "redaction-source-changed": "redaction-source-changed";
+                    "withdrawn-or-superseded": "withdrawn-or-superseded";
+                    "reviewer-disagreement": "reviewer-disagreement";
+                    "independently-incorrect": "independently-incorrect";
+                    "no-reusable-target": "no-reusable-target";
+                    "frozen-evaluation-family": "frozen-evaluation-family";
+                    "outside-selection-split": "outside-selection-split";
+                }> & z.core.$partial, z.ZodNumber>;
+                exclusions_hash: z.ZodString;
+                artifact_ref: z.ZodNullable<z.ZodString>;
+                byte_length: z.ZodNumber;
+            }, z.core.$strict>;
+            position: z.ZodNumber;
+            standing: z.ZodEnum<{
+                current: "current";
+                quarantined: "quarantined";
+            }>;
+            invalidations: z.ZodArray<z.ZodObject<{
+                ref: z.ZodString;
+                cause: z.ZodEnum<{
+                    "verification-reversed": "verification-reversed";
+                    "source-erased": "source-erased";
+                    "rights-withdrawn": "rights-withdrawn";
+                    "review-withdrawn": "review-withdrawn";
+                    "review-superseded": "review-superseded";
+                }>;
+                cause_position: z.ZodObject<{
+                    run_id: z.ZodString;
+                    seq: z.ZodNumber;
+                }, z.core.$strict>;
+                dataset_refs: z.ZodArray<z.ZodString>;
+                job_refs: z.ZodOptional<z.ZodArray<z.ZodString>>;
+                release_refs: z.ZodOptional<z.ZodArray<z.ZodString>>;
+                position: z.ZodNumber;
+            }, z.core.$strict>>;
+            recorded: z.ZodArray<z.ZodString>;
+        }, z.core.$strict>;
+        readonly placement: "operator-management";
+        readonly owner: "quality-plane";
+    };
+    readonly LearningSweepOutcomeSchema: {
+        readonly schema: z.ZodObject<{
+            checked: z.ZodNumber;
+            current: z.ZodNumber;
+            quarantined: z.ZodNumber;
+            datasets: z.ZodArray<z.ZodObject<{
+                dataset_ref: z.ZodString;
+                standing: z.ZodEnum<{
+                    current: "current";
+                    quarantined: "quarantined";
+                }>;
+            }, z.core.$strict>>;
+            recorded: z.ZodArray<z.ZodObject<{
+                ref: z.ZodString;
+                cause: z.ZodEnum<{
+                    "verification-reversed": "verification-reversed";
+                    "source-erased": "source-erased";
+                    "rights-withdrawn": "rights-withdrawn";
+                    "review-withdrawn": "review-withdrawn";
+                    "review-superseded": "review-superseded";
+                }>;
+                cause_position: z.ZodObject<{
+                    run_id: z.ZodString;
+                    seq: z.ZodNumber;
+                }, z.core.$strict>;
+                dataset_refs: z.ZodArray<z.ZodString>;
+                job_refs: z.ZodOptional<z.ZodArray<z.ZodString>>;
+                release_refs: z.ZodOptional<z.ZodArray<z.ZodString>>;
+                position: z.ZodNumber;
+            }, z.core.$strict>>;
+        }, z.core.$strict>;
+        readonly placement: "operator-management";
+        readonly owner: "quality-plane";
+    };
+    readonly LearningEvaluationFreezeRequestSchema: {
+        readonly schema: z.ZodObject<{
+            idempotency_key: z.ZodString;
+            task: z.ZodString;
+            cases: z.ZodArray<z.ZodObject<{
+                case_id: z.ZodString;
+                family: z.ZodString;
+                objective_ref: z.ZodString;
+            }, z.core.$strict>>;
+            validators_ref: z.ZodString;
+            thresholds: z.ZodObject<{
+                minimum_cases: z.ZodNumber;
+                minimum_validator_pass_ppm: z.ZodNumber;
+                maximum_false_acceptance_ppm: z.ZodNumber;
+                minimum_abstention_recall_ppm: z.ZodNumber;
+            }, z.core.$strict>;
+            arms: z.ZodArray<z.ZodEnum<{
+                procedure: "procedure";
+                teacher: "teacher";
+                untuned: "untuned";
+                "teacher-tuned": "teacher-tuned";
+                "reviewed-tuned": "reviewed-tuned";
+            }>>;
+            labels: z.ZodArray<z.ZodObject<{
+                case_id: z.ZodString;
+                expected: z.ZodNullable<z.ZodString>;
+                accepts: z.ZodNullable<z.ZodBoolean>;
+            }, z.core.$strict>>;
+        }, z.core.$strict>;
+        readonly placement: "operator-management";
+        readonly owner: "quality-plane";
+    };
+    readonly LearningEvaluationFreezeOutcomeSchema: {
+        readonly schema: z.ZodObject<{
+            receipt: z.ZodObject<{
+                kind: z.ZodEnum<{
+                    "task.registered": "task.registered";
+                    "destination.declared": "destination.declared";
+                    "rights.granted": "rights.granted";
+                    "rights.withdrawn": "rights.withdrawn";
+                    "review.recorded": "review.recorded";
+                    "review.withdrawn": "review.withdrawn";
+                    "outcome.recorded": "outcome.recorded";
+                    "dataset.exported": "dataset.exported";
+                    "evaluation.frozen": "evaluation.frozen";
+                    "qualification.recorded": "qualification.recorded";
+                    "lineage.invalidated": "lineage.invalidated";
+                    "capacity.set": "capacity.set";
+                    "trainer.registered": "trainer.registered";
+                    "training.requested": "training.requested";
+                    "training.submitted": "training.submitted";
+                    "training.observed": "training.observed";
+                    "training.settled": "training.settled";
+                    "training.unreconcilable": "training.unreconcilable";
+                    "training.overrun.acknowledged": "training.overrun.acknowledged";
+                    "release.staged": "release.staged";
+                    "release.checked": "release.checked";
+                    "release.approved": "release.approved";
+                    "release.withheld": "release.withheld";
+                    "release.rolled_back": "release.rolled_back";
+                    "released.admission": "released.admission";
+                }>;
+                event_id: z.ZodString;
+                ref: z.ZodString;
+                body_ref: z.ZodString;
+                repeated: z.ZodBoolean;
+                position: z.ZodNumber;
+            }, z.core.$strict>;
+            evaluation: z.ZodObject<{
+                ref: z.ZodString;
+                body: z.ZodObject<{
+                    format: z.ZodLiteral<"zero-ar-evaluation/1">;
+                    tenant: z.ZodString;
+                    task: z.ZodString;
+                    cases: z.ZodArray<z.ZodObject<{
+                        case_id: z.ZodString;
+                        family: z.ZodString;
+                        objective_ref: z.ZodString;
+                    }, z.core.$strict>>;
+                    validators_ref: z.ZodString;
+                    thresholds: z.ZodObject<{
+                        minimum_cases: z.ZodNumber;
+                        minimum_validator_pass_ppm: z.ZodNumber;
+                        maximum_false_acceptance_ppm: z.ZodNumber;
+                        minimum_abstention_recall_ppm: z.ZodNumber;
+                    }, z.core.$strict>;
+                    arms: z.ZodArray<z.ZodEnum<{
+                        procedure: "procedure";
+                        teacher: "teacher";
+                        untuned: "untuned";
+                        "teacher-tuned": "teacher-tuned";
+                        "reviewed-tuned": "reviewed-tuned";
+                    }>>;
+                    excluded_families: z.ZodArray<z.ZodString>;
+                    labels_ref: z.ZodString;
+                }, z.core.$strict>;
+            }, z.core.$strict>;
+        }, z.core.$strict>;
+        readonly placement: "operator-management";
+        readonly owner: "quality-plane";
+    };
+    readonly LearningEvaluationViewSchema: {
+        readonly schema: z.ZodObject<{
+            evaluation_ref: z.ZodString;
+            freeze_ref: z.ZodString;
+            position: z.ZodNumber;
+            evaluation: z.ZodObject<{
+                format: z.ZodLiteral<"zero-ar-evaluation/1">;
+                tenant: z.ZodString;
+                task: z.ZodString;
+                cases: z.ZodArray<z.ZodObject<{
+                    case_id: z.ZodString;
+                    family: z.ZodString;
+                    objective_ref: z.ZodString;
+                }, z.core.$strict>>;
+                validators_ref: z.ZodString;
+                thresholds: z.ZodObject<{
+                    minimum_cases: z.ZodNumber;
+                    minimum_validator_pass_ppm: z.ZodNumber;
+                    maximum_false_acceptance_ppm: z.ZodNumber;
+                    minimum_abstention_recall_ppm: z.ZodNumber;
+                }, z.core.$strict>;
+                arms: z.ZodArray<z.ZodEnum<{
+                    procedure: "procedure";
+                    teacher: "teacher";
+                    untuned: "untuned";
+                    "teacher-tuned": "teacher-tuned";
+                    "reviewed-tuned": "reviewed-tuned";
+                }>>;
+                excluded_families: z.ZodArray<z.ZodString>;
+                labels_ref: z.ZodString;
+            }, z.core.$strict>;
+            labels: z.ZodNullable<z.ZodArray<z.ZodObject<{
+                case_id: z.ZodString;
+                expected: z.ZodNullable<z.ZodString>;
+                accepts: z.ZodNullable<z.ZodBoolean>;
+            }, z.core.$strict>>>;
+            labels_withheld: z.ZodBoolean;
+            qualifications: z.ZodArray<z.ZodObject<{
+                ref: z.ZodString;
+                arm: z.ZodEnum<{
+                    procedure: "procedure";
+                    teacher: "teacher";
+                    untuned: "untuned";
+                    "teacher-tuned": "teacher-tuned";
+                    "reviewed-tuned": "reviewed-tuned";
+                }>;
+                candidate: z.ZodObject<{
+                    agent_ref: z.ZodString;
+                    model_ref: z.ZodString;
+                }, z.core.$strict>;
+                thresholds_met: z.ZodBoolean;
+                position: z.ZodNumber;
+            }, z.core.$strict>>;
+        }, z.core.$strict>;
+        readonly placement: "operator-management";
+        readonly owner: "quality-plane";
+    };
+    readonly LearningQualificationRequestSchema: {
+        readonly schema: z.ZodObject<{
+            idempotency_key: z.ZodString;
+            arm: z.ZodEnum<{
+                procedure: "procedure";
+                teacher: "teacher";
+                untuned: "untuned";
+                "teacher-tuned": "teacher-tuned";
+                "reviewed-tuned": "reviewed-tuned";
+            }>;
+            candidate: z.ZodObject<{
+                agent_ref: z.ZodString;
+                model_ref: z.ZodString;
+            }, z.core.$strict>;
+            dataset_refs: z.ZodArray<z.ZodString>;
+            runs: z.ZodArray<z.ZodObject<{
+                case_id: z.ZodString;
+                run_id: z.ZodString;
+            }, z.core.$strict>>;
+        }, z.core.$strict>;
+        readonly placement: "operator-management";
+        readonly owner: "quality-plane";
+    };
+    readonly LearningQualificationOutcomeSchema: {
+        readonly schema: z.ZodObject<{
+            receipt: z.ZodObject<{
+                kind: z.ZodEnum<{
+                    "task.registered": "task.registered";
+                    "destination.declared": "destination.declared";
+                    "rights.granted": "rights.granted";
+                    "rights.withdrawn": "rights.withdrawn";
+                    "review.recorded": "review.recorded";
+                    "review.withdrawn": "review.withdrawn";
+                    "outcome.recorded": "outcome.recorded";
+                    "dataset.exported": "dataset.exported";
+                    "evaluation.frozen": "evaluation.frozen";
+                    "qualification.recorded": "qualification.recorded";
+                    "lineage.invalidated": "lineage.invalidated";
+                    "capacity.set": "capacity.set";
+                    "trainer.registered": "trainer.registered";
+                    "training.requested": "training.requested";
+                    "training.submitted": "training.submitted";
+                    "training.observed": "training.observed";
+                    "training.settled": "training.settled";
+                    "training.unreconcilable": "training.unreconcilable";
+                    "training.overrun.acknowledged": "training.overrun.acknowledged";
+                    "release.staged": "release.staged";
+                    "release.checked": "release.checked";
+                    "release.approved": "release.approved";
+                    "release.withheld": "release.withheld";
+                    "release.rolled_back": "release.rolled_back";
+                    "released.admission": "released.admission";
+                }>;
+                event_id: z.ZodString;
+                ref: z.ZodString;
+                body_ref: z.ZodString;
+                repeated: z.ZodBoolean;
+                position: z.ZodNumber;
+            }, z.core.$strict>;
+            qualification: z.ZodObject<{
+                ref: z.ZodString;
+                body: z.ZodObject<{
+                    format: z.ZodLiteral<"zero-ar-qualification/1">;
+                    tenant: z.ZodString;
+                    task: z.ZodString;
+                    release_ref: z.ZodNullable<z.ZodString>;
+                    evaluation_ref: z.ZodString;
+                    arm: z.ZodEnum<{
+                        procedure: "procedure";
+                        teacher: "teacher";
+                        untuned: "untuned";
+                        "teacher-tuned": "teacher-tuned";
+                        "reviewed-tuned": "reviewed-tuned";
+                    }>;
+                    candidate: z.ZodObject<{
+                        agent_ref: z.ZodString;
+                        model_ref: z.ZodString;
+                    }, z.core.$strict>;
+                    dataset_refs: z.ZodArray<z.ZodString>;
+                    runs: z.ZodArray<z.ZodObject<{
+                        case_id: z.ZodString;
+                        run_id: z.ZodString;
+                        position: z.ZodObject<{
+                            run_id: z.ZodString;
+                            seq: z.ZodNumber;
+                            chain_hash: z.ZodString;
+                        }, z.core.$strict>;
+                        verdict: z.ZodNullable<z.ZodEnum<{
+                            verified: "verified";
+                            rejected: "rejected";
+                            indeterminate: "indeterminate";
+                            exhausted: "exhausted";
+                        }>>;
+                        reversed: z.ZodBoolean;
+                    }, z.core.$strict>>;
+                    counts: z.ZodObject<{
+                        cases: z.ZodNumber;
+                        validator_pass: z.ZodNumber;
+                        labelled: z.ZodNumber;
+                        correct: z.ZodNumber;
+                        unacceptable: z.ZodNumber;
+                        false_acceptance: z.ZodNumber;
+                        abstention_cases: z.ZodNumber;
+                        abstained: z.ZodNumber;
+                    }, z.core.$strict>;
+                    thresholds: z.ZodObject<{
+                        minimum_cases: z.ZodNumber;
+                        minimum_validator_pass_ppm: z.ZodNumber;
+                        maximum_false_acceptance_ppm: z.ZodNumber;
+                        minimum_abstention_recall_ppm: z.ZodNumber;
+                    }, z.core.$strict>;
+                    thresholds_met: z.ZodBoolean;
+                    scored_by: z.ZodObject<{
+                        package: z.ZodLiteral<"@zero-ar/learning">;
+                        version: z.ZodString;
+                    }, z.core.$strict>;
+                }, z.core.$strict>;
+            }, z.core.$strict>;
+        }, z.core.$strict>;
+        readonly placement: "operator-management";
+        readonly owner: "quality-plane";
+    };
+    readonly LearningCapacityRequestSchema: {
+        readonly schema: z.ZodObject<{
+            idempotency_key: z.ZodString;
+            capacity_micro_usd: z.ZodNumber;
+            reason: z.ZodOptional<z.ZodString>;
+        }, z.core.$strict>;
+        readonly placement: "operator-management";
+        readonly owner: "quality-plane";
+    };
+    readonly LearningCapacityOutcomeSchema: {
+        readonly schema: z.ZodObject<{
+            receipt: z.ZodObject<{
+                kind: z.ZodEnum<{
+                    "task.registered": "task.registered";
+                    "destination.declared": "destination.declared";
+                    "rights.granted": "rights.granted";
+                    "rights.withdrawn": "rights.withdrawn";
+                    "review.recorded": "review.recorded";
+                    "review.withdrawn": "review.withdrawn";
+                    "outcome.recorded": "outcome.recorded";
+                    "dataset.exported": "dataset.exported";
+                    "evaluation.frozen": "evaluation.frozen";
+                    "qualification.recorded": "qualification.recorded";
+                    "lineage.invalidated": "lineage.invalidated";
+                    "capacity.set": "capacity.set";
+                    "trainer.registered": "trainer.registered";
+                    "training.requested": "training.requested";
+                    "training.submitted": "training.submitted";
+                    "training.observed": "training.observed";
+                    "training.settled": "training.settled";
+                    "training.unreconcilable": "training.unreconcilable";
+                    "training.overrun.acknowledged": "training.overrun.acknowledged";
+                    "release.staged": "release.staged";
+                    "release.checked": "release.checked";
+                    "release.approved": "release.approved";
+                    "release.withheld": "release.withheld";
+                    "release.rolled_back": "release.rolled_back";
+                    "released.admission": "released.admission";
+                }>;
+                event_id: z.ZodString;
+                ref: z.ZodString;
+                body_ref: z.ZodString;
+                repeated: z.ZodBoolean;
+                position: z.ZodNumber;
+            }, z.core.$strict>;
+            pool: z.ZodObject<{
+                denomination: z.ZodLiteral<"micro_usd">;
+                capacity: z.ZodNumber;
+                reserved: z.ZodNumber;
+                charged: z.ZodNumber;
+                available: z.ZodNumber;
+                blocked_by: z.ZodArray<z.ZodString>;
+            }, z.core.$strict>;
+            cost_statement: z.ZodLiteral<"Training spend is reserved before dispatch; the cost a trainer reports is the trainer's own report, and the trainer is the one that stops at max_cost, so the runtime sees a breach only after the trainer reports it.">;
+        }, z.core.$strict>;
+        readonly placement: "operator-management";
+        readonly owner: "quality-plane";
+    };
+    readonly LearningTrainerRequestSchema: {
+        readonly schema: z.ZodObject<{
+            idempotency_key: z.ZodString;
+            trainer_id: z.ZodString;
+            version: z.ZodString;
+            destination: z.ZodString;
+            ceiling_micro_usd: z.ZodNumber;
+            stops_at_max_cost: z.ZodLiteral<true>;
+        }, z.core.$strict>;
+        readonly placement: "operator-management";
+        readonly owner: "quality-plane";
+    };
+    readonly LearningTrainingJobRequestSchema: {
+        readonly schema: z.ZodObject<{
+            idempotency_key: z.ZodString;
+            task: z.ZodString;
+            dataset_ref: z.ZodString;
+            evaluation_ref: z.ZodString;
+            trainer_id: z.ZodString;
+            base_model_ref: z.ZodString;
+            base_model_license_ref: z.ZodString;
+            teacher_terms_ref: z.ZodNullable<z.ZodString>;
+            method: z.ZodEnum<{
+                supervised: "supervised";
+                distillation: "distillation";
+            }>;
+            settings: z.ZodObject<{
+                epochs: z.ZodNumber;
+                learning_rate: z.ZodNumber;
+                seed: z.ZodNumber;
+                extra_ref: z.ZodNullable<z.ZodString>;
+            }, z.core.$strict>;
+            max_cost_micro_usd: z.ZodNumber;
+        }, z.core.$strict>;
+        readonly placement: "operator-management";
+        readonly owner: "quality-plane";
+    };
+    readonly LearningTrainingJobViewSchema: {
+        readonly schema: z.ZodObject<{
+            request_ref: z.ZodString;
+            request: z.ZodObject<{
+                format: z.ZodLiteral<"zero-ar-training-request/1">;
+                tenant: z.ZodString;
+                task: z.ZodString;
+                dataset_ref: z.ZodString;
+                evaluation_ref: z.ZodString;
+                destination_ref: z.ZodString;
+                trainer_id: z.ZodString;
+                trainer_version: z.ZodString;
+                base_model_ref: z.ZodString;
+                base_model_license_ref: z.ZodString;
+                teacher_terms_ref: z.ZodNullable<z.ZodString>;
+                method: z.ZodEnum<{
+                    supervised: "supervised";
+                    distillation: "distillation";
+                }>;
+                settings: z.ZodObject<{
+                    epochs: z.ZodNumber;
+                    learning_rate: z.ZodNumber;
+                    seed: z.ZodNumber;
+                    extra_ref: z.ZodNullable<z.ZodString>;
+                }, z.core.$strict>;
+                max_cost: z.ZodObject<{
+                    denomination: z.ZodLiteral<"micro_usd">;
+                    amount: z.ZodNumber;
+                }, z.core.$strict>;
+            }, z.core.$strict>;
+            requested_position: z.ZodNumber;
+            lease_id: z.ZodString;
+            standing: z.ZodEnum<{
+                reserved: "reserved";
+                dispatched: "dispatched";
+                settled: "settled";
+                overrun: "overrun";
+                acknowledged: "acknowledged";
+            }>;
+            reserved: z.ZodNumber;
+            charged: z.ZodNullable<z.ZodNumber>;
+            released: z.ZodNullable<z.ZodNumber>;
+            overrun: z.ZodNullable<z.ZodNumber>;
+            settlement_cause: z.ZodNullable<z.ZodEnum<{
+                "trainer-final": "trainer-final";
+                "quarantined-before-dispatch": "quarantined-before-dispatch";
+            }>>;
+            overrun_ref: z.ZodNullable<z.ZodString>;
+            acknowledgment_ref: z.ZodNullable<z.ZodString>;
+            job: z.ZodNullable<z.ZodObject<{
+                format: z.ZodLiteral<"zero-ar-training-job/1">;
+                job_id: z.ZodString;
+                request_ref: z.ZodString;
+                status: z.ZodEnum<{
+                    queued: "queued";
+                    running: "running";
+                    completed: "completed";
+                    failed: "failed";
+                }>;
+                cost_micro_usd: z.ZodNumber;
+                cost_final: z.ZodBoolean;
+                artifact: z.ZodNullable<z.ZodObject<{
+                    refs: z.ZodArray<z.ZodString>;
+                    base_ref: z.ZodString;
+                    tokenizer_ref: z.ZodString;
+                    config_ref: z.ZodString;
+                }, z.core.$strict>>;
+                trainer_receipt: z.ZodNullable<z.ZodString>;
+            }, z.core.$strict>>;
+            quarantined_by: z.ZodArray<z.ZodString>;
+            release_blocker: z.ZodNullable<z.ZodEnum<{
+                quarantined: "quarantined";
+                "overrun-unacknowledged": "overrun-unacknowledged";
+                "not-completed": "not-completed";
+            }>>;
+            pool: z.ZodObject<{
+                denomination: z.ZodLiteral<"micro_usd">;
+                capacity: z.ZodNumber;
+                reserved: z.ZodNumber;
+                charged: z.ZodNumber;
+                available: z.ZodNumber;
+                blocked_by: z.ZodArray<z.ZodString>;
+            }, z.core.$strict>;
+            cost_basis: z.ZodLiteral<"trainer-reported">;
+            cost_statement: z.ZodLiteral<"Training spend is reserved before dispatch; the cost a trainer reports is the trainer's own report, and the trainer is the one that stops at max_cost, so the runtime sees a breach only after the trainer reports it.">;
+        }, z.core.$strict>;
+        readonly placement: "operator-management";
+        readonly owner: "quality-plane";
+    };
+    readonly LearningTrainingOutcomeSchema: {
+        readonly schema: z.ZodObject<{
+            receipt: z.ZodObject<{
+                kind: z.ZodEnum<{
+                    "task.registered": "task.registered";
+                    "destination.declared": "destination.declared";
+                    "rights.granted": "rights.granted";
+                    "rights.withdrawn": "rights.withdrawn";
+                    "review.recorded": "review.recorded";
+                    "review.withdrawn": "review.withdrawn";
+                    "outcome.recorded": "outcome.recorded";
+                    "dataset.exported": "dataset.exported";
+                    "evaluation.frozen": "evaluation.frozen";
+                    "qualification.recorded": "qualification.recorded";
+                    "lineage.invalidated": "lineage.invalidated";
+                    "capacity.set": "capacity.set";
+                    "trainer.registered": "trainer.registered";
+                    "training.requested": "training.requested";
+                    "training.submitted": "training.submitted";
+                    "training.observed": "training.observed";
+                    "training.settled": "training.settled";
+                    "training.unreconcilable": "training.unreconcilable";
+                    "training.overrun.acknowledged": "training.overrun.acknowledged";
+                    "release.staged": "release.staged";
+                    "release.checked": "release.checked";
+                    "release.approved": "release.approved";
+                    "release.withheld": "release.withheld";
+                    "release.rolled_back": "release.rolled_back";
+                    "released.admission": "released.admission";
+                }>;
+                event_id: z.ZodString;
+                ref: z.ZodString;
+                body_ref: z.ZodString;
+                repeated: z.ZodBoolean;
+                position: z.ZodNumber;
+            }, z.core.$strict>;
+            training: z.ZodObject<{
+                request_ref: z.ZodString;
+                request: z.ZodObject<{
+                    format: z.ZodLiteral<"zero-ar-training-request/1">;
+                    tenant: z.ZodString;
+                    task: z.ZodString;
+                    dataset_ref: z.ZodString;
+                    evaluation_ref: z.ZodString;
+                    destination_ref: z.ZodString;
+                    trainer_id: z.ZodString;
+                    trainer_version: z.ZodString;
+                    base_model_ref: z.ZodString;
+                    base_model_license_ref: z.ZodString;
+                    teacher_terms_ref: z.ZodNullable<z.ZodString>;
+                    method: z.ZodEnum<{
+                        supervised: "supervised";
+                        distillation: "distillation";
+                    }>;
+                    settings: z.ZodObject<{
+                        epochs: z.ZodNumber;
+                        learning_rate: z.ZodNumber;
+                        seed: z.ZodNumber;
+                        extra_ref: z.ZodNullable<z.ZodString>;
+                    }, z.core.$strict>;
+                    max_cost: z.ZodObject<{
+                        denomination: z.ZodLiteral<"micro_usd">;
+                        amount: z.ZodNumber;
+                    }, z.core.$strict>;
+                }, z.core.$strict>;
+                requested_position: z.ZodNumber;
+                lease_id: z.ZodString;
+                standing: z.ZodEnum<{
+                    reserved: "reserved";
+                    dispatched: "dispatched";
+                    settled: "settled";
+                    overrun: "overrun";
+                    acknowledged: "acknowledged";
+                }>;
+                reserved: z.ZodNumber;
+                charged: z.ZodNullable<z.ZodNumber>;
+                released: z.ZodNullable<z.ZodNumber>;
+                overrun: z.ZodNullable<z.ZodNumber>;
+                settlement_cause: z.ZodNullable<z.ZodEnum<{
+                    "trainer-final": "trainer-final";
+                    "quarantined-before-dispatch": "quarantined-before-dispatch";
+                }>>;
+                overrun_ref: z.ZodNullable<z.ZodString>;
+                acknowledgment_ref: z.ZodNullable<z.ZodString>;
+                job: z.ZodNullable<z.ZodObject<{
+                    format: z.ZodLiteral<"zero-ar-training-job/1">;
+                    job_id: z.ZodString;
+                    request_ref: z.ZodString;
+                    status: z.ZodEnum<{
+                        queued: "queued";
+                        running: "running";
+                        completed: "completed";
+                        failed: "failed";
+                    }>;
+                    cost_micro_usd: z.ZodNumber;
+                    cost_final: z.ZodBoolean;
+                    artifact: z.ZodNullable<z.ZodObject<{
+                        refs: z.ZodArray<z.ZodString>;
+                        base_ref: z.ZodString;
+                        tokenizer_ref: z.ZodString;
+                        config_ref: z.ZodString;
+                    }, z.core.$strict>>;
+                    trainer_receipt: z.ZodNullable<z.ZodString>;
+                }, z.core.$strict>>;
+                quarantined_by: z.ZodArray<z.ZodString>;
+                release_blocker: z.ZodNullable<z.ZodEnum<{
+                    quarantined: "quarantined";
+                    "overrun-unacknowledged": "overrun-unacknowledged";
+                    "not-completed": "not-completed";
+                }>>;
+                pool: z.ZodObject<{
+                    denomination: z.ZodLiteral<"micro_usd">;
+                    capacity: z.ZodNumber;
+                    reserved: z.ZodNumber;
+                    charged: z.ZodNumber;
+                    available: z.ZodNumber;
+                    blocked_by: z.ZodArray<z.ZodString>;
+                }, z.core.$strict>;
+                cost_basis: z.ZodLiteral<"trainer-reported">;
+                cost_statement: z.ZodLiteral<"Training spend is reserved before dispatch; the cost a trainer reports is the trainer's own report, and the trainer is the one that stops at max_cost, so the runtime sees a breach only after the trainer reports it.">;
+            }, z.core.$strict>;
+        }, z.core.$strict>;
+        readonly placement: "operator-management";
+        readonly owner: "quality-plane";
+    };
+    readonly LearningOverrunAcknowledgmentRequestSchema: {
+        readonly schema: z.ZodObject<{
+            idempotency_key: z.ZodString;
+            reason: z.ZodString;
+        }, z.core.$strict>;
+        readonly placement: "operator-management";
+        readonly owner: "quality-plane";
+    };
+    readonly LearningReleaseStageRequestSchema: {
+        readonly schema: z.ZodObject<{
+            idempotency_key: z.ZodString;
+            manifest: z.ZodObject<{
+                format: z.ZodLiteral<"zero-ar-release/1">;
+                tenant: z.ZodString;
+                task: z.ZodString;
+                version: z.ZodString;
+                assignment_classes: z.ZodArray<z.ZodString>;
+                agent_ref: z.ZodString;
+                model_ref: z.ZodString;
+                base_model_ref: z.ZodString;
+                objects: z.ZodArray<z.ZodObject<{
+                    role: z.ZodEnum<{
+                        agent: "agent";
+                        weights: "weights";
+                        adapter: "adapter";
+                        base: "base";
+                        tokenizer: "tokenizer";
+                        config: "config";
+                        licenses: "licenses";
+                        publication: "publication";
+                    }>;
+                    name: z.ZodString;
+                    sha256: z.ZodString;
+                    byte_length: z.ZodNumber;
+                }, z.core.$strict>>;
+                training_job_ref: z.ZodNullable<z.ZodString>;
+                dataset_refs: z.ZodArray<z.ZodString>;
+                evaluation_ref: z.ZodString;
+                previous_release_ref: z.ZodNullable<z.ZodString>;
+                distribution_terms_ref: z.ZodString;
+                model_pool_entry: z.ZodObject<{
+                    protocol: z.ZodLiteral<"openai-compatible">;
+                    base_url: z.ZodString;
+                    model: z.ZodString;
+                    context_window_tokens: z.ZodNullable<z.ZodNumber>;
+                }, z.core.$strict>;
+                hardware: z.ZodObject<{
+                    os: z.ZodString;
+                    arch: z.ZodString;
+                    minimum_memory_bytes: z.ZodNumber;
+                    accelerator: z.ZodNullable<z.ZodString>;
+                }, z.core.$strict>;
+            }, z.core.$strict>;
+        }, z.core.$strict>;
+        readonly placement: "operator-management";
+        readonly owner: "quality-plane";
+    };
+    readonly LearningReleaseCheckRequestSchema: {
+        readonly schema: z.ZodObject<{
+            idempotency_key: z.ZodString;
+        }, z.core.$strict>;
+        readonly placement: "operator-management";
+        readonly owner: "quality-plane";
+    };
+    readonly LearningReleaseDecisionRequestSchema: {
+        readonly schema: z.ZodObject<{
+            idempotency_key: z.ZodString;
+            reason: z.ZodString;
+        }, z.core.$strict>;
+        readonly placement: "operator-management";
+        readonly owner: "quality-plane";
+    };
+    readonly LearningReleaseRollbackRequestSchema: {
+        readonly schema: z.ZodObject<{
+            idempotency_key: z.ZodString;
+            to_release_ref: z.ZodNullable<z.ZodString>;
+            reason: z.ZodString;
+        }, z.core.$strict>;
+        readonly placement: "operator-management";
+        readonly owner: "quality-plane";
+    };
+    readonly LearningReleaseOutcomeSchema: {
+        readonly schema: z.ZodObject<{
+            receipt: z.ZodObject<{
+                kind: z.ZodEnum<{
+                    "task.registered": "task.registered";
+                    "destination.declared": "destination.declared";
+                    "rights.granted": "rights.granted";
+                    "rights.withdrawn": "rights.withdrawn";
+                    "review.recorded": "review.recorded";
+                    "review.withdrawn": "review.withdrawn";
+                    "outcome.recorded": "outcome.recorded";
+                    "dataset.exported": "dataset.exported";
+                    "evaluation.frozen": "evaluation.frozen";
+                    "qualification.recorded": "qualification.recorded";
+                    "lineage.invalidated": "lineage.invalidated";
+                    "capacity.set": "capacity.set";
+                    "trainer.registered": "trainer.registered";
+                    "training.requested": "training.requested";
+                    "training.submitted": "training.submitted";
+                    "training.observed": "training.observed";
+                    "training.settled": "training.settled";
+                    "training.unreconcilable": "training.unreconcilable";
+                    "training.overrun.acknowledged": "training.overrun.acknowledged";
+                    "release.staged": "release.staged";
+                    "release.checked": "release.checked";
+                    "release.approved": "release.approved";
+                    "release.withheld": "release.withheld";
+                    "release.rolled_back": "release.rolled_back";
+                    "released.admission": "released.admission";
+                }>;
+                event_id: z.ZodString;
+                ref: z.ZodString;
+                body_ref: z.ZodString;
+                repeated: z.ZodBoolean;
+                position: z.ZodNumber;
+            }, z.core.$strict>;
+            release: z.ZodObject<{
+                release_ref: z.ZodString;
+                manifest: z.ZodObject<{
+                    format: z.ZodLiteral<"zero-ar-release/1">;
+                    tenant: z.ZodString;
+                    task: z.ZodString;
+                    version: z.ZodString;
+                    assignment_classes: z.ZodArray<z.ZodString>;
+                    agent_ref: z.ZodString;
+                    model_ref: z.ZodString;
+                    base_model_ref: z.ZodString;
+                    objects: z.ZodArray<z.ZodObject<{
+                        role: z.ZodEnum<{
+                            agent: "agent";
+                            weights: "weights";
+                            adapter: "adapter";
+                            base: "base";
+                            tokenizer: "tokenizer";
+                            config: "config";
+                            licenses: "licenses";
+                            publication: "publication";
+                        }>;
+                        name: z.ZodString;
+                        sha256: z.ZodString;
+                        byte_length: z.ZodNumber;
+                    }, z.core.$strict>>;
+                    training_job_ref: z.ZodNullable<z.ZodString>;
+                    dataset_refs: z.ZodArray<z.ZodString>;
+                    evaluation_ref: z.ZodString;
+                    previous_release_ref: z.ZodNullable<z.ZodString>;
+                    distribution_terms_ref: z.ZodString;
+                    model_pool_entry: z.ZodObject<{
+                        protocol: z.ZodLiteral<"openai-compatible">;
+                        base_url: z.ZodString;
+                        model: z.ZodString;
+                        context_window_tokens: z.ZodNullable<z.ZodNumber>;
+                    }, z.core.$strict>;
+                    hardware: z.ZodObject<{
+                        os: z.ZodString;
+                        arch: z.ZodString;
+                        minimum_memory_bytes: z.ZodNumber;
+                        accelerator: z.ZodNullable<z.ZodString>;
+                    }, z.core.$strict>;
+                }, z.core.$strict>;
+                standing: z.ZodEnum<{
+                    approved: "approved";
+                    staged: "staged";
+                    checked: "checked";
+                    withheld: "withheld";
+                    "rolled-back": "rolled-back";
+                }>;
+                active: z.ZodBoolean;
+                staged_position: z.ZodNumber;
+                check: z.ZodNullable<z.ZodObject<{
+                    ref: z.ZodString;
+                    passed: z.ZodBoolean;
+                    problems: z.ZodArray<z.ZodObject<{
+                        problem: z.ZodEnum<{
+                            "overrun-unacknowledged": "overrun-unacknowledged";
+                            "manifest-changed": "manifest-changed";
+                            "object-missing": "object-missing";
+                            "object-changed": "object-changed";
+                            "hardware-mismatch": "hardware-mismatch";
+                            "agent-unpinned": "agent-unpinned";
+                            "publication-mismatch": "publication-mismatch";
+                            "agent-not-installed": "agent-not-installed";
+                            "evaluation-unknown": "evaluation-unknown";
+                            "training-unknown": "training-unknown";
+                            "training-quarantined": "training-quarantined";
+                            "training-not-completed": "training-not-completed";
+                            "weights-not-from-job": "weights-not-from-job";
+                            "lineage-mismatch": "lineage-mismatch";
+                            "dataset-quarantined": "dataset-quarantined";
+                        }>;
+                        detail: z.ZodString;
+                    }, z.core.$strict>>;
+                    position: z.ZodNumber;
+                }, z.core.$strict>>;
+                approval: z.ZodNullable<z.ZodObject<{
+                    ref: z.ZodString;
+                    by: z.ZodString;
+                    reason: z.ZodString;
+                    position: z.ZodNumber;
+                    qualification_ref: z.ZodString;
+                    previous_release_ref: z.ZodNullable<z.ZodString>;
+                }, z.core.$strict>>;
+                withholding: z.ZodNullable<z.ZodObject<{
+                    ref: z.ZodString;
+                    by: z.ZodString;
+                    reason: z.ZodString;
+                    position: z.ZodNumber;
+                    was_active: z.ZodBoolean;
+                }, z.core.$strict>>;
+                rollback: z.ZodNullable<z.ZodObject<{
+                    ref: z.ZodString;
+                    by: z.ZodString;
+                    reason: z.ZodString;
+                    position: z.ZodNumber;
+                    to_release_ref: z.ZodNullable<z.ZodString>;
+                }, z.core.$strict>>;
+                quarantined_by: z.ZodArray<z.ZodString>;
+                admissions: z.ZodNumber;
+            }, z.core.$strict>;
+        }, z.core.$strict>;
+        readonly placement: "operator-management";
+        readonly owner: "quality-plane";
+    };
+    readonly LearningReleaseCheckOutcomeSchema: {
+        readonly schema: z.ZodObject<{
+            receipt: z.ZodObject<{
+                kind: z.ZodEnum<{
+                    "task.registered": "task.registered";
+                    "destination.declared": "destination.declared";
+                    "rights.granted": "rights.granted";
+                    "rights.withdrawn": "rights.withdrawn";
+                    "review.recorded": "review.recorded";
+                    "review.withdrawn": "review.withdrawn";
+                    "outcome.recorded": "outcome.recorded";
+                    "dataset.exported": "dataset.exported";
+                    "evaluation.frozen": "evaluation.frozen";
+                    "qualification.recorded": "qualification.recorded";
+                    "lineage.invalidated": "lineage.invalidated";
+                    "capacity.set": "capacity.set";
+                    "trainer.registered": "trainer.registered";
+                    "training.requested": "training.requested";
+                    "training.submitted": "training.submitted";
+                    "training.observed": "training.observed";
+                    "training.settled": "training.settled";
+                    "training.unreconcilable": "training.unreconcilable";
+                    "training.overrun.acknowledged": "training.overrun.acknowledged";
+                    "release.staged": "release.staged";
+                    "release.checked": "release.checked";
+                    "release.approved": "release.approved";
+                    "release.withheld": "release.withheld";
+                    "release.rolled_back": "release.rolled_back";
+                    "released.admission": "released.admission";
+                }>;
+                event_id: z.ZodString;
+                ref: z.ZodString;
+                body_ref: z.ZodString;
+                repeated: z.ZodBoolean;
+                position: z.ZodNumber;
+            }, z.core.$strict>;
+            release: z.ZodObject<{
+                release_ref: z.ZodString;
+                manifest: z.ZodObject<{
+                    format: z.ZodLiteral<"zero-ar-release/1">;
+                    tenant: z.ZodString;
+                    task: z.ZodString;
+                    version: z.ZodString;
+                    assignment_classes: z.ZodArray<z.ZodString>;
+                    agent_ref: z.ZodString;
+                    model_ref: z.ZodString;
+                    base_model_ref: z.ZodString;
+                    objects: z.ZodArray<z.ZodObject<{
+                        role: z.ZodEnum<{
+                            agent: "agent";
+                            weights: "weights";
+                            adapter: "adapter";
+                            base: "base";
+                            tokenizer: "tokenizer";
+                            config: "config";
+                            licenses: "licenses";
+                            publication: "publication";
+                        }>;
+                        name: z.ZodString;
+                        sha256: z.ZodString;
+                        byte_length: z.ZodNumber;
+                    }, z.core.$strict>>;
+                    training_job_ref: z.ZodNullable<z.ZodString>;
+                    dataset_refs: z.ZodArray<z.ZodString>;
+                    evaluation_ref: z.ZodString;
+                    previous_release_ref: z.ZodNullable<z.ZodString>;
+                    distribution_terms_ref: z.ZodString;
+                    model_pool_entry: z.ZodObject<{
+                        protocol: z.ZodLiteral<"openai-compatible">;
+                        base_url: z.ZodString;
+                        model: z.ZodString;
+                        context_window_tokens: z.ZodNullable<z.ZodNumber>;
+                    }, z.core.$strict>;
+                    hardware: z.ZodObject<{
+                        os: z.ZodString;
+                        arch: z.ZodString;
+                        minimum_memory_bytes: z.ZodNumber;
+                        accelerator: z.ZodNullable<z.ZodString>;
+                    }, z.core.$strict>;
+                }, z.core.$strict>;
+                standing: z.ZodEnum<{
+                    approved: "approved";
+                    staged: "staged";
+                    checked: "checked";
+                    withheld: "withheld";
+                    "rolled-back": "rolled-back";
+                }>;
+                active: z.ZodBoolean;
+                staged_position: z.ZodNumber;
+                check: z.ZodNullable<z.ZodObject<{
+                    ref: z.ZodString;
+                    passed: z.ZodBoolean;
+                    problems: z.ZodArray<z.ZodObject<{
+                        problem: z.ZodEnum<{
+                            "overrun-unacknowledged": "overrun-unacknowledged";
+                            "manifest-changed": "manifest-changed";
+                            "object-missing": "object-missing";
+                            "object-changed": "object-changed";
+                            "hardware-mismatch": "hardware-mismatch";
+                            "agent-unpinned": "agent-unpinned";
+                            "publication-mismatch": "publication-mismatch";
+                            "agent-not-installed": "agent-not-installed";
+                            "evaluation-unknown": "evaluation-unknown";
+                            "training-unknown": "training-unknown";
+                            "training-quarantined": "training-quarantined";
+                            "training-not-completed": "training-not-completed";
+                            "weights-not-from-job": "weights-not-from-job";
+                            "lineage-mismatch": "lineage-mismatch";
+                            "dataset-quarantined": "dataset-quarantined";
+                        }>;
+                        detail: z.ZodString;
+                    }, z.core.$strict>>;
+                    position: z.ZodNumber;
+                }, z.core.$strict>>;
+                approval: z.ZodNullable<z.ZodObject<{
+                    ref: z.ZodString;
+                    by: z.ZodString;
+                    reason: z.ZodString;
+                    position: z.ZodNumber;
+                    qualification_ref: z.ZodString;
+                    previous_release_ref: z.ZodNullable<z.ZodString>;
+                }, z.core.$strict>>;
+                withholding: z.ZodNullable<z.ZodObject<{
+                    ref: z.ZodString;
+                    by: z.ZodString;
+                    reason: z.ZodString;
+                    position: z.ZodNumber;
+                    was_active: z.ZodBoolean;
+                }, z.core.$strict>>;
+                rollback: z.ZodNullable<z.ZodObject<{
+                    ref: z.ZodString;
+                    by: z.ZodString;
+                    reason: z.ZodString;
+                    position: z.ZodNumber;
+                    to_release_ref: z.ZodNullable<z.ZodString>;
+                }, z.core.$strict>>;
+                quarantined_by: z.ZodArray<z.ZodString>;
+                admissions: z.ZodNumber;
+            }, z.core.$strict>;
+            check: z.ZodObject<{
+                format: z.ZodLiteral<"zero-ar-release-check/1">;
+                tenant: z.ZodString;
+                release_ref: z.ZodString;
+                passed: z.ZodBoolean;
+                problems: z.ZodArray<z.ZodObject<{
+                    problem: z.ZodEnum<{
+                        "overrun-unacknowledged": "overrun-unacknowledged";
+                        "manifest-changed": "manifest-changed";
+                        "object-missing": "object-missing";
+                        "object-changed": "object-changed";
+                        "hardware-mismatch": "hardware-mismatch";
+                        "agent-unpinned": "agent-unpinned";
+                        "publication-mismatch": "publication-mismatch";
+                        "agent-not-installed": "agent-not-installed";
+                        "evaluation-unknown": "evaluation-unknown";
+                        "training-unknown": "training-unknown";
+                        "training-quarantined": "training-quarantined";
+                        "training-not-completed": "training-not-completed";
+                        "weights-not-from-job": "weights-not-from-job";
+                        "lineage-mismatch": "lineage-mismatch";
+                        "dataset-quarantined": "dataset-quarantined";
+                    }>;
+                    detail: z.ZodString;
+                }, z.core.$strict>>;
+            }, z.core.$strict>;
+            statement: z.ZodLiteral<"The runtime checks what it holds: the installed agent declaration, the training job and its overrun, the lineage to datasets and the datasets' currency. Objects, hardware and the native publication archive are checked offline on the host by zeroar learn release check.">;
+        }, z.core.$strict>;
+        readonly placement: "operator-management";
+        readonly owner: "quality-plane";
+    };
+    readonly LearningReleaseListSchema: {
+        readonly schema: z.ZodObject<{
+            releases: z.ZodArray<z.ZodObject<{
+                release_ref: z.ZodString;
+                manifest: z.ZodObject<{
+                    format: z.ZodLiteral<"zero-ar-release/1">;
+                    tenant: z.ZodString;
+                    task: z.ZodString;
+                    version: z.ZodString;
+                    assignment_classes: z.ZodArray<z.ZodString>;
+                    agent_ref: z.ZodString;
+                    model_ref: z.ZodString;
+                    base_model_ref: z.ZodString;
+                    objects: z.ZodArray<z.ZodObject<{
+                        role: z.ZodEnum<{
+                            agent: "agent";
+                            weights: "weights";
+                            adapter: "adapter";
+                            base: "base";
+                            tokenizer: "tokenizer";
+                            config: "config";
+                            licenses: "licenses";
+                            publication: "publication";
+                        }>;
+                        name: z.ZodString;
+                        sha256: z.ZodString;
+                        byte_length: z.ZodNumber;
+                    }, z.core.$strict>>;
+                    training_job_ref: z.ZodNullable<z.ZodString>;
+                    dataset_refs: z.ZodArray<z.ZodString>;
+                    evaluation_ref: z.ZodString;
+                    previous_release_ref: z.ZodNullable<z.ZodString>;
+                    distribution_terms_ref: z.ZodString;
+                    model_pool_entry: z.ZodObject<{
+                        protocol: z.ZodLiteral<"openai-compatible">;
+                        base_url: z.ZodString;
+                        model: z.ZodString;
+                        context_window_tokens: z.ZodNullable<z.ZodNumber>;
+                    }, z.core.$strict>;
+                    hardware: z.ZodObject<{
+                        os: z.ZodString;
+                        arch: z.ZodString;
+                        minimum_memory_bytes: z.ZodNumber;
+                        accelerator: z.ZodNullable<z.ZodString>;
+                    }, z.core.$strict>;
+                }, z.core.$strict>;
+                standing: z.ZodEnum<{
+                    approved: "approved";
+                    staged: "staged";
+                    checked: "checked";
+                    withheld: "withheld";
+                    "rolled-back": "rolled-back";
+                }>;
+                active: z.ZodBoolean;
+                staged_position: z.ZodNumber;
+                check: z.ZodNullable<z.ZodObject<{
+                    ref: z.ZodString;
+                    passed: z.ZodBoolean;
+                    problems: z.ZodArray<z.ZodObject<{
+                        problem: z.ZodEnum<{
+                            "overrun-unacknowledged": "overrun-unacknowledged";
+                            "manifest-changed": "manifest-changed";
+                            "object-missing": "object-missing";
+                            "object-changed": "object-changed";
+                            "hardware-mismatch": "hardware-mismatch";
+                            "agent-unpinned": "agent-unpinned";
+                            "publication-mismatch": "publication-mismatch";
+                            "agent-not-installed": "agent-not-installed";
+                            "evaluation-unknown": "evaluation-unknown";
+                            "training-unknown": "training-unknown";
+                            "training-quarantined": "training-quarantined";
+                            "training-not-completed": "training-not-completed";
+                            "weights-not-from-job": "weights-not-from-job";
+                            "lineage-mismatch": "lineage-mismatch";
+                            "dataset-quarantined": "dataset-quarantined";
+                        }>;
+                        detail: z.ZodString;
+                    }, z.core.$strict>>;
+                    position: z.ZodNumber;
+                }, z.core.$strict>>;
+                approval: z.ZodNullable<z.ZodObject<{
+                    ref: z.ZodString;
+                    by: z.ZodString;
+                    reason: z.ZodString;
+                    position: z.ZodNumber;
+                    qualification_ref: z.ZodString;
+                    previous_release_ref: z.ZodNullable<z.ZodString>;
+                }, z.core.$strict>>;
+                withholding: z.ZodNullable<z.ZodObject<{
+                    ref: z.ZodString;
+                    by: z.ZodString;
+                    reason: z.ZodString;
+                    position: z.ZodNumber;
+                    was_active: z.ZodBoolean;
+                }, z.core.$strict>>;
+                rollback: z.ZodNullable<z.ZodObject<{
+                    ref: z.ZodString;
+                    by: z.ZodString;
+                    reason: z.ZodString;
+                    position: z.ZodNumber;
+                    to_release_ref: z.ZodNullable<z.ZodString>;
+                }, z.core.$strict>>;
+                quarantined_by: z.ZodArray<z.ZodString>;
+                admissions: z.ZodNumber;
+            }, z.core.$strict>>;
+            aliases: z.ZodArray<z.ZodObject<{
+                task: z.ZodString;
+                alias: z.ZodString;
+                active_release_ref: z.ZodNullable<z.ZodString>;
+                target: z.ZodNullable<z.ZodString>;
+                history: z.ZodArray<z.ZodObject<{
+                    content_ref: z.ZodString;
+                    moved_at: z.ZodString;
+                    actor: z.ZodString;
+                }, z.core.$strict>>;
+            }, z.core.$strict>>;
+        }, z.core.$strict>;
+        readonly placement: "operator-management";
+        readonly owner: "quality-plane";
+    };
+    readonly LearningActiveReleaseSchema: {
+        readonly schema: z.ZodObject<{
+            task: z.ZodString;
+            alias: z.ZodString;
+            release: z.ZodNullable<z.ZodObject<{
+                release_ref: z.ZodString;
+                manifest: z.ZodObject<{
+                    format: z.ZodLiteral<"zero-ar-release/1">;
+                    tenant: z.ZodString;
+                    task: z.ZodString;
+                    version: z.ZodString;
+                    assignment_classes: z.ZodArray<z.ZodString>;
+                    agent_ref: z.ZodString;
+                    model_ref: z.ZodString;
+                    base_model_ref: z.ZodString;
+                    objects: z.ZodArray<z.ZodObject<{
+                        role: z.ZodEnum<{
+                            agent: "agent";
+                            weights: "weights";
+                            adapter: "adapter";
+                            base: "base";
+                            tokenizer: "tokenizer";
+                            config: "config";
+                            licenses: "licenses";
+                            publication: "publication";
+                        }>;
+                        name: z.ZodString;
+                        sha256: z.ZodString;
+                        byte_length: z.ZodNumber;
+                    }, z.core.$strict>>;
+                    training_job_ref: z.ZodNullable<z.ZodString>;
+                    dataset_refs: z.ZodArray<z.ZodString>;
+                    evaluation_ref: z.ZodString;
+                    previous_release_ref: z.ZodNullable<z.ZodString>;
+                    distribution_terms_ref: z.ZodString;
+                    model_pool_entry: z.ZodObject<{
+                        protocol: z.ZodLiteral<"openai-compatible">;
+                        base_url: z.ZodString;
+                        model: z.ZodString;
+                        context_window_tokens: z.ZodNullable<z.ZodNumber>;
+                    }, z.core.$strict>;
+                    hardware: z.ZodObject<{
+                        os: z.ZodString;
+                        arch: z.ZodString;
+                        minimum_memory_bytes: z.ZodNumber;
+                        accelerator: z.ZodNullable<z.ZodString>;
+                    }, z.core.$strict>;
+                }, z.core.$strict>;
+                standing: z.ZodEnum<{
+                    approved: "approved";
+                    staged: "staged";
+                    checked: "checked";
+                    withheld: "withheld";
+                    "rolled-back": "rolled-back";
+                }>;
+                active: z.ZodBoolean;
+                staged_position: z.ZodNumber;
+                check: z.ZodNullable<z.ZodObject<{
+                    ref: z.ZodString;
+                    passed: z.ZodBoolean;
+                    problems: z.ZodArray<z.ZodObject<{
+                        problem: z.ZodEnum<{
+                            "overrun-unacknowledged": "overrun-unacknowledged";
+                            "manifest-changed": "manifest-changed";
+                            "object-missing": "object-missing";
+                            "object-changed": "object-changed";
+                            "hardware-mismatch": "hardware-mismatch";
+                            "agent-unpinned": "agent-unpinned";
+                            "publication-mismatch": "publication-mismatch";
+                            "agent-not-installed": "agent-not-installed";
+                            "evaluation-unknown": "evaluation-unknown";
+                            "training-unknown": "training-unknown";
+                            "training-quarantined": "training-quarantined";
+                            "training-not-completed": "training-not-completed";
+                            "weights-not-from-job": "weights-not-from-job";
+                            "lineage-mismatch": "lineage-mismatch";
+                            "dataset-quarantined": "dataset-quarantined";
+                        }>;
+                        detail: z.ZodString;
+                    }, z.core.$strict>>;
+                    position: z.ZodNumber;
+                }, z.core.$strict>>;
+                approval: z.ZodNullable<z.ZodObject<{
+                    ref: z.ZodString;
+                    by: z.ZodString;
+                    reason: z.ZodString;
+                    position: z.ZodNumber;
+                    qualification_ref: z.ZodString;
+                    previous_release_ref: z.ZodNullable<z.ZodString>;
+                }, z.core.$strict>>;
+                withholding: z.ZodNullable<z.ZodObject<{
+                    ref: z.ZodString;
+                    by: z.ZodString;
+                    reason: z.ZodString;
+                    position: z.ZodNumber;
+                    was_active: z.ZodBoolean;
+                }, z.core.$strict>>;
+                rollback: z.ZodNullable<z.ZodObject<{
+                    ref: z.ZodString;
+                    by: z.ZodString;
+                    reason: z.ZodString;
+                    position: z.ZodNumber;
+                    to_release_ref: z.ZodNullable<z.ZodString>;
+                }, z.core.$strict>>;
+                quarantined_by: z.ZodArray<z.ZodString>;
+                admissions: z.ZodNumber;
+            }, z.core.$strict>>;
+        }, z.core.$strict>;
+        readonly placement: "operator-management";
+        readonly owner: "quality-plane";
+    };
+    readonly LearningReleasedRunRequestSchema: {
+        readonly schema: z.ZodObject<{
+            idempotency_key: z.ZodString;
+            intake: z.ZodObject<{
+                budgets: z.ZodObject<{
+                    consumption: z.ZodObject<{
+                        model_tokens: z.ZodNumber;
+                        tool_calls: z.ZodOptional<z.ZodNumber>;
+                        bytes: z.ZodOptional<z.ZodNumber>;
+                        compute_ms: z.ZodOptional<z.ZodNumber>;
+                    }, z.core.$strict>;
+                    attention: z.ZodNumber;
+                    verification_reserve_fraction: z.ZodNumber;
+                    max_turns: z.ZodNumber;
+                }, z.core.$strict>;
+                posture_ref: z.ZodOptional<z.ZodString>;
+                objective: z.ZodString;
+                principals: z.ZodObject<{
+                    executing: z.ZodString;
+                    originating: z.ZodString;
+                    accountable: z.ZodString;
+                }, z.core.$strict>;
+                task_contract_ref: z.ZodOptional<z.ZodString>;
+                inputs: z.ZodOptional<z.ZodObject<{
+                    items: z.ZodOptional<z.ZodArray<z.ZodString>>;
+                    artifacts: z.ZodOptional<z.ZodArray<z.ZodObject<{
+                        alias: z.ZodOptional<z.ZodString>;
+                        artifact_ref: z.ZodString;
+                        content_hash: z.ZodString;
+                        bytes: z.ZodNumber;
+                        media_type: z.ZodString;
+                        classification: z.ZodEnum<{
+                            public: "public";
+                            internal: "internal";
+                            confidential: "confidential";
+                            restricted: "restricted";
+                        }>;
+                        evidence_grade: z.ZodEnum<{
+                            original: "original";
+                            derived: "derived";
+                            "model-generated": "model-generated";
+                        }>;
+                        required_for_completion: z.ZodDefault<z.ZodBoolean>;
+                    }, z.core.$strict>>>;
+                    sources: z.ZodOptional<z.ZodArray<z.ZodObject<{
+                        alias: z.ZodString;
+                        binding_ref: z.ZodString;
+                        required_for_completion: z.ZodDefault<z.ZodBoolean>;
+                    }, z.core.$strict>>>;
+                    memory_subjects: z.ZodOptional<z.ZodRecord<z.ZodString, z.ZodString>>;
+                    workspace: z.ZodOptional<z.ZodArray<z.ZodObject<{
+                        mount: z.ZodString;
+                        instance_ref: z.ZodString;
+                    }, z.core.$strict>>>;
+                }, z.core.$strict>>;
+                correlation_id: z.ZodOptional<z.ZodString>;
+            }, z.core.$strict>;
+        }, z.core.$strict>;
+        readonly placement: "operator-management";
+        readonly owner: "quality-plane";
+    };
+    readonly LearningReleasedRunOutcomeSchema: {
+        readonly schema: z.ZodObject<{
+            receipt: z.ZodObject<{
+                kind: z.ZodEnum<{
+                    "task.registered": "task.registered";
+                    "destination.declared": "destination.declared";
+                    "rights.granted": "rights.granted";
+                    "rights.withdrawn": "rights.withdrawn";
+                    "review.recorded": "review.recorded";
+                    "review.withdrawn": "review.withdrawn";
+                    "outcome.recorded": "outcome.recorded";
+                    "dataset.exported": "dataset.exported";
+                    "evaluation.frozen": "evaluation.frozen";
+                    "qualification.recorded": "qualification.recorded";
+                    "lineage.invalidated": "lineage.invalidated";
+                    "capacity.set": "capacity.set";
+                    "trainer.registered": "trainer.registered";
+                    "training.requested": "training.requested";
+                    "training.submitted": "training.submitted";
+                    "training.observed": "training.observed";
+                    "training.settled": "training.settled";
+                    "training.unreconcilable": "training.unreconcilable";
+                    "training.overrun.acknowledged": "training.overrun.acknowledged";
+                    "release.staged": "release.staged";
+                    "release.checked": "release.checked";
+                    "release.approved": "release.approved";
+                    "release.withheld": "release.withheld";
+                    "release.rolled_back": "release.rolled_back";
+                    "released.admission": "released.admission";
+                }>;
+                event_id: z.ZodString;
+                ref: z.ZodString;
+                body_ref: z.ZodString;
+                repeated: z.ZodBoolean;
+                position: z.ZodNumber;
+            }, z.core.$strict>;
+            release_ref: z.ZodString;
+            agent_ref: z.ZodString;
+            model_ref: z.ZodString;
+            run: z.ZodObject<{
+                run_id: z.ZodString;
+                created: z.ZodBoolean;
+                snapshot: z.ZodObject<{
+                    run_id: z.ZodString;
+                    status: z.ZodEnum<{
+                        cancelled: "cancelled";
+                        running: "running";
+                        created: "created";
+                        suspended: "suspended";
+                        finished: "finished";
+                    }>;
+                    completion_state: z.ZodEnum<{
+                        working: "working";
+                        checkpoint_verifying: "checkpoint_verifying";
+                        completion_proposed: "completion_proposed";
+                        verifying: "verifying";
+                        gap_open: "gap_open";
+                        repair: "repair";
+                        complete: "complete";
+                        unverified_artifact: "unverified_artifact";
+                    }>;
+                    terminal: z.ZodNullable<z.ZodEnum<{
+                        cancelled: "cancelled";
+                        complete: "complete";
+                        unverified_artifact: "unverified_artifact";
+                    }>>;
+                    suspend_reason: z.ZodNullable<z.ZodEnum<{
+                        budget_exhausted: "budget_exhausted";
+                        provider_failure: "provider_failure";
+                        awaiting_answer: "awaiting_answer";
+                        operator_pause: "operator_pause";
+                        stagnation: "stagnation";
+                        remote_task: "remote_task";
+                        awaiting_approval: "awaiting_approval";
+                        awaiting_external: "awaiting_external";
+                        awaiting_subruns: "awaiting_subruns";
+                        runtime_defect: "runtime_defect";
+                    }>>;
+                    turn: z.ZodNumber;
+                    current_branch: z.ZodNullable<z.ZodString>;
+                    head_entry_id: z.ZodNullable<z.ZodString>;
+                    entry_count: z.ZodNumber;
+                    agent_name: z.ZodString;
+                    model_ref: z.ZodString;
+                    objective: z.ZodString;
+                    budgets: z.ZodNullable<z.ZodObject<{
+                        consumption: z.ZodObject<{
+                            model_tokens: z.ZodNumber;
+                            tool_calls: z.ZodOptional<z.ZodNumber>;
+                            bytes: z.ZodOptional<z.ZodNumber>;
+                            compute_ms: z.ZodOptional<z.ZodNumber>;
+                        }, z.core.$strict>;
+                        attention: z.ZodNumber;
+                        verification_reserve_fraction: z.ZodNumber;
+                        max_turns: z.ZodNumber;
+                    }, z.core.$strict>>;
+                    usage: z.ZodRecord<z.ZodString, z.ZodObject<{
+                        reserved: z.ZodNumber;
+                        consumed: z.ZodNumber;
+                        overrun: z.ZodOptional<z.ZodNumber>;
+                    }, z.core.$strict>>;
+                    verified_completion_reachable: z.ZodBoolean;
+                    items: z.ZodNullable<z.ZodRecord<z.ZodEnum<{
+                        failed: "failed";
+                        verified: "verified";
+                        untouched: "untouched";
+                        completed_unverified: "completed_unverified";
+                        parked: "parked";
+                        dismissed: "dismissed";
+                        invalidated: "invalidated";
+                    }>, z.ZodNumber>>;
+                    contract: z.ZodNullable<z.ZodObject<{
+                        name: z.ZodString;
+                        ref: z.ZodString;
+                        repair_attempts_used: z.ZodNumber;
+                        repair_budget: z.ZodNumber;
+                    }, z.core.$strict>>;
+                    tool_view: z.ZodOptional<z.ZodNullable<z.ZodObject<{
+                        schema: z.ZodLiteral<"zero-ar-tool-view/1">;
+                        guidance_version: z.ZodOptional<z.ZodLiteral<2>>;
+                        ref: z.ZodString;
+                        closure_size: z.ZodNumber;
+                        budget: z.ZodObject<{
+                            schema_tokens: z.ZodNumber;
+                            schema_bytes: z.ZodNumber;
+                        }, z.core.$strict>;
+                        used: z.ZodObject<{
+                            schema_tokens: z.ZodNumber;
+                            schema_bytes: z.ZodNumber;
+                        }, z.core.$strict>;
+                        visible: z.ZodArray<z.ZodObject<{
+                            name: z.ZodString;
+                            contract_ref: z.ZodString;
+                            reason: z.ZodEnum<{
+                                "reserved-local-catalogue": "reserved-local-catalogue";
+                                "reserved-skill": "reserved-skill";
+                                "reserved-artifact": "reserved-artifact";
+                                "reserved-source": "reserved-source";
+                                "reserved-memory": "reserved-memory";
+                                "reserved-plan": "reserved-plan";
+                                "reserved-context": "reserved-context";
+                                "reserved-run": "reserved-run";
+                                "explicit-author": "explicit-author";
+                                "explicit-operator": "explicit-operator";
+                                "skill-allowed-tools": "skill-allowed-tools";
+                                "prior-activation": "prior-activation";
+                                "prior-tool-view": "prior-tool-view";
+                                "task-contract": "task-contract";
+                                "lifecycle-phase": "lifecycle-phase";
+                                "objective-match": "objective-match";
+                                "small-closure": "small-closure";
+                                "budget-fill": "budget-fill";
+                            }>;
+                        }, z.core.$strict>>;
+                        hidden: z.ZodNumber;
+                        refusals: z.ZodArray<z.ZodObject<{
+                            code: z.ZodString;
+                            message: z.ZodString;
+                            alternatives: z.ZodArray<z.ZodString>;
+                        }, z.core.$strict>>;
+                    }, z.core.$strict>>>;
+                    active_closure_epoch: z.ZodOptional<z.ZodNumber>;
+                    active_closure_ref: z.ZodOptional<z.ZodString>;
+                    pending_capability_admission_count: z.ZodOptional<z.ZodNumber>;
+                    sub_runs: z.ZodOptional<z.ZodObject<{
+                        counts: z.ZodObject<{
+                            running: z.ZodNumber;
+                            finished: z.ZodNumber;
+                            failed: z.ZodNumber;
+                            cancelled: z.ZodNumber;
+                        }, z.core.$strict>;
+                        children: z.ZodArray<z.ZodObject<{
+                            run_id: z.ZodString;
+                            objective: z.ZodString;
+                            state: z.ZodEnum<{
+                                cancelled: "cancelled";
+                                running: "running";
+                                failed: "failed";
+                                finished: "finished";
+                            }>;
+                            slice_model_tokens: z.ZodNumber;
+                            spent_model_tokens: z.ZodNumber;
+                            finding: z.ZodEnum<{
+                                gap: "gap";
+                                pending: "pending";
+                                returned: "returned";
+                            }>;
+                            terminal: z.ZodNullable<z.ZodEnum<{
+                                cancelled: "cancelled";
+                                complete: "complete";
+                                unverified_artifact: "unverified_artifact";
+                            }>>;
+                            gap: z.ZodNullable<z.ZodString>;
+                        }, z.core.$strict>>;
+                    }, z.core.$strict>>;
+                    sub_run: z.ZodOptional<z.ZodObject<{
+                        parent_run_id: z.ZodString;
+                        depth: z.ZodNumber;
+                    }, z.core.$strict>>;
+                    reversals: z.ZodOptional<z.ZodArray<z.ZodObject<{
+                        record_id: z.ZodString;
+                        scope: z.ZodEnum<{
+                            run: "run";
+                            items: "items";
+                        }>;
+                        item_ids: z.ZodArray<z.ZodString>;
+                        grounds: z.ZodEnum<{
+                            incorrect: "incorrect";
+                            incomplete: "incomplete";
+                            "checks-insufficient": "checks-insufficient";
+                        }>;
+                        reason: z.ZodString;
+                        principal: z.ZodString;
+                        at: z.ZodString;
+                    }, z.core.$strict>>>;
+                    snapshot_version: z.ZodNumber;
+                }, z.core.$strict>;
+            }, z.core.$strict>;
+        }, z.core.$strict>;
+        readonly placement: "operator-management";
+        readonly owner: "quality-plane";
+    };
     readonly PublicationExportFrameSchema: {
         readonly schema: z.ZodDiscriminatedUnion<[z.ZodObject<{
             kind: z.ZodLiteral<"bundle">;
@@ -23760,8 +26835,8 @@ export declare const SCHEMA_REGISTRY: {
                 root_kind: z.ZodEnum<{
                     procedure: "procedure";
                     tool: "tool";
-                    "task-contract": "task-contract";
                     agent: "agent";
+                    "task-contract": "task-contract";
                     validator: "validator";
                     "domain-pack": "domain-pack";
                     posture: "posture";
@@ -23773,8 +26848,8 @@ export declare const SCHEMA_REGISTRY: {
                     kind: z.ZodEnum<{
                         procedure: "procedure";
                         tool: "tool";
-                        "task-contract": "task-contract";
                         agent: "agent";
+                        "task-contract": "task-contract";
                         validator: "validator";
                         "domain-pack": "domain-pack";
                         posture: "posture";
@@ -23848,8 +26923,8 @@ export declare const SCHEMA_REGISTRY: {
                 root_kind: z.ZodEnum<{
                     procedure: "procedure";
                     tool: "tool";
-                    "task-contract": "task-contract";
                     agent: "agent";
+                    "task-contract": "task-contract";
                     validator: "validator";
                     "domain-pack": "domain-pack";
                     posture: "posture";
@@ -24014,3 +27089,4 @@ export declare const SCHEMA_REGISTRY: {
         readonly owner: "runtime-core";
     };
 };
+export type SchemaInput<Name extends keyof typeof SCHEMA_REGISTRY> = z.input<(typeof SCHEMA_REGISTRY)[Name]['schema']>;

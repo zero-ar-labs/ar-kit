@@ -9,9 +9,9 @@ export declare const RunContinuationBindingRequirementSchema: z.ZodObject<{
     kind: z.ZodEnum<{
         procedure: "procedure";
         tool: "tool";
+        agent: "agent";
         publication: "publication";
         memory: "memory";
-        agent: "agent";
         closure: "closure";
         "model-adapter": "model-adapter";
         validator: "validator";
@@ -50,6 +50,7 @@ export declare const RunContinuationCapsuleSchema: z.ZodObject<{
         }>;
         record_catalogue_ref: z.ZodString;
         fold_profile: z.ZodEnum<{
+            "run-head-v12": "run-head-v12";
             "run-head-v11": "run-head-v11";
             "run-head-v10": "run-head-v10";
             "run-head-v9": "run-head-v9";
@@ -60,8 +61,8 @@ export declare const RunContinuationCapsuleSchema: z.ZodObject<{
     lifecycle: z.ZodObject<{
         status: z.ZodEnum<{
             cancelled: "cancelled";
-            created: "created";
             running: "running";
+            created: "created";
             suspended: "suspended";
             finished: "finished";
         }>;
@@ -98,9 +99,9 @@ export declare const RunContinuationCapsuleSchema: z.ZodObject<{
         effect_id: z.ZodString;
         state: z.ZodEnum<{
             committed: "committed";
-            prepared: "prepared";
-            dispatched: "dispatched";
             withdrawn: "withdrawn";
+            dispatched: "dispatched";
+            prepared: "prepared";
             outcome_unknown: "outcome_unknown";
             unreconcilable: "unreconcilable";
         }>;
@@ -121,9 +122,9 @@ export declare const RunContinuationCapsuleSchema: z.ZodObject<{
         kind: z.ZodEnum<{
             procedure: "procedure";
             tool: "tool";
+            agent: "agent";
             publication: "publication";
             memory: "memory";
-            agent: "agent";
             closure: "closure";
             "model-adapter": "model-adapter";
             validator: "validator";
@@ -146,6 +147,7 @@ export declare const RunContinuationDeclarationSchema: z.ZodObject<{
         version: z.ZodString;
     }, z.core.$strict>;
     supported_fold_profiles: z.ZodArray<z.ZodEnum<{
+        "run-head-v12": "run-head-v12";
         "run-head-v11": "run-head-v11";
         "run-head-v10": "run-head-v10";
         "run-head-v9": "run-head-v9";
@@ -155,9 +157,9 @@ export declare const RunContinuationDeclarationSchema: z.ZodObject<{
         kind: z.ZodEnum<{
             procedure: "procedure";
             tool: "tool";
+            agent: "agent";
             publication: "publication";
             memory: "memory";
-            agent: "agent";
             closure: "closure";
             "model-adapter": "model-adapter";
             validator: "validator";
@@ -206,6 +208,7 @@ export declare const RunContinuationAdmissionRequestSchema: z.ZodObject<{
             version: z.ZodString;
         }, z.core.$strict>;
         supported_fold_profiles: z.ZodArray<z.ZodEnum<{
+            "run-head-v12": "run-head-v12";
             "run-head-v11": "run-head-v11";
             "run-head-v10": "run-head-v10";
             "run-head-v9": "run-head-v9";
@@ -215,9 +218,9 @@ export declare const RunContinuationAdmissionRequestSchema: z.ZodObject<{
             kind: z.ZodEnum<{
                 procedure: "procedure";
                 tool: "tool";
+                agent: "agent";
                 publication: "publication";
                 memory: "memory";
-                agent: "agent";
                 closure: "closure";
                 "model-adapter": "model-adapter";
                 validator: "validator";
@@ -278,9 +281,9 @@ export declare const RunContinuationCompatibilityReportSchema: z.ZodObject<{
         kind: z.ZodEnum<{
             procedure: "procedure";
             tool: "tool";
+            agent: "agent";
             publication: "publication";
             memory: "memory";
-            agent: "agent";
             closure: "closure";
             "model-adapter": "model-adapter";
             validator: "validator";
@@ -317,6 +320,7 @@ export declare const RunContinuationAcceptedSchema: z.ZodObject<{
             }>;
             record_catalogue_ref: z.ZodString;
             fold_profile: z.ZodEnum<{
+                "run-head-v12": "run-head-v12";
                 "run-head-v11": "run-head-v11";
                 "run-head-v10": "run-head-v10";
                 "run-head-v9": "run-head-v9";
@@ -327,8 +331,8 @@ export declare const RunContinuationAcceptedSchema: z.ZodObject<{
         lifecycle: z.ZodObject<{
             status: z.ZodEnum<{
                 cancelled: "cancelled";
-                created: "created";
                 running: "running";
+                created: "created";
                 suspended: "suspended";
                 finished: "finished";
             }>;
@@ -365,9 +369,9 @@ export declare const RunContinuationAcceptedSchema: z.ZodObject<{
             effect_id: z.ZodString;
             state: z.ZodEnum<{
                 committed: "committed";
-                prepared: "prepared";
-                dispatched: "dispatched";
                 withdrawn: "withdrawn";
+                dispatched: "dispatched";
+                prepared: "prepared";
                 outcome_unknown: "outcome_unknown";
                 unreconcilable: "unreconcilable";
             }>;
@@ -388,9 +392,9 @@ export declare const RunContinuationAcceptedSchema: z.ZodObject<{
             kind: z.ZodEnum<{
                 procedure: "procedure";
                 tool: "tool";
+                agent: "agent";
                 publication: "publication";
                 memory: "memory";
-                agent: "agent";
                 closure: "closure";
                 "model-adapter": "model-adapter";
                 validator: "validator";
@@ -432,9 +436,9 @@ export declare const RunContinuationAcceptedSchema: z.ZodObject<{
             kind: z.ZodEnum<{
                 procedure: "procedure";
                 tool: "tool";
+                agent: "agent";
                 publication: "publication";
                 memory: "memory";
-                agent: "agent";
                 closure: "closure";
                 "model-adapter": "model-adapter";
                 validator: "validator";

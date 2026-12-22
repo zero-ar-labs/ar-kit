@@ -57,6 +57,7 @@ export const DiscoveredToolSourceToolSchema = z.strictObject({
 export const ToolSourceToolEntrySchema = DiscoveredToolSourceToolSchema.extend({
     tool_entry_ref: ref,
     source_ref: ref,
+    snapshot_ref: ref,
     imported_name: z.string().min(1).max(512),
     binding_ref: ref.nullable(),
     operation_class: operationClass.nullable(),

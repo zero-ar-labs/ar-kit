@@ -15,6 +15,7 @@ export declare const ItemOutputSchemaBindingSchema: z.ZodObject<{
 export type ItemOutputSchemaBinding = z.infer<typeof ItemOutputSchemaBindingSchema>;
 export interface ItemOutputSchemaContract {
     item_output_schemas?: readonly ItemOutputSchemaBinding[] | undefined;
+    claim_representation?: string | undefined;
 }
 export declare function itemOutputSchemaFor(contract: ItemOutputSchemaContract | null, item_id: string): ItemOutputJsonSchema | null;
 export declare function authoredPropertyOrder(schema: Record<string, unknown>): Record<string, unknown>;
