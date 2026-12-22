@@ -95,6 +95,8 @@ export const EnvironmentMeasurementSummarySchema = z.strictObject({
     p99: z.number().nonnegative(),
     maximum: z.number().nonnegative(),
     mean: z.number().nonnegative(),
+    window_started_at: z.string().datetime().optional(),
+    window_ended_at: z.string().datetime().optional(),
 });
 export const EnvironmentMetricsSchema = z.strictObject({
     tenant: z.string().min(1),

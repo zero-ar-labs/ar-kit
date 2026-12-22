@@ -1,4 +1,5 @@
 import { z } from 'zod';
+export declare const WORKSPACE_MOUNT_NAME: RegExp;
 export declare const WorkspaceIntakeBindingSchema: z.ZodObject<{
     mount: z.ZodString;
     instance_ref: z.ZodString;

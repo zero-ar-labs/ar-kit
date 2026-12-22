@@ -239,6 +239,7 @@ export declare const EnvironmentDeploymentCapabilitySchema: z.ZodObject<{
     adapter_digest: z.ZodNullable<z.ZodString>;
     profile_ref: z.ZodNullable<z.ZodString>;
     product_state: z.ZodEnum<{
+        excluded: "excluded";
         "default-supported": "default-supported";
         "conditional-supported": "conditional-supported";
         "future-optional": "future-optional";
@@ -251,9 +252,9 @@ export declare const EnvironmentDeploymentCapabilitySchema: z.ZodObject<{
     selectable: z.ZodBoolean;
     acceptance_state: z.ZodEnum<{
         expired: "expired";
+        current: "current";
         pending: "pending";
         "not-required": "not-required";
-        current: "current";
         mismatched: "mismatched";
     }>;
     acceptance_report_ref: z.ZodNullable<z.ZodString>;
@@ -278,6 +279,7 @@ export declare const EnvironmentDeploymentCapabilityListSchema: z.ZodObject<{
         adapter_digest: z.ZodNullable<z.ZodString>;
         profile_ref: z.ZodNullable<z.ZodString>;
         product_state: z.ZodEnum<{
+            excluded: "excluded";
             "default-supported": "default-supported";
             "conditional-supported": "conditional-supported";
             "future-optional": "future-optional";
@@ -290,9 +292,9 @@ export declare const EnvironmentDeploymentCapabilityListSchema: z.ZodObject<{
         selectable: z.ZodBoolean;
         acceptance_state: z.ZodEnum<{
             expired: "expired";
+            current: "current";
             pending: "pending";
             "not-required": "not-required";
-            current: "current";
             mismatched: "mismatched";
         }>;
         acceptance_report_ref: z.ZodNullable<z.ZodString>;

@@ -51,6 +51,9 @@ export class GeneratedRoutes {
     result(run_id) {
         return this.transport.json('GET', `/v1/runs/${encodeURIComponent(run_id)}/result`);
     }
+    reverseVerification(run_id, body) {
+        return this.transport.json('POST', `/v1/runs/${encodeURIComponent(run_id)}/verification-reversals`, body);
+    }
     records(run_id, after = 0) {
         return this.transport.json('GET', withQuery(`/v1/runs/${encodeURIComponent(run_id)}/records`, { after: after }));
     }
@@ -153,8 +156,8 @@ export class GeneratedRoutes {
     operatorAudit() {
         return this.transport.json('GET', `/v1/operator-audit`);
     }
-    reviewInbox() {
-        return this.transport.json('GET', `/v1/reviews/pending`);
+    reviewInbox(query = {}) {
+        return this.transport.json('GET', withQuery(`/v1/reviews/pending`, { kind: query.kind, state: query.state, limit: query.limit }));
     }
     admitModelAdapter(body) {
         return this.transport.json('POST', `/v1/model-adapters`, body);
@@ -353,6 +356,99 @@ export class GeneratedRoutes {
     }
     rebuildRegistry() {
         return this.transport.json('POST', `/v1/registry/rebuilds`);
+    }
+    rebuildLearning() {
+        return this.transport.json('POST', `/v1/learning/rebuilds`);
+    }
+    registerLearningTask(body) {
+        return this.transport.json('POST', `/v1/learning/tasks`, body);
+    }
+    declareDestination(body) {
+        return this.transport.json('POST', `/v1/learning/destinations`, body);
+    }
+    grantLearningRights(body) {
+        return this.transport.json('POST', `/v1/learning/rights`, body);
+    }
+    withdrawLearningRights(rights_ref, body) {
+        return this.transport.json('POST', `/v1/learning/rights/${encodeURIComponent(rights_ref)}/withdrawals`, body);
+    }
+    recordReview(run_id, turn, body) {
+        return this.transport.json('POST', `/v1/runs/${encodeURIComponent(run_id)}/turns/${encodeURIComponent(turn)}/reviews`, body);
+    }
+    reviewHistory(run_id, turn) {
+        return this.transport.json('GET', `/v1/runs/${encodeURIComponent(run_id)}/turns/${encodeURIComponent(turn)}/reviews`);
+    }
+    capturedDecision(run_id, turn) {
+        return this.transport.json('GET', `/v1/runs/${encodeURIComponent(run_id)}/turns/${encodeURIComponent(turn)}/decision`);
+    }
+    withdrawReview(review_ref, body) {
+        return this.transport.json('POST', `/v1/learning/reviews/${encodeURIComponent(review_ref)}/withdrawals`, body);
+    }
+    recordOutcome(body) {
+        return this.transport.json('POST', `/v1/learning/outcomes`, body);
+    }
+    exportDataset(body) {
+        return this.transport.json('POST', `/v1/learning/datasets`, body);
+    }
+    getDataset(dataset_ref) {
+        return this.transport.json('GET', `/v1/learning/datasets/${encodeURIComponent(dataset_ref)}`);
+    }
+    sweepLearningLineage() {
+        return this.transport.json('POST', `/v1/learning/sweeps`);
+    }
+    freezeEvaluation(body) {
+        return this.transport.json('POST', `/v1/learning/evaluations`, body);
+    }
+    getEvaluation(evaluation_ref) {
+        return this.transport.json('GET', `/v1/learning/evaluations/${encodeURIComponent(evaluation_ref)}`);
+    }
+    recordQualification(evaluation_ref, body) {
+        return this.transport.json('POST', `/v1/learning/evaluations/${encodeURIComponent(evaluation_ref)}/qualifications`, body);
+    }
+    setLearningCapacity(body) {
+        return this.transport.json('POST', `/v1/learning/capacity`, body);
+    }
+    registerTrainer(body) {
+        return this.transport.json('POST', `/v1/learning/trainers`, body);
+    }
+    requestTraining(body) {
+        return this.transport.json('POST', `/v1/learning/training-jobs`, body);
+    }
+    trainingJob(request_ref) {
+        return this.transport.json('GET', `/v1/learning/training-jobs/${encodeURIComponent(request_ref)}`);
+    }
+    reconcileTraining(request_ref) {
+        return this.transport.json('POST', `/v1/learning/training-jobs/${encodeURIComponent(request_ref)}/reconciliations`);
+    }
+    acknowledgeOverrun(request_ref, body) {
+        return this.transport.json('POST', `/v1/learning/training-jobs/${encodeURIComponent(request_ref)}/acknowledgments`, body);
+    }
+    stageRelease(body) {
+        return this.transport.json('POST', `/v1/learning/releases`, body);
+    }
+    listReleases() {
+        return this.transport.json('GET', `/v1/learning/releases`);
+    }
+    checkRelease(release_ref, body) {
+        return this.transport.json('POST', `/v1/learning/releases/${encodeURIComponent(release_ref)}/checks`, body);
+    }
+    approveRelease(release_ref, body) {
+        return this.transport.json('POST', `/v1/learning/releases/${encodeURIComponent(release_ref)}/approvals`, body);
+    }
+    withholdRelease(release_ref, body) {
+        return this.transport.json('POST', `/v1/learning/releases/${encodeURIComponent(release_ref)}/withholdings`, body);
+    }
+    rollbackRelease(release_ref, body) {
+        return this.transport.json('POST', `/v1/learning/releases/${encodeURIComponent(release_ref)}/rollbacks`, body);
+    }
+    activeRelease(task) {
+        return this.transport.json('GET', `/v1/learning/tasks/${encodeURIComponent(task)}/release`);
+    }
+    startReleasedRun(task, body) {
+        return this.transport.json('POST', `/v1/learning/tasks/${encodeURIComponent(task)}/runs`, body);
+    }
+    replayVerifiedRun(run_id, body) {
+        return this.transport.json('POST', `/v1/runs/${encodeURIComponent(run_id)}/replays`, body);
     }
     registryAliasHistory(alias) {
         return this.transport.json('GET', `/v1/registry/aliases/${encodeURIComponent(alias)}/history`);

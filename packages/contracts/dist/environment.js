@@ -22,7 +22,7 @@ export const EnvironmentSuspensionDispositionSchema = z.enum(ENVIRONMENT_SUSPENS
 export const EnvironmentTenantSharingSchema = z.enum(ENVIRONMENT_TENANT_SHARING);
 export const EnvironmentOperationClassSchema = z
     .enum(OPERATION_CLASSES)
-    .refine((value) => value !== 'effect-proposal', 'effect-proposal work dispatches only through the Effect Plane (ENV-009)');
+    .refine((value) => value !== 'effect-proposal', 'effect-proposal work dispatches only through the Effect Plane, so a generic environment cannot host it. Propose the effect through the Effect Plane');
 export const EnvironmentLimitsSchema = z.strictObject({
     cpu_millis: z.number().int().positive(),
     memory_mib: z.number().int().positive(),

@@ -51,6 +51,7 @@ export const RECORD_TYPES = [
     'environment.teardown.recorded',
     'environment.abandon.requested',
     'environment.abandoned',
+    'environment.server.started',
     'effect.prepared',
     'effect.authority.decision',
     'effect.authority.invalidated',
@@ -86,6 +87,8 @@ export const RECORD_TYPES = [
     'wake.claimed',
     'memory.event.recorded',
     'memory.read.recorded',
+    'learning.event.recorded',
+    'learning.rebuilt',
     'external.observation.received',
     'external.observation.applied',
     'projection.rebuilt',
@@ -99,6 +102,8 @@ export const RECORD_TYPES = [
     'state.closure.rehydrated',
     'executor.continuation.accepted',
     'run.handoff.recorded',
+    'decision.replayed',
+    'verification.reversed',
 ];
 const recordTypeVersions = RECORD_TYPES.reduce((versions, type) => {
     versions[type] = Object.freeze([1]);
@@ -109,10 +114,13 @@ recordTypeVersions['executor.continuation.accepted'] = Object.freeze([1, 2]);
 recordTypeVersions['repair.started'] = Object.freeze([1, 2]);
 recordTypeVersions['tool.remote.pending'] = Object.freeze([1, 2]);
 recordTypeVersions['run.suspended'] = Object.freeze([1, 2]);
-recordTypeVersions['context.assembled'] = Object.freeze([1, 2, 3, 4, 5]);
+recordTypeVersions['context.assembled'] = Object.freeze([1, 2, 3, 4, 5, 6]);
+recordTypeVersions['entry.appended'] = Object.freeze([1, 2]);
 recordTypeVersions['model.call.started'] = Object.freeze([1, 2]);
+recordTypeVersions['model.call.finished'] = Object.freeze([1, 2]);
 recordTypeVersions['checkpoint.passed'] = Object.freeze([1, 2]);
 recordTypeVersions['checkpoint.indeterminate'] = Object.freeze([1, 2]);
+recordTypeVersions['checkpoint.rejected'] = Object.freeze([1, 2]);
 recordTypeVersions['verification.concluded'] = Object.freeze([1, 2]);
 export const RECORD_TYPE_VERSIONS = Object.freeze(recordTypeVersions);
 export const RUN_PORTABILITY_LEVELS = ['verify', 'materialize', 'rehydrate', 'continue'];
@@ -167,6 +175,108 @@ export const MEMORY_READ_MODES = ['on-demand', 'at-intake', 'disabled'];
 export const MEMORY_WRITE_MODES = ['none', 'propose-after-verification', 'human-approved'];
 export const MEMORY_AVAILABILITY_MODES = ['optional', 'required'];
 export const MEMORY_MODEL_OPERATIONS = ['memory.read', 'memory.propose'];
+export const LEARNING_EVENT_KINDS = [
+    'task.registered',
+    'destination.declared',
+    'rights.granted',
+    'rights.withdrawn',
+    'review.recorded',
+    'review.withdrawn',
+    'outcome.recorded',
+    'dataset.exported',
+    'evaluation.frozen',
+    'qualification.recorded',
+    'lineage.invalidated',
+    'capacity.set',
+    'trainer.registered',
+    'training.requested',
+    'training.submitted',
+    'training.observed',
+    'training.settled',
+    'training.unreconcilable',
+    'training.overrun.acknowledged',
+    'release.staged',
+    'release.checked',
+    'release.approved',
+    'release.withheld',
+    'release.rolled_back',
+    'released.admission',
+];
+export const LEARNING_RUNTIME_EVENT_KINDS = [
+    'lineage.invalidated',
+    'training.submitted',
+    'training.observed',
+    'training.settled',
+    'training.unreconcilable',
+];
+export const LEARNING_PURPOSES = ['review', 'evaluation', 'training', 'distribution'];
+export const LEARNING_REVIEW_ACTIONS = ['accept', 'correct', 'request-evidence', 'unresolved'];
+export const LEARNING_REVIEW_STATES = ['agent-accepted', 'corrected'];
+export const LEARNING_REVIEW_STANDINGS = ['current', 'superseded', 'withdrawn'];
+export const LEARNING_EXAMPLE_ORIGINS = ['agent', 'expert'];
+export const LEARNING_REVIEW_SCOPES = ['case', 'client'];
+export const LEARNING_RIGHTS_SUBJECTS = ['run', 'family'];
+export const LEARNING_DESTINATION_KINDS = ['file', 'trainer', 'host'];
+export const LEARNING_DATASET_PURPOSES = ['training', 'evaluation'];
+export const LEARNING_SPLIT_BASES = ['family'];
+export const LEARNING_DATASET_SPLITS = ['train', 'validation'];
+export const DATASET_EXCLUSION_REASONS = [
+    'run-not-verified',
+    'verification-reversed',
+    'source-erased',
+    'missing-rights',
+    'destination-not-granted',
+    'missing-context',
+    'redaction-source-changed',
+    'withdrawn-or-superseded',
+    'reviewer-disagreement',
+    'independently-incorrect',
+    'no-reusable-target',
+    'frozen-evaluation-family',
+    'outside-selection-split',
+];
+export const LINEAGE_INVALIDATION_CAUSES = [
+    'verification-reversed',
+    'source-erased',
+    'rights-withdrawn',
+    'review-withdrawn',
+    'review-superseded',
+];
+export const LEARNING_DATASET_STANDINGS = ['current', 'quarantined'];
+export const DATASET_CHAT_ROLES = ['system', 'user', 'assistant', 'tool'];
+export const LEARNING_ARMS = ['teacher', 'untuned', 'procedure', 'teacher-tuned', 'reviewed-tuned'];
+export const TRAINING_METHODS = ['supervised', 'distillation'];
+export const TRAINING_JOB_STATES = ['queued', 'running', 'completed', 'failed'];
+export const TRAINING_FINAL_JOB_STATES = ['completed', 'failed'];
+export const TRAINING_SETTLEMENT_CAUSES = ['trainer-final', 'quarantined-before-dispatch'];
+export const TRAINING_JOB_STANDINGS = ['reserved', 'dispatched', 'settled', 'overrun', 'acknowledged'];
+export const TRAINING_RELEASE_BLOCKERS = ['quarantined', 'overrun-unacknowledged', 'not-completed'];
+export const RELEASE_OBJECT_ROLES = ['weights', 'adapter', 'base', 'tokenizer', 'config', 'licenses', 'agent', 'publication'];
+export const RELEASE_REQUIRED_ROLES = ['tokenizer', 'config', 'licenses', 'agent', 'publication'];
+export const RELEASE_STANDINGS = ['staged', 'checked', 'approved', 'withheld', 'rolled-back'];
+export const RELEASE_CHECK_PROBLEMS = [
+    'manifest-changed',
+    'object-missing',
+    'object-changed',
+    'hardware-mismatch',
+    'agent-unpinned',
+    'publication-mismatch',
+    'agent-not-installed',
+    'evaluation-unknown',
+    'training-unknown',
+    'training-quarantined',
+    'overrun-unacknowledged',
+    'training-not-completed',
+    'weights-not-from-job',
+    'lineage-mismatch',
+    'dataset-quarantined',
+];
+export const LEARNING_ROUTE_SCOPES = ['learning:review', 'learning:export', 'learning:evaluate', 'learning:release', 'learning:train', 'learning:promote'];
+export const NON_RUN_STREAM_SCOPES = ['memory', 'learning', 'server-starts'];
+export const MEMORY_HEALTH_COMPONENTS = ['memory_service', 'memory_log_store', 'memory_key_store', 'memory_envelope_store', 'memory_watermark_freshness'];
+export const MEMORY_RETENTION = ['until-erased'];
+export const MEMORY_RESIDENCY = ['follows-cell'];
+export const MEMORY_KEY_RECOVERY = ['none'];
 export const PLAN_OPERATIONS = ['plan.record'];
 export const RUN_OPERATIONS = ['run.wait', 'run.delegate'];
 export const PLAN_CHECK_KINDS = ['json-shape', 'workspace-command'];
@@ -204,14 +314,20 @@ export const COMPLETION_STATES = [
 ];
 export const VERDICTS = ['verified', 'rejected', 'indeterminate', 'exhausted'];
 export const RUN_TERMINALS = ['complete', 'unverified_artifact', 'cancelled'];
+export const VERIFICATION_REVERSAL_SCOPES = ['run', 'items'];
+export const VERIFICATION_REVERSAL_GROUNDS = ['incorrect', 'incomplete', 'checks-insufficient'];
+export const DECISION_REPLAY_WITHDRAWAL_REASONS = ['source-reversed', 'source-absent'];
 export const SUSPEND_REASONS = ['budget_exhausted', 'provider_failure', 'awaiting_answer', 'operator_pause', 'stagnation', 'remote_task', 'awaiting_approval', 'awaiting_external', 'awaiting_subruns', 'runtime_defect'];
 export const SUB_RUN_STATES = ['running', 'finished', 'failed', 'cancelled'];
 export const SUB_RUN_FINDING_STATES = ['pending', 'returned', 'gap'];
 export const RUN_RESUME_BLOCK_CATEGORIES = ['budget-unavailable', 'answers-outstanding', 'storage-unready', 'authority-unready', 'remote-task-pending'];
 export const WAKE_CLAIM_VIAS = ['cancellation', 'deadline', 'deadline-stale', 'stale'];
 export const BLOCKING_OUTCOME_KINDS = ['parked-item', 'open-effect', 'artifact-evidence'];
-export const LEASE_DENOMINATIONS = ['model_tokens', 'tool_calls', 'bytes', 'compute_ms', 'attention'];
-export const LEASE_POOLS = ['work', 'verification', 'repair'];
+export const LEASE_DENOMINATIONS = ['model_tokens', 'tool_calls', 'bytes', 'compute_ms', 'attention', 'micro_usd'];
+export const LEASE_POOLS = ['work', 'verification', 'repair', 'learning'];
+export const RUN_LEASE_POOLS = ['work', 'verification', 'repair'];
+export const RUN_LEASE_DENOMINATIONS = ['model_tokens', 'tool_calls', 'bytes', 'compute_ms', 'attention'];
+export const RESUME_CAPACITY_POSTURES = ['configured', 'unset'];
 export const LEASE_STATES = ['reserved', 'settled', 'charged'];
 export const CONTROL_VERBS = ['steer', 'redirect', 'cancel', 'answer', 'pause'];
 export const BRANCH_REASONS = ['original', 'steer', 'redirect', 'repair', 'reexecution', 'fork'];
@@ -343,6 +459,21 @@ export const PROFILE_CAPABILITIES = [
     'reversible-http-effect-dispatch',
     'web-search',
     'several-cells-one-database',
+    'sandbox-portable-component',
+    'sandbox-isolated-production',
+];
+export const BINDING_PINNED_PROFILE_CAPABILITIES = [
+    'provider-openai',
+    'provider-anthropic',
+    'provider-openrouter',
+    'provider-together',
+    'provider-fireworks',
+    'environment-process',
+    'environment-oci',
+    'environment-ssh',
+    'environment-firecracker',
+    'environment-openai-agents',
+    'environment-apptainer',
 ];
 export const CAPABILITY_MECHANISMS = [
     'run-engine',
@@ -395,11 +526,30 @@ export const CAPABILITY_MECHANISMS = [
     'regulated-composition',
     'unattended-aggregator-dispatch',
     'production-effect-dispatcher',
+    'unregistered-target-authority',
+    'sandbox-portable-component-tier',
+    'sandbox-isolated-production-tier',
 ];
 export const UNBUILT_CAPABILITY_MECHANISMS = CAPABILITY_MECHANISMS.slice(CAPABILITY_MECHANISMS.indexOf('workspace-instance-attachment'));
 export const CAPABILITY_MANIFEST_BASES = ['observed', 'declared'];
 export const PROFILE_CAPABILITY_STATES = ['supported', 'conditional', 'excluded'];
-export const ENVIRONMENT_PRODUCT_STATES = ['default-supported', 'conditional-supported', 'future-optional'];
+export const RELEASE_EXCLUSIONS = [
+    'firecracker-environment',
+    'apptainer-environment',
+    'openai-agents-environment',
+    'together-provider',
+    'fireworks-provider',
+    'litellm-provider',
+    'hosted-aggregators',
+    'signed-base-images',
+    'warm-pool',
+    'channel-ingress-email',
+    'cloudflare-environment',
+    'aggregator-trigger-ingress',
+    'network-sources',
+    'classification-airlocks',
+];
+export const ENVIRONMENT_PRODUCT_STATES = ['default-supported', 'conditional-supported', 'future-optional', 'excluded'];
 export const ENVIRONMENT_ACCEPTANCE_STATES = ['not-required', 'pending', 'current', 'expired', 'mismatched'];
 export const CONDITIONAL_ENVIRONMENT_BACKENDS = ['ssh', 'firecracker', 'apptainer', 'openai-agents'];
 export const PROFILE_CAPABILITY_REFUSAL_POINTS = ['profile-compilation', 'publication', 'registration', 'intake', 'route', 'not-applicable'];
@@ -490,6 +640,12 @@ export const ROUTE_SCOPES = [
     'effect:approve',
     'effect:grant',
     'effect:read',
+    'learning:evaluate',
+    'learning:export',
+    'learning:promote',
+    'learning:release',
+    'learning:review',
+    'learning:train',
     'memory:erase',
     'memory:read',
     'memory:write',
@@ -521,6 +677,7 @@ export const ROUTE_SCOPES = [
     'run:read',
     'run:reexecute',
     'run:resume',
+    'run:reverse',
     'run:start',
     'source:read',
     'source:write',
@@ -683,11 +840,53 @@ export const DURABLE_EVENTS = [
     'capability.admission.cancelled',
     'closure.epoch.committed',
     'closure.epoch.activated',
+    'verification.reversed',
 ];
 export const PRODUCT_EVENT_FAMILIES = ['work', 'review', 'artifact', 'quality', 'effect', 'terminal', 'consumption', 'environment', 'maintenance'];
 export const PRODUCT_MUTATION_IDEMPOTENCY_SOURCES = ['request-idempotency-key', 'request-control-id', 'artifact-session-key'];
 export const RUN_LIFECYCLE_COMMANDS = ['start', 'resume', 'resume-deferred'];
 export const TRUST_TIERS = ['none', 'process', 'container', 'remote'];
+export const TOOL_HOST_KINDS = [
+    'runtime',
+    'tool-host-process',
+    'aggregator-host',
+    'container-tool-host',
+    'mcp-remote',
+    'environment-in-runtime',
+    'environment-process',
+    'environment-container',
+    'environment-remote',
+    'effect-remote-target',
+    'effect-staging',
+];
+export const TOOL_HOST_KIND_TIER = Object.freeze({
+    runtime: 'none',
+    'tool-host-process': 'process',
+    'aggregator-host': 'process',
+    'container-tool-host': 'container',
+    'mcp-remote': 'remote',
+    'environment-in-runtime': 'none',
+    'environment-process': 'process',
+    'environment-container': 'container',
+    'environment-remote': 'remote',
+    'effect-remote-target': 'remote',
+    'effect-staging': 'none',
+});
+export const TOOL_HOST_KIND_PLANE = Object.freeze({
+    runtime: 'tool-host',
+    'tool-host-process': 'tool-host',
+    'aggregator-host': 'tool-host',
+    'container-tool-host': 'tool-host',
+    'mcp-remote': 'tool-host',
+    'environment-in-runtime': 'environment',
+    'environment-process': 'environment',
+    'environment-container': 'environment',
+    'environment-remote': 'environment',
+    'effect-remote-target': 'effect',
+    'effect-staging': 'effect',
+});
+export const TOOL_HOST_CLAIMS = ['embedder'];
+export const EGRESS_SOURCES = ['model', 'model-fallback', 'tool'];
 export const ENVIRONMENT_BACKENDS = [
     'process',
     'oci',
@@ -697,6 +896,14 @@ export const ENVIRONMENT_BACKENDS = [
     'apptainer',
 ];
 export const ENVIRONMENT_ISOLATIONS = ['none', 'process', 'container', 'remote-host', 'microvm', 'hosted-sandbox'];
+export const ENVIRONMENT_ISOLATION_HOST_KIND = Object.freeze({
+    none: 'environment-in-runtime',
+    process: 'environment-process',
+    container: 'environment-container',
+    microvm: 'environment-container',
+    'remote-host': 'environment-remote',
+    'hosted-sandbox': 'environment-remote',
+});
 export const ENVIRONMENT_SSH_SCHEDULERS = ['direct', 'slurm'];
 export const ENVIRONMENT_MEASUREMENT_PHASES = [
     'server-cold-start',
@@ -744,7 +951,7 @@ export const PRODUCT_RUN_BUNDLE_FORMATS = [
     'zero-ar-run-bundle',
 ];
 export const RUN_BUNDLE_CANONICALIZATIONS = ['canonical-json-1'];
-export const RUN_HEAD_FOLD_PROFILES = ['run-head-v11', 'run-head-v10', 'run-head-v9'];
+export const RUN_HEAD_FOLD_PROFILES = ['run-head-v12', 'run-head-v11', 'run-head-v10', 'run-head-v9'];
 export const PRODUCT_SBOM_FORMATS = [
     'zero-ar-sbom-1',
 ];
@@ -832,6 +1039,9 @@ export const EXTERNAL_EVIDENCE_DEMONSTRATION_SIDES = ['zero-ar', 'conventional-a
 export const PUBLICATION_KINDS = ['agent', 'tool', 'procedure', 'validator', 'posture', 'task-contract', 'semantic', 'domain-pack', 'binding-profile'];
 export const SKILL_ACTIVATION_POLICIES = ['progressive', 'always'];
 export const SKILL_CONTEXT_POLICIES = ['bounded-run-v1'];
+export const HUMAN_INPUT_KINDS = ['answer', 'dismissal', 'steer', 'redirect'];
+export const HUMAN_INPUT_DISPOSITIONS = ['whole', 'digested', 'listed', 'filtered'];
+export const HUMAN_INPUT_WINDOW_POLICIES = ['human-input-share-v1'];
 export const SKILL_RETENTIONS = ['turn', 'checkpoint'];
 export const SKILL_WINDOW_NOTICE_REASONS = ['retention-expired', 'context-budget', 'context-omitted'];
 export const SKILL_OPERATIONS = ['skill.open', 'skill.read', 'skill.search'];

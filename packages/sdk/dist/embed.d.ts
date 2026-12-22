@@ -1,5 +1,7 @@
-import type { BudgetAddition, BudgetAmendmentAccepted, CapabilityAdmissionAccepted, CapabilityAdmissionCancellationRequest, CapabilityAdmissionDecisionRequest, CapabilityAdmissionList, CapabilityAdmissionListRequest, CapabilityAdmissionRequest, CapabilityAdmissionView, ControlAccepted, ControlRequest, IntakeRequest, ProductPackageGraphInput, RecordEnvelope, RunResult, RunSnapshot, RegisterSourceRequest, SourceBindingInput, SourceInstance, SourceList, SourcePreflight, SourceSnapshot, SourceSnapshotPage, SourceSnapshotPageRequest, VerificationPlan } from '@zero-ar/contracts';
+import type { BudgetAddition, BudgetAmendmentAccepted, DecisionReplayRequest, VerificationReversalAccepted, VerificationReversalRequest, CapabilityAdmissionAccepted, CapabilityAdmissionCancellationRequest, CapabilityAdmissionDecisionRequest, CapabilityAdmissionList, CapabilityAdmissionListRequest, CapabilityAdmissionRequest, CapabilityAdmissionView, ControlAccepted, ControlRequest, IntakeRequest, ProductPackageGraphInput, RecordEnvelope, RunResult, RunSnapshot, RegisterSourceRequest, SourceBindingInput, SourceInstance, SourceList, SourcePreflight, SourceSnapshot, SourceSnapshotPage, SourceSnapshotPageRequest, VerificationPlan } from '@zero-ar/contracts';
 import { ZeroARClient } from '@zero-ar/client';
+export type VerificationReversalInput = Omit<VerificationReversalRequest, 'idempotency_key'>;
+export type DecisionReplayInput = Omit<DecisionReplayRequest, 'idempotency_key'>;
 export interface LocalCapabilityAdmissionInput {
     reason: string;
     expected_active_epoch?: number;
@@ -52,6 +54,8 @@ export declare class RunHandle {
     cancel(reason?: string, control_id?: string): Promise<ControlAccepted>;
     control(request: ControlRequest): Promise<ControlAccepted>;
     amendBudgets(add: BudgetAddition, reason?: string, idempotency_key?: string): Promise<BudgetAmendmentAccepted>;
+    reverse(reversal: VerificationReversalInput, idempotency_key?: string): Promise<VerificationReversalAccepted>;
+    replayDecision(binding: DecisionReplayInput, idempotency_key?: string): Promise<RunResult>;
     requestCapability(request: CapabilityAdmissionRequest): Promise<CapabilityAdmissionAccepted>;
     requestCapabilityFromPath(sourcePath: string, input: LocalCapabilityAdmissionInput): Promise<CapabilityAdmissionAccepted>;
     capabilityAdmissions(query?: CapabilityAdmissionListRequest): Promise<CapabilityAdmissionList>;

@@ -2,7 +2,11 @@ import { canonicalJson } from "./canonical.js";
 import { compileProfileCapabilityManifest, profileCapabilityManifestFor, profileCapabilityManifestRef, ProfileCapabilityManifestSchema } from "./capability-profile.js";
 import { refuse } from "./diagnostics.js";
 import { PROFILE_MANIFEST_PREDECESSORS } from "./profile-manifest-history.js";
+import { BINDING_PINNED_PROFILE_CAPABILITIES } from "./vocab.js";
 const KEPT_ENTRY_FIELDS = ['state', 'refusal_point', 'diagnostic_code', 'requirements'];
+function bindingPinnedCapability(capability) {
+    return BINDING_PINNED_PROFILE_CAPABILITIES.includes(capability);
+}
 export function profileManifestExtension(current, earlier) {
     const manifest_ref = String(earlier.manifest_ref);
     if (!ProfileCapabilityManifestSchema.safeParse(earlier).success) {
@@ -22,7 +26,10 @@ export function profileManifestExtension(current, earlier) {
             breaks.push(`the current manifest removes ${entry.capability}`);
             continue;
         }
-        const changed = KEPT_ENTRY_FIELDS.filter((field) => canonicalJson(entry[field]) !== canonicalJson(now[field]));
+        const widened = entry.state === 'excluded' && now.state === 'conditional';
+        const narrowed = entry.state === 'conditional' && now.state === 'excluded' && bindingPinnedCapability(entry.capability);
+        const relaxed = (field) => (field === 'state' && (widened || narrowed)) || (field === 'diagnostic_code' && narrowed);
+        const changed = KEPT_ENTRY_FIELDS.filter((field) => !relaxed(field) && canonicalJson(entry[field]) !== canonicalJson(now[field]));
         if (entry.vectors.some(vector => !now.vectors.includes(vector)))
             changed.push('vectors');
         if (changed.length > 0)

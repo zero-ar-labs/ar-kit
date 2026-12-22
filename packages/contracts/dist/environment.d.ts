@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import type { ToolHostKind } from './vocab.js';
 export declare const EnvironmentBackendSchema: z.ZodEnum<{
     ssh: "ssh";
     firecracker: "firecracker";
@@ -2441,6 +2442,7 @@ export interface EnvironmentExecutionPort {
         version: string;
     };
     readonly profiles: Readonly<Record<string, string>>;
+    readonly placements?: Readonly<Record<string, ToolHostKind>>;
     execute(request: EnvironmentExecutionRequest, signal?: AbortSignal): Promise<EnvironmentExecutionResult>;
     recover?(request: EnvironmentExecutionRequest, history: readonly {
         type: string;
@@ -2454,6 +2456,11 @@ export interface EnvironmentExecutionPort {
         run_id: string;
         tools: readonly string[];
     }): Promise<Readonly<Record<string, string>>>;
+    confirmForRun?(input: {
+        tenant: string;
+        run_id: string;
+        profiles: Readonly<Record<string, string>>;
+    }): Promise<void>;
     suspendRun(run_id: string): Promise<SuspendedEnvironmentHandle[]>;
     resumeRun(run_id: string): Promise<{
         reconciled_jobs: number;

@@ -22,13 +22,14 @@ import { EnvironmentAcceptanceLifecycleSchema, EnvironmentAcceptanceReportBodySc
 import { ArtifactSweepRequestSchema, ArtifactSweepResultSchema, ArtifactTransferOmissionSchema, RunStateClosureManifestSchema, RunStateClosureMemberSchema, RunStateRehydrationMemberSchema, RunStateRehydrationReportSchema, RuntimeArtifactCommittedRecordSchema, RuntimeArtifactCommittedSessionSchema, RuntimeArtifactIntendedUseSchema, RuntimeArtifactManifestSchema, RuntimeArtifactProvenanceInputSchema, RuntimeArtifactReadySessionSchema, RuntimeArtifactSessionRequestSchema, RuntimeArtifactSessionStatusSchema, } from "./runtime-artifacts.js";
 import { RunContinuationAcceptedSchema, RunContinuationAdmissionRequestSchema, RunContinuationCapsuleSchema, RunContinuationCompatibilityReportSchema, RunContinuationDeclarationSchema, RunContinuationExecutorSchema, RunContinuationDestinationIdentitySchema, RunHandoffReceiptSchema, RunHandoffRecordedSchema, RunHandoffRequestSchema, } from "./run-transfer.js";
 import { ExternalObservationAcceptedSchema, ExternalObservationAppliedSchema, ExternalObservationArtifactSchema, ExternalObservationContentSchema, ExternalObservationProvenanceSchema, ExternalObservationRecordedSchema, ExternalObservationRequestSchema, VerifiedRepresentedActorSchema, } from "./external-observations.js";
-import { GatewayAdapterManifestSchema, GatewayDeliveryCursorSchema, ArtifactReadRequestSchema, DeclareFallbackSetRequestSchema, ModelFallbackSetSchema, ResolvedModelPlanSchema, SetDefaultModelAliasRequestSchema, SetModelAliasRequestSchema, SkillDescriptorSchema, SkillLoadResultSchema, SkillOpenRequestSchema, SkillReadRequestSchema, SkillSearchRequestSchema, SkillSearchResultSchema, TenantModelPoolSchema, } from "./integration.js";
+import { GatewayAdapterManifestSchema, GatewayDeliveryCursorSchema, ArtifactReadRequestSchema, DeclareFallbackSetRequestSchema, ModelFallbackSetSchema, ResolvedModelPlanSchema, SetDefaultModelAliasRequestSchema, SetModelAliasRequestSchema, SkillDescriptorSchema, SkillLoadResultSchema, SkillOpenRequestSchema, SkillReadRequestSchema, SkillSearchRequestSchema, SkillSearchResultSchema, TenantModelPoolSchema, HUMAN_INPUT_SHARE_MAX_PPM, HUMAN_INPUT_SHARE_MIN_PPM, } from "./integration.js";
 import { AdmitModelAdapterRequestSchema, AdmittedModelAdapterSchema, CreateExternalCredentialBindingRequestSchema, CreateProviderInstanceRequestSchema, CredentialBindingSchema, EnableProviderModelRequestSchema, ModelSelectionSchema, ProtectedCredentialIngestRequestSchema, ProviderCompatibilitySchema, ProviderCatalogueSchema, ProviderInstanceListSchema, ProviderInstanceSchema, ProviderModelEntrySchema, RevokeCredentialRequestSchema, RotateExternalCredentialRequestSchema, RotateProtectedCredentialRequestSchema, SyncProviderCatalogueRequestSchema, } from "./providers.js";
 import { EnableToolSourceToolsRequestSchema, RegisterToolSourceRequestSchema, SyncToolSourceCatalogueRequestSchema, ToolSourceCatalogueSchema, ToolSourceDriftRecordSchema, ToolSourceDriftReportSchema, ToolSourceEnablementSchema, ToolSourceListSchema, ToolSourceSchema, ToolSourceStateRequestSchema, ToolSourceTestResultSchema, ToolSourceToolEntrySchema, } from "./tool-sources.js";
 import { DocumentExtractionPageSchema, DocumentExtractionResultSchema, RegisterSourceRequestSchema, ResolvedSourceBindingSchema, SourceBindingInputSchema, SourceInstanceSchema, SourceExtractorIdentitySchema, SourceListSchema, SourceLocatorSchema, SourceBoundsSchema, SourceOperationRequestSchema, SourceOperationResultSchema, SourcePreflightSchema, SourceSnapshotMemberSchema, SourceSnapshotPageRequestSchema, SourceSnapshotPageSchema, SourceSnapshotSchema, } from "./sources.js";
 import { MemoryAssertionInputSchema, MemoryAssertionSchema, MemorySubjectErasureRequestSchema, MemorySubjectErasureOutcomeSchema, MemorySubjectImportOutcomeSchema, MemorySubjectImportRequestSchema, MemorySubjectKeyMaterialSchema, MemorySubjectTransferBundleSchema, MemorySubjectTransferRequestSchema, MemoryWrappedKeySchema, MemoryHistoryRequestSchema, MemoryHistoryResponseSchema, MemoryBindingSchema, MemoryReadEnvelopeSchema, MemoryReadRequestSchema, MemoryReadResponseSchema, ModelMemoryProposalSchema, ModelMemoryReadRequestSchema, ProtectedMemoryReadEnvelopeSchema, ResolvedMemoryBindingSchema, MemorySupersedeRequestSchema, MemorySupersedeOutcomeSchema, MemoryWriteOutcomeSchema, RunMemoryReadOutcomeSchema, } from "./memory.js";
+import { LearningDatasetExportOutcomeSchema, LearningDatasetExportRequestSchema, LearningCapacityOutcomeSchema, LearningCapacityRequestSchema, LearningDatasetStatusSchema, LearningDecisionCaptureSchema, LearningDestinationRequestSchema, LearningEvaluationFreezeOutcomeSchema, LearningEvaluationFreezeRequestSchema, LearningEvaluationViewSchema, LearningEventReceiptSchema, LearningEventSchema, LearningOutcomeRequestSchema, LearningOverrunAcknowledgmentRequestSchema, LearningActiveReleaseSchema, LearningReleaseCheckOutcomeSchema, LearningReleaseCheckRequestSchema, LearningReleaseDecisionRequestSchema, LearningReleaseListSchema, LearningReleaseOutcomeSchema, LearningReleaseRollbackRequestSchema, LearningReleaseStageRequestSchema, LearningQualificationOutcomeSchema, LearningQualificationRequestSchema, LearningRebuildOutcomeSchema, LearningRebuiltRecordSchema, LearningReviewHistorySchema, LearningReviewRequestSchema, LearningRightsRequestSchema, LearningSweepOutcomeSchema, LearningTaskRequestSchema, LearningTrainerRequestSchema, LearningTrainingJobRequestSchema, LearningTrainingJobViewSchema, LearningTrainingOutcomeSchema, LearningWithdrawalRequestSchema, } from "./learning.js";
 import { AssuranceEnvelopeSchema, InteropBindingManifestBodySchema, InteropBindingManifestSchema, InteropCapabilitySchema, InteropConnectionSchema, InteropJsonSchema, InteropProtocolRegistryEntrySchema, InteropProtocolRegistrySchema, McpImportedToolPlanSchema, McpImportedResourcePlanSchema, McpPeerResourceSchema, McpPeerSnapshotBodySchema, McpPeerSnapshotSchema, McpPeerToolSchema, McpPendingInputSchema, McpPublishedWorkEntrypointSchema, McpTaskAliasSchema, McpTaskProjectionSchema, } from "./interop.js";
-import { ATTENTION_ADMISSION_RESULTS, BLOCKING_OUTCOME_KINDS, BRANCH_REASONS, CLAIM_REPRESENTATIONS, ASK_TIMINGS, VALIDATOR_INPUT_EXTENSIONS, CHECKPOINT_VIEWS, CONTROLLER_MODES, SAMPLED_ORACLE_OUTCOMES, SEQUENTIAL_STOP_REASONS, WAKE_CLAIM_VIAS, OPERATION_CLASSES, PACK_CLAIM_KINDS, TOOL_EXECUTION_OUTCOMES, TOOL_METERING, TOOL_VIEW_SELECTION_REASONS, WORKSPACE_SLOTS, CONTROL_VERBS, DURABLE_EVENTS, ENTRY_ROLES, EVIDENCE_GRADES, EXTERNAL_EVIDENCE_CLASSIFICATIONS, EXTERNAL_EVIDENCE_CAMPAIGN_MODES, EXTERNAL_EVIDENCE_DECISION_KINDS, EXTERNAL_EVIDENCE_DEGRADATIONS, EXTERNAL_EVIDENCE_DEMONSTRATION_SIDES, EXTERNAL_EVIDENCE_ENVIRONMENT_KINDS, EXTERNAL_EVIDENCE_INVARIANTS, EXTERNAL_EVIDENCE_INVARIANT_STATUSES, EXTERNAL_EVIDENCE_PROPERTY_FAMILIES, EXTERNAL_EVIDENCE_REFERENCE_VECTORS, EXTERNAL_EVIDENCE_STANDINGS, EXTERNAL_EVIDENCE_STRENGTHS, FAILURE_CLASSES, ITEM_STATES, LEASE_DENOMINATIONS, LEASE_POOLS, LEASE_STATES, MEMORY_CLASSIFICATIONS, MEMORY_EVENT_KINDS, MCP_REMOTE_TASK_CAUSES, MCP_REMOTE_TASK_STATES, MODEL_CATALOGUE_SOURCES, MODEL_CONTROL_OPERATION_KINDS, MODEL_CREDENTIAL_MODES, MODEL_PROTOCOL_ADAPTERS, MODEL_PROVIDERS, MODEL_PROVIDER_PROFILES, MODEL_USAGE_MEASUREMENTS, INPUT_BOUND_BASES, PROFILES, PRODUCT_EVENT_FAMILIES, PRODUCT_RUN_BUNDLE_FORMATS, RECORD_TYPES, RECORD_TYPE_VERSIONS, SKILL_RETENTIONS, SKILL_CONTEXT_POLICIES, SKILL_WINDOW_NOTICE_REASONS, REVIEW_ITEM_KINDS, REVIEW_ITEM_STATES, RUN_REVIEW_STATES, RUN_STATUSES, RUN_TERMINALS, RUN_RESUME_BLOCK_CATEGORIES, RUN_LIFECYCLE_COMMANDS, RUN_BUNDLE_CANONICALIZATIONS, RUN_HEAD_FOLD_PROFILES, SUSPEND_REASONS, SUB_RUN_FINDING_STATES, SUB_RUN_STATES, COMPLETION_STATES, STOP_REASONS, POSTGRES_DEPLOYMENT_MODES, POSTGRES_LATENCY_OPERATIONS, POSTGRES_LATENCY_REPORT_STATUSES, POSTGRES_LATENCY_TOPOLOGIES, STORE_KINDS, VALIDATOR_CLASSES, VALIDATOR_EVIDENCE_GRADES, VERIFICATION_PLAN_REFUSAL_CODES, VALIDATOR_OUTCOMES, VERDICTS, DIAGNOSTIC_SEVERITIES, TRUST_TIERS, ASSURANCE_COMPLETION_CLASSES, PLAN_CHECK_KINDS, } from "./vocab.js";
+import { ATTENTION_ADMISSION_RESULTS, BLOCKING_OUTCOME_KINDS, BRANCH_REASONS, CLAIM_REPRESENTATIONS, ASK_TIMINGS, VALIDATOR_INPUT_EXTENSIONS, CHECKPOINT_VIEWS, CONTROLLER_MODES, SAMPLED_ORACLE_OUTCOMES, SEQUENTIAL_STOP_REASONS, WAKE_CLAIM_VIAS, OPERATION_CLASSES, PACK_CLAIM_KINDS, TOOL_EXECUTION_OUTCOMES, TOOL_METERING, TOOL_VIEW_SELECTION_REASONS, WORKSPACE_SLOTS, CONTROL_VERBS, DURABLE_EVENTS, ENTRY_ROLES, EVIDENCE_GRADES, EXTERNAL_EVIDENCE_CLASSIFICATIONS, EXTERNAL_EVIDENCE_CAMPAIGN_MODES, EXTERNAL_EVIDENCE_DECISION_KINDS, EXTERNAL_EVIDENCE_DEGRADATIONS, EXTERNAL_EVIDENCE_DEMONSTRATION_SIDES, EXTERNAL_EVIDENCE_ENVIRONMENT_KINDS, EXTERNAL_EVIDENCE_INVARIANTS, EXTERNAL_EVIDENCE_INVARIANT_STATUSES, EXTERNAL_EVIDENCE_PROPERTY_FAMILIES, EXTERNAL_EVIDENCE_REFERENCE_VECTORS, EXTERNAL_EVIDENCE_STANDINGS, EXTERNAL_EVIDENCE_STRENGTHS, FAILURE_CLASSES, ITEM_STATES, LEASE_DENOMINATIONS, LEASE_POOLS, RUN_LEASE_DENOMINATIONS, RUN_LEASE_POOLS, RESUME_CAPACITY_POSTURES, LEASE_STATES, MEMORY_CLASSIFICATIONS, MEMORY_EVENT_KINDS, MCP_REMOTE_TASK_CAUSES, MCP_REMOTE_TASK_STATES, MODEL_CATALOGUE_SOURCES, MODEL_CONTROL_OPERATION_KINDS, MODEL_CREDENTIAL_MODES, MODEL_PROTOCOL_ADAPTERS, MODEL_PROVIDERS, MODEL_PROVIDER_PROFILES, MODEL_USAGE_MEASUREMENTS, INPUT_BOUND_BASES, PROFILES, PRODUCT_EVENT_FAMILIES, PRODUCT_RUN_BUNDLE_FORMATS, RECORD_TYPES, RECORD_TYPE_VERSIONS, SKILL_RETENTIONS, SKILL_CONTEXT_POLICIES, SKILL_WINDOW_NOTICE_REASONS, HUMAN_INPUT_DISPOSITIONS, HUMAN_INPUT_KINDS, HUMAN_INPUT_WINDOW_POLICIES, REVIEW_ITEM_KINDS, REVIEW_ITEM_STATES, RUN_REVIEW_STATES, RUN_STATUSES, RUN_TERMINALS, VERIFICATION_REVERSAL_GROUNDS, DECISION_REPLAY_WITHDRAWAL_REASONS, VERIFICATION_REVERSAL_SCOPES, RUN_RESUME_BLOCK_CATEGORIES, RUN_LIFECYCLE_COMMANDS, RUN_BUNDLE_CANONICALIZATIONS, RUN_HEAD_FOLD_PROFILES, SUSPEND_REASONS, SUB_RUN_FINDING_STATES, SUB_RUN_STATES, COMPLETION_STATES, STOP_REASONS, POSTGRES_DEPLOYMENT_MODES, POSTGRES_LATENCY_OPERATIONS, POSTGRES_LATENCY_REPORT_STATUSES, POSTGRES_LATENCY_TOPOLOGIES, STORE_KINDS, VALIDATOR_CLASSES, VALIDATOR_EVIDENCE_GRADES, VERIFICATION_PLAN_REFUSAL_CODES, VALIDATOR_OUTCOMES, VERDICTS, DIAGNOSTIC_SEVERITIES, TRUST_TIERS, TOOL_HOST_KINDS, TOOL_HOST_CLAIMS, ASSURANCE_COMPLETION_CLASSES, PLAN_CHECK_KINDS, EGRESS_SOURCES, } from "./vocab.js";
 const id = (prefix) => z.string().regex(new RegExp(`^${prefix}_[0-9a-f]{32}$`), `expected a ${prefix} id`);
 const hash = z.string().regex(/^sha256:[0-9a-f]{64}$/, 'expected sha256:<64 hex>');
 const count = z.number().int().nonnegative();
@@ -38,10 +39,19 @@ function reserved(schema, field, code) {
         context.addIssue({
             code: 'custom',
             input: value,
+            params: { reserved: code },
             message: `${field} is reserved and its mechanism is not wired in this build (${code}). Remove ${field}, or send it to a build whose capability manifest lists that mechanism as wired`,
         });
         return value;
     }, schema).meta({ 'x-zero-ar-reserved': code, description: `Reserved: this build refuses any value with ${code}.` });
+}
+export function reservedIssueCode(error) {
+    for (const issue of error.issues) {
+        const code = issue.code === 'custom' ? issue.params?.reserved : undefined;
+        if (code)
+            return code;
+    }
+    return null;
 }
 const closureAttributionFields = {
     closure_epoch: z.number().int().min(1).optional(),
@@ -185,6 +195,20 @@ export const IntakeRequestSchema = z.strictObject({
     idempotency_key: z.string().min(1).max(256),
     correlation_id: z.string().min(1).max(256).optional(),
 });
+export const RUN_EGRESS_MAX_DESTINATIONS = 256;
+export const TOOL_DESTINATION_NAME_PATTERN = /^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/;
+export const TOOL_DESTINATION_NAME_MAX_LENGTH = 64;
+export const TOOL_DESTINATIONS_MAX = 16;
+export const ToolDestinationNameSchema = z.string().min(1).max(TOOL_DESTINATION_NAME_MAX_LENGTH).regex(TOOL_DESTINATION_NAME_PATTERN);
+export function isToolDestinationName(value) {
+    return ToolDestinationNameSchema.safeParse(value).success;
+}
+export const RunEgressDestinationSchema = z.strictObject({
+    host: z.string().min(1).max(300),
+    why: z.string().min(1).max(300),
+    source: z.enum(EGRESS_SOURCES),
+});
+export const ObservationWaitPermissionSchema = z.literal(true);
 export const ResolvedRunManifestSchema = z.strictObject({
     schema: z.literal('resolved-run-manifest/1'),
     contract_version: z.literal('v1'),
@@ -199,6 +223,7 @@ export const ResolvedRunManifestSchema = z.strictObject({
         instructions_ref: hash,
         publication_ref: hash.nullable(),
         sub_runs: SubRunPolicySchema.optional(),
+        observation_wait: ObservationWaitPermissionSchema.optional(),
     }),
     context: z.strictObject({ assembler: z.string(), version: z.string(), ref: hash, posture_ref: hash.nullable() }),
     model: z.strictObject({
@@ -254,6 +279,7 @@ export const ResolvedRunManifestSchema = z.strictObject({
     execution_environments: z.array(hash),
     environment_profiles: z.record(z.string().min(1).max(200), hash).optional(),
     workspace_instances: z.array(ResolvedWorkspaceInstanceSchema).max(32).optional(),
+    egress: z.array(RunEgressDestinationSchema).max(RUN_EGRESS_MAX_DESTINATIONS).optional(),
 });
 export const CHECK_INPUT_DEFAULT_BYTES = 512 * 1_024;
 export const CHECK_INPUT_MAX_BYTES = 16 * 1_048_576;
@@ -261,6 +287,7 @@ export const TaskContractSchema = z.strictObject({
     name: z.string().min(1),
     version: z.string().regex(/^\d+\.\d+\.\d+$/),
     invariants: z.array(z.string().min(1)).min(1),
+    require_content_verification: z.literal(true).optional(),
     acceptance_rules: z.array(z.string().min(1)).min(1),
     checkpoint_every_items: z.number().int().positive(),
     checkpoint_phase_boundaries: z
@@ -640,6 +667,42 @@ export const BudgetAmendmentRequestSchema = z.strictObject({
     add: BudgetAdditionSchema,
     reason: z.string().min(1).max(1_000).optional(),
 });
+export const VERIFICATION_REVERSALS_LIMIT = 100;
+export const VERIFICATION_REVERSAL_ITEMS_LIMIT = 1_000;
+export const VerificationReversalRequestSchema = z.strictObject({
+    idempotency_key: z.string().min(1).max(256),
+    scope: z.enum(VERIFICATION_REVERSAL_SCOPES),
+    item_ids: z.array(z.string().min(1).max(512)).max(VERIFICATION_REVERSAL_ITEMS_LIMIT).optional(),
+    grounds: z.enum(VERIFICATION_REVERSAL_GROUNDS),
+    reason: z.string().min(1).max(1_000),
+}).superRefine((request, context) => {
+    const items = request.item_ids ?? [];
+    if (request.scope === 'run' && items.length > 0) {
+        context.addIssue({ code: 'custom', path: ['item_ids'], message: 'a reversal of the whole run names no items; use scope items to name them' });
+    }
+    if (request.scope === 'items' && items.length === 0) {
+        context.addIssue({ code: 'custom', path: ['item_ids'], message: 'a reversal of items names at least one item' });
+    }
+    if (new Set(items).size !== items.length) {
+        context.addIssue({ code: 'custom', path: ['item_ids'], message: 'each item is named once' });
+    }
+});
+export const VerificationReversalSummarySchema = z.strictObject({
+    record_id: id('rec'),
+    scope: z.enum(VERIFICATION_REVERSAL_SCOPES),
+    item_ids: z.array(z.string().min(1).max(512)).max(VERIFICATION_REVERSAL_ITEMS_LIMIT),
+    grounds: z.enum(VERIFICATION_REVERSAL_GROUNDS),
+    reason: z.string().min(1).max(1_000),
+    principal: z.string().min(1),
+    at: z.string(),
+});
+export const DecisionReplayRequestSchema = z.strictObject({
+    idempotency_key: z.string().min(1).max(256),
+    artifact_ref: hash,
+    evidence_ref: hash,
+    procedure_ref: hash,
+    task_contract_ref: hash,
+});
 export const RunResumeDeferredRequestSchema = RunLifecycleCommandRequestSchema.extend({
     not_before: z.string().datetime().optional(),
 });
@@ -799,6 +862,29 @@ const VerificationConcludedV1Fields = {
     examined: z.array(z.strictObject({ validator: z.string(), input_hash: z.string(), items: z.number() })),
     evidence_blockers: z.array(ArtifactEvidenceBlockerSchema).optional(),
 };
+const CheckpointRejectedV1Fields = {
+    checkpoint_id: z.string(),
+    rejected_items: z.array(z.string()),
+    surviving_items: z.array(z.string()),
+    failure_class: z.enum(FAILURE_CLASSES),
+    reason: z.string(),
+    validator_versions: z.array(z.string()),
+    repair_scope: z
+        .strictObject({
+        affected: count,
+        traversed_edges: count,
+        reused: count,
+        widening_depth: count,
+        recomputed_fraction_ppm: count,
+        avoided_recomputation: count,
+        reused_nodes: z.array(z.string()),
+        reason: z.string(),
+        projection_hash: hash.optional(),
+        max_nodes: count.optional(),
+    })
+        .nullable(),
+    sampling: SequentialSamplingRecordSchema.optional(),
+};
 const ModelCallStartedV1Shape = {
     turn: count,
     call_id: hash,
@@ -811,6 +897,23 @@ const ModelCallStartedV1Shape = {
     input_bound: z.strictObject({ tokens: count, basis: z.enum(INPUT_BOUND_BASES) }).optional(),
 };
 const ModelCallStartedV1Schema = closureAttributed(ModelCallStartedV1Shape);
+const ModelCallFinishedV1Fields = {
+    turn: count,
+    entry_id: id('ent').optional(),
+    stop_reason: z.enum(STOP_REASONS),
+    usage: z.strictObject({
+        input_tokens: count,
+        output_tokens: count,
+        measurement: z.enum(MODEL_USAGE_MEASUREMENTS).optional(),
+        metered: z.boolean().optional(),
+    }),
+};
+const usageDetailValue = z.union([z.number(), z.boolean(), z.null()]);
+export const ProviderResponseFactsSchema = z.strictObject({
+    model: z.string().min(1).max(256).optional(),
+    upstream: z.string().min(1).max(128).optional(),
+    usage_details: z.record(z.string().max(64), z.union([usageDetailValue, z.record(z.string().max(64), usageDetailValue)])).optional(),
+});
 const ModelCallStartedV2Schema = closureAttributed({
     ...ModelCallStartedV1Shape,
     max_output_tokens: z.number().int().min(1),
@@ -874,6 +977,30 @@ export const PolicySkillWindowSchema = z.strictObject({
     used_tokens: count,
     skills: z.array(z.strictObject({ skill_ref: hash, entry_ref: hash, tokens: count })),
 });
+export const HumanInputMarkSchema = z.strictObject({
+    kind: z.enum(HUMAN_INPUT_KINDS),
+    control_id: z.string().min(1).max(128),
+});
+export const HumanInputWindowSchema = z.strictObject({
+    policy: z.enum(HUMAN_INPUT_WINDOW_POLICIES),
+    window_share_ppm: z.number().int().min(HUMAN_INPUT_SHARE_MIN_PPM).max(HUMAN_INPUT_SHARE_MAX_PPM),
+    budget_tokens: count,
+    allowance_tokens: count,
+    effective_allowance_tokens: count,
+    reserved_tokens: count,
+    used_tokens: count,
+    digest_chars: z.number().int().min(1),
+    entries: z.array(z.strictObject({
+        entry_id: id('ent'),
+        kind: z.enum(HUMAN_INPUT_KINDS),
+        control_id: z.string().min(1).max(128),
+        tokens: count,
+        disposition: z.enum(HUMAN_INPUT_DISPOSITIONS),
+        reason: z.string().min(1).max(200).optional(),
+    })),
+    notice_hash: hash.nullable(),
+    notice_tokens: count,
+});
 export const SkillWindowNoticesSchema = z.strictObject({
     reserved_tokens: count,
     notices: z.array(z.strictObject({
@@ -883,6 +1010,18 @@ export const SkillWindowNoticesSchema = z.strictObject({
     })).max(16),
     omitted: count,
 });
+const EntryAppendedV1Fields = {
+    entry_id: id('ent'),
+    parent_id: id('ent').nullable(),
+    role: z.enum(ENTRY_ROLES),
+    content_hash: hash,
+    branch_id: id('brn'),
+    abandoned: z.boolean(),
+};
+const EntryAppendedFields = {
+    ...EntryAppendedV1Fields,
+    human_input: HumanInputMarkSchema.optional(),
+};
 const WorkStatusV4Fields = { items_declared: count, remaining: z.array(z.string()).max(13), untouched: count };
 const ContextAssembledFields = {
     turn: count,
@@ -937,6 +1076,7 @@ const ContextAssembledFields = {
     hierarchy: ContextHierarchyWindowSchema.optional(),
     instructions_tokens: count.optional(),
     work_status: z.strictObject({ ...WorkStatusV4Fields, placement: z.literal('trailing').optional() }).optional(),
+    human_input: HumanInputWindowSchema.optional(),
 };
 export const RECORD_PAYLOADS = {
     'run.created': z.strictObject({
@@ -989,14 +1129,7 @@ export const RECORD_PAYLOADS = {
         reason: z.string().nullable(),
         not_before: z.string().datetime().nullable().optional(),
     }),
-    'entry.appended': z.strictObject({
-        entry_id: id('ent'),
-        parent_id: id('ent').nullable(),
-        role: z.enum(ENTRY_ROLES),
-        content_hash: hash,
-        branch_id: id('brn'),
-        abandoned: z.boolean(),
-    }),
+    'entry.appended': z.strictObject(EntryAppendedFields),
     'branch.created': z.strictObject({
         branch_id: id('brn'),
         reason: z.enum(BRANCH_REASONS),
@@ -1042,15 +1175,8 @@ export const RECORD_PAYLOADS = {
     }),
     'model.call.started': ModelCallStartedV2Schema,
     'model.call.finished': closureAttributed({
-        turn: count,
-        entry_id: id('ent').optional(),
-        stop_reason: z.enum(STOP_REASONS),
-        usage: z.strictObject({
-            input_tokens: count,
-            output_tokens: count,
-            measurement: z.enum(MODEL_USAGE_MEASUREMENTS).optional(),
-            metered: z.boolean().optional(),
-        }),
+        ...ModelCallFinishedV1Fields,
+        provider_response: ProviderResponseFactsSchema.optional(),
     }),
     'model.call.failed': closureAttributed({
         turn: count,
@@ -1143,6 +1269,8 @@ export const RECORD_PAYLOADS = {
         version: z.string(),
         operation_class: z.enum(OPERATION_CLASSES),
         isolation: z.enum(TRUST_TIERS),
+        host: z.enum(TOOL_HOST_KINDS).optional(),
+        host_claim: z.enum(TOOL_HOST_CLAIMS).optional(),
         metering: z.enum(TOOL_METERING),
         refused: z.boolean(),
         clause: z.string().nullable(),
@@ -1160,6 +1288,7 @@ export const RECORD_PAYLOADS = {
         elapsed_ms: count,
         output: z.string().max(4_096).nullable(),
         error: z.string().nullable(),
+        clause: z.string().optional(),
     }),
     'environment.prepare.requested': closureAttributedSchema(PrepareEnvironmentRequestSchema),
     'environment.prepared': closureAttributedSchema(PrepareEnvironmentResultSchema),
@@ -1182,6 +1311,13 @@ export const RECORD_PAYLOADS = {
     'environment.teardown.recorded': closureAttributedSchema(TeardownEnvironmentResultSchema),
     'environment.abandon.requested': closureAttributedSchema(AbandonEnvironmentRequestSchema),
     'environment.abandoned': closureAttributedSchema(AbandonEnvironmentResultSchema),
+    'environment.server.started': z.strictObject({
+        tenant_ref: hash,
+        opened_at: z.string().datetime(),
+        listening_at: z.string().datetime(),
+        cold_start_ms: z.number().nonnegative().finite(),
+        adapter_digests: z.array(hash).min(1).max(256),
+    }),
     'effect.prepared': z.strictObject({
         descriptor: EffectDescriptorSchema,
         grant_ref: hash,
@@ -1268,6 +1404,7 @@ export const RECORD_PAYLOADS = {
         reason: z.string(),
         checkpoint_id: z.string(),
         escalation_class: z.string().min(1).max(200).optional(),
+        validator_class: z.enum(VALIDATOR_CLASSES).optional(),
         question: AgentQuestionRecordSchema.optional(),
     }),
     'item.invalidated': z.strictObject({
@@ -1298,27 +1435,8 @@ export const RECORD_PAYLOADS = {
         findings: z.array(ValidatorFindingRecordSchema).max(VALIDATOR_FINDINGS_LIMIT).optional(),
     }),
     'checkpoint.rejected': closureAttributed({
-        checkpoint_id: z.string(),
-        rejected_items: z.array(z.string()),
-        surviving_items: z.array(z.string()),
-        failure_class: z.enum(FAILURE_CLASSES),
-        reason: z.string(),
-        validator_versions: z.array(z.string()),
-        repair_scope: z
-            .strictObject({
-            affected: count,
-            traversed_edges: count,
-            reused: count,
-            widening_depth: count,
-            recomputed_fraction_ppm: count,
-            avoided_recomputation: count,
-            reused_nodes: z.array(z.string()),
-            reason: z.string(),
-            projection_hash: hash.optional(),
-            max_nodes: count.optional(),
-        })
-            .nullable(),
-        sampling: SequentialSamplingRecordSchema.optional(),
+        ...CheckpointRejectedV1Fields,
+        repairable: z.literal(false).optional(),
     }),
     'checkpoint.indeterminate': closureAttributed({
         ...CheckpointIndeterminateV1Fields,
@@ -1407,6 +1525,8 @@ export const RECORD_PAYLOADS = {
         assertion_ids: z.array(hash),
         reason: z.string().nullable(),
     }),
+    'learning.event.recorded': LearningEventSchema,
+    'learning.rebuilt': LearningRebuiltRecordSchema,
     'reexecution.started': z.strictObject({
         from_run_id: id('run'),
         at_entry_id: id('ent'),
@@ -1519,6 +1639,16 @@ export const RECORD_PAYLOADS = {
     'state.closure.rehydrated': StateClosureRehydratedV2Schema,
     'executor.continuation.accepted': ExecutorContinuationAcceptedV2Schema,
     'run.handoff.recorded': RunHandoffRecordedSchema,
+    'decision.replayed': z.strictObject({
+        source_run_id: id('run'),
+        source_verdict_record_id: id('rec'),
+        source_artifact_entry_id: id('ent'),
+        artifact_ref: hash,
+        evidence_ref: hash,
+        procedure_ref: hash,
+        task_contract_ref: hash,
+        tenant: z.string().min(1),
+    }),
     'plan.recorded': z.strictObject({
         revision: z.number().int().positive(),
         items: z.array(PlanItemSchema).min(1).max(200),
@@ -1532,25 +1662,41 @@ export const RECORD_PAYLOADS = {
         request_fingerprint: hash,
         added: BudgetAdditionSchema,
         budgets: BudgetsSchema,
-        pools: z.array(z.strictObject({ pool: z.enum(LEASE_POOLS), denomination: z.enum(LEASE_DENOMINATIONS), amount: count })),
+        pools: z.array(z.strictObject({ pool: z.enum(RUN_LEASE_POOLS), denomination: z.enum(RUN_LEASE_DENOMINATIONS), amount: count })),
         principal: z.string().min(1),
         reason: z.string().max(1_000).nullable(),
     }),
+    'verification.reversed': z.strictObject({
+        idempotency_key: z.string().min(1).max(256),
+        request_fingerprint: hash,
+        verdict_record_id: id('rec'),
+        scope: z.enum(VERIFICATION_REVERSAL_SCOPES),
+        item_ids: z.array(z.string().min(1).max(512)).max(VERIFICATION_REVERSAL_ITEMS_LIMIT),
+        grounds: z.enum(VERIFICATION_REVERSAL_GROUNDS),
+        reason: z.string().min(1).max(1_000),
+        principal: z.string().min(1),
+    }),
 };
 const ContextAssembledV4Fields = { ...ContextAssembledFields, work_status: z.strictObject(WorkStatusV4Fields).optional() };
+const { human_input: _human_input, ...ContextAssembledV5Fields } = ContextAssembledFields;
+const { human_input: _human_input_v4, ...ContextAssembledV4Base } = ContextAssembledV4Fields;
 const HISTORICAL_RECORD_PAYLOADS = {
     'context.assembled': {
-        1: closureAttributedSchema(z.strictObject(ContextAssembledV4Fields).omit({ evidence_retention: true, skill_notices: true, policy_skills: true })),
-        2: closureAttributedSchema(z.strictObject(ContextAssembledV4Fields).omit({ skill_notices: true, policy_skills: true })),
-        3: closureAttributedSchema(z.strictObject(ContextAssembledV4Fields).omit({ policy_skills: true })),
-        4: closureAttributedSchema(z.strictObject(ContextAssembledV4Fields)),
+        1: closureAttributedSchema(z.strictObject(ContextAssembledV4Base).omit({ evidence_retention: true, skill_notices: true, policy_skills: true })),
+        2: closureAttributedSchema(z.strictObject(ContextAssembledV4Base).omit({ skill_notices: true, policy_skills: true })),
+        3: closureAttributedSchema(z.strictObject(ContextAssembledV4Base).omit({ policy_skills: true })),
+        4: closureAttributedSchema(z.strictObject(ContextAssembledV4Base)),
+        5: closureAttributedSchema(z.strictObject(ContextAssembledV5Fields)),
     },
+    'entry.appended': { 1: z.strictObject(EntryAppendedV1Fields) },
     'tool.remote.pending': { 1: closureAttributedSchema(RemoteToolTaskHandleSchema.omit({ poll_interval_ms: true })) },
     'checkpoint.passed': { 1: closureAttributedSchema(z.strictObject(CheckpointPassedV1Fields)) },
     'checkpoint.indeterminate': { 1: closureAttributedSchema(z.strictObject(CheckpointIndeterminateV1Fields)) },
+    'checkpoint.rejected': { 1: closureAttributedSchema(z.strictObject(CheckpointRejectedV1Fields)) },
     'verification.concluded': { 1: closureAttributedSchema(z.strictObject(VerificationConcludedV1Fields)) },
     'run.suspended': { 1: RunSuspendedSchema.extend({ reason: z.enum(SUSPEND_REASONS.filter((reason) => reason !== 'runtime_defect')), pending: RunSuspendedSchema.shape.pending.extend({ remote_tools: z.array(RemoteToolTaskHandleSchema.omit({ poll_interval_ms: true })).default([]) }) }) },
     'model.call.started': { 1: ModelCallStartedV1ReaderSchema },
+    'model.call.finished': { 1: closureAttributed(ModelCallFinishedV1Fields) },
     'state.closure.rehydrated': { 1: StateClosureRehydratedV1Schema },
     'executor.continuation.accepted': { 1: ExecutorContinuationAcceptedV1Schema },
 };
@@ -1613,6 +1759,7 @@ export const RunSnapshotSchema = z.strictObject({
     pending_capability_admission_count: count.optional(),
     sub_runs: SubRunSummarySchema.optional(),
     sub_run: z.strictObject({ parent_run_id: id('run'), depth: count }).optional(),
+    reversals: z.array(VerificationReversalSummarySchema).max(VERIFICATION_REVERSALS_LIMIT).optional(),
     snapshot_version: count,
 });
 export const WorkQueryRequestSchema = z.strictObject({
@@ -1646,6 +1793,7 @@ export const WorkQueryItemSchema = z.strictObject({
     correlation_id: z.string().min(1).max(256).nullable(),
     agent_name: z.string(),
     objective: z.string(),
+    reversed: z.enum(VERIFICATION_REVERSAL_SCOPES).optional(),
 });
 export const WorkQueryPageSchema = z.strictObject({
     items: z.array(WorkQueryItemSchema).max(100),
@@ -1855,6 +2003,11 @@ export const ExternalEvidenceComparisonSchema = z.strictObject({
     }),
     publishable: z.boolean(),
 });
+export const ResumeCapacityPostureSchema = z.strictObject({
+    state: z.enum(RESUME_CAPACITY_POSTURES),
+    ceilings: z.array(z.strictObject({ pool: z.enum(RUN_LEASE_POOLS), denomination: z.enum(RUN_LEASE_DENOMINATIONS), ceiling: count })),
+    statement: z.string().min(1),
+});
 export const IntegrityHealthSchema = z.strictObject({
     available: z.boolean(),
     readiness: z.enum(['ready', 'unready']),
@@ -1885,6 +2038,8 @@ export const RunResultSchema = z.strictObject({
     handover: z.array(z.string()),
     integrity: RunIntegritySummarySchema.nullable().optional(),
     sub_runs: SubRunSummarySchema.optional(),
+    reversals: z.array(VerificationReversalSummarySchema).max(VERIFICATION_REVERSALS_LIMIT).optional(),
+    replay_withdrawn: z.strictObject({ source_run_id: id('run'), reason: z.enum(DECISION_REPLAY_WITHDRAWAL_REASONS) }).optional(),
 });
 export const DiagnosticSchema = z.strictObject({
     code: z.string(),
@@ -1894,7 +2049,10 @@ export const DiagnosticSchema = z.strictObject({
     received: z.string().optional(),
     alternatives: z.array(z.string()).optional(),
     fix: z.string().optional(),
-    clause: z.string().optional(),
+    clause: z.string().optional().meta({
+        deprecated: true,
+        description: 'Deprecated on the wire. Omitted unless the server operator opts in to internal rule references; read code instead.',
+    }),
 });
 export const ObservationEventSchema = z.strictObject({
     seq: z.number().int().positive(),
@@ -1922,6 +2080,7 @@ export const HealthResponseSchema = z.strictObject({
     task_contracts: z.array(z.strictObject({ name: z.string(), version: z.string(), ref: hash })),
     integrity: IntegrityHealthSchema.nullable().optional(),
     protocol_registry: InteropProtocolRegistrySchema.optional(),
+    resume_capacity: ResumeCapacityPostureSchema.optional(),
 });
 export const DatabaseMetricSummarySchema = z.strictObject({
     name: z.string(),
@@ -2026,6 +2185,17 @@ export const CreatedRunSchema = z.strictObject({
     created: z.boolean(),
     snapshot: RunSnapshotSchema,
 });
+export const LearningReleasedRunRequestSchema = z.strictObject({
+    idempotency_key: z.string().min(1).max(128).regex(/^[\x21-\x7e]+$/, 'expected printable characters with no spaces'),
+    intake: IntakeRequestSchema.omit({ agent_ref: true, idempotency_key: true }),
+});
+export const LearningReleasedRunOutcomeSchema = z.strictObject({
+    receipt: LearningEventReceiptSchema,
+    release_ref: hash,
+    agent_ref: hash,
+    model_ref: z.string().min(1).max(256),
+    run: CreatedRunSchema,
+});
 export const ControlAcceptedSchema = z.strictObject({ accepted_seq: count });
 export const RunRefSchema = z.strictObject({ run_id: id('run') });
 export const StartAcceptedSchema = z.strictObject({
@@ -2040,6 +2210,13 @@ export const BudgetAmendmentAcceptedSchema = z.strictObject({
     repeated: z.boolean(),
     accepted_seq: z.number().int().positive(),
     budgets: BudgetsSchema,
+});
+export const VerificationReversalAcceptedSchema = z.strictObject({
+    run_id: id('run'),
+    accepted: z.literal(true),
+    repeated: z.boolean(),
+    accepted_seq: z.number().int().positive(),
+    reversal: VerificationReversalSummarySchema,
 });
 export const RebuildOutcomeSchema = z.strictObject({ equal: z.boolean(), healed: z.boolean() });
 export const ImportOutcomeSchema = z.strictObject({
@@ -2070,12 +2247,18 @@ export const ReviewItemSchema = z.strictObject({
     opened_at: z.string().min(1),
     reason: z.string().min(1),
     checkpoint_id: z.string().min(1),
+    escalation_class: z.string().min(1).max(200).optional(),
     due_at: z.string().datetime().nullable().optional(),
     question: AgentQuestionRecordSchema.optional(),
 });
 export const ReviewInboxSchema = z.strictObject({
     items: z.array(ReviewItemSchema),
     truncated: z.boolean(),
+});
+export const ReviewInboxQuerySchema = z.strictObject({
+    kind: z.enum(REVIEW_ITEM_KINDS).optional(),
+    state: z.enum(REVIEW_ITEM_STATES).optional(),
+    limit: z.number().int().min(1).max(1_000).optional(),
 });
 export const ErasureRequestSchema = z.strictObject({
     subject: z.string().min(1).max(256),
@@ -2097,6 +2280,9 @@ export const PostureSchema = z.strictObject({
     owner: z.string().min(1),
     verification_reserve_fraction: z.number().min(0).max(0.9),
     skill_context: z.strictObject({ maximum_window_share_ppm: z.number().int().min(1).max(1_000_000) }).optional(),
+    human_input: z.strictObject({
+        window_share_ppm: z.number().int().min(HUMAN_INPUT_SHARE_MIN_PPM).max(HUMAN_INPUT_SHARE_MAX_PPM),
+    }).optional(),
     optimization: z
         .strictObject({
         checkpoint: z
@@ -2378,6 +2564,9 @@ export const SCHEMA_REGISTRY = {
     RunLifecycleCommandRequestSchema: { schema: RunLifecycleCommandRequestSchema, placement: 'run-management', owner: 'runtime-core' },
     BudgetAmendmentRequestSchema: { schema: BudgetAmendmentRequestSchema, placement: 'run-management', owner: 'runtime-core' },
     BudgetAmendmentAcceptedSchema: { schema: BudgetAmendmentAcceptedSchema, placement: 'run-management', owner: 'runtime-core' },
+    VerificationReversalRequestSchema: { schema: VerificationReversalRequestSchema, placement: 'run-management', owner: 'runtime-core' },
+    VerificationReversalAcceptedSchema: { schema: VerificationReversalAcceptedSchema, placement: 'run-management', owner: 'runtime-core' },
+    DecisionReplayRequestSchema: { schema: DecisionReplayRequestSchema, placement: 'run-management', owner: 'runtime-core' },
     RunRefSchema: { schema: RunRefSchema, placement: 'run-management', owner: 'runtime-core' },
     StartAcceptedSchema: { schema: StartAcceptedSchema, placement: 'run-management', owner: 'runtime-core' },
     RebuildOutcomeSchema: { schema: RebuildOutcomeSchema, placement: 'run-management', owner: 'runtime-core' },
@@ -2394,6 +2583,7 @@ export const SCHEMA_REGISTRY = {
     RecordsPageSchema: { schema: RecordsPageSchema, placement: 'observation', owner: 'runtime-core' },
     ReviewItemSchema: { schema: ReviewItemSchema, placement: 'observation', owner: 'quality-plane' },
     ReviewInboxSchema: { schema: ReviewInboxSchema, placement: 'observation', owner: 'quality-plane' },
+    ReviewInboxQuerySchema: { schema: ReviewInboxQuerySchema, placement: 'observation', owner: 'quality-plane' },
     ErasureRequestSchema: { schema: ErasureRequestSchema, placement: 'operator-management', owner: 'runtime-core' },
     ErasureOutcomeSchema: { schema: ErasureOutcomeSchema, placement: 'operator-management', owner: 'runtime-core' },
     DomainPackSchema: { schema: DomainPackSchema, placement: 'authoring', owner: 'contracts-dx' },
@@ -2530,6 +2720,42 @@ export const SCHEMA_REGISTRY = {
     RunStateRehydrationReportSchema: { schema: RunStateRehydrationReportSchema, placement: 'run-management', owner: 'runtime-core' },
     AliasHistorySchema: { schema: AliasHistorySchema, placement: 'publication', owner: 'contracts-dx' },
     RegistryRebuildOutcomeSchema: { schema: RegistryRebuildOutcomeSchema, placement: 'publication', owner: 'contracts-dx' },
+    LearningRebuildOutcomeSchema: { schema: LearningRebuildOutcomeSchema, placement: 'operator-management', owner: 'runtime-core' },
+    LearningTaskRequestSchema: { schema: LearningTaskRequestSchema, placement: 'operator-management', owner: 'quality-plane' },
+    LearningDestinationRequestSchema: { schema: LearningDestinationRequestSchema, placement: 'operator-management', owner: 'quality-plane' },
+    LearningRightsRequestSchema: { schema: LearningRightsRequestSchema, placement: 'operator-management', owner: 'quality-plane' },
+    LearningWithdrawalRequestSchema: { schema: LearningWithdrawalRequestSchema, placement: 'operator-management', owner: 'quality-plane' },
+    LearningReviewRequestSchema: { schema: LearningReviewRequestSchema, placement: 'operator-management', owner: 'quality-plane' },
+    LearningOutcomeRequestSchema: { schema: LearningOutcomeRequestSchema, placement: 'operator-management', owner: 'quality-plane' },
+    LearningEventReceiptSchema: { schema: LearningEventReceiptSchema, placement: 'operator-management', owner: 'quality-plane' },
+    LearningDecisionCaptureSchema: { schema: LearningDecisionCaptureSchema, placement: 'operator-management', owner: 'quality-plane' },
+    LearningReviewHistorySchema: { schema: LearningReviewHistorySchema, placement: 'operator-management', owner: 'quality-plane' },
+    LearningDatasetExportRequestSchema: { schema: LearningDatasetExportRequestSchema, placement: 'operator-management', owner: 'quality-plane' },
+    LearningDatasetExportOutcomeSchema: { schema: LearningDatasetExportOutcomeSchema, placement: 'operator-management', owner: 'quality-plane' },
+    LearningDatasetStatusSchema: { schema: LearningDatasetStatusSchema, placement: 'operator-management', owner: 'quality-plane' },
+    LearningSweepOutcomeSchema: { schema: LearningSweepOutcomeSchema, placement: 'operator-management', owner: 'quality-plane' },
+    LearningEvaluationFreezeRequestSchema: { schema: LearningEvaluationFreezeRequestSchema, placement: 'operator-management', owner: 'quality-plane' },
+    LearningEvaluationFreezeOutcomeSchema: { schema: LearningEvaluationFreezeOutcomeSchema, placement: 'operator-management', owner: 'quality-plane' },
+    LearningEvaluationViewSchema: { schema: LearningEvaluationViewSchema, placement: 'operator-management', owner: 'quality-plane' },
+    LearningQualificationRequestSchema: { schema: LearningQualificationRequestSchema, placement: 'operator-management', owner: 'quality-plane' },
+    LearningQualificationOutcomeSchema: { schema: LearningQualificationOutcomeSchema, placement: 'operator-management', owner: 'quality-plane' },
+    LearningCapacityRequestSchema: { schema: LearningCapacityRequestSchema, placement: 'operator-management', owner: 'quality-plane' },
+    LearningCapacityOutcomeSchema: { schema: LearningCapacityOutcomeSchema, placement: 'operator-management', owner: 'quality-plane' },
+    LearningTrainerRequestSchema: { schema: LearningTrainerRequestSchema, placement: 'operator-management', owner: 'quality-plane' },
+    LearningTrainingJobRequestSchema: { schema: LearningTrainingJobRequestSchema, placement: 'operator-management', owner: 'quality-plane' },
+    LearningTrainingJobViewSchema: { schema: LearningTrainingJobViewSchema, placement: 'operator-management', owner: 'quality-plane' },
+    LearningTrainingOutcomeSchema: { schema: LearningTrainingOutcomeSchema, placement: 'operator-management', owner: 'quality-plane' },
+    LearningOverrunAcknowledgmentRequestSchema: { schema: LearningOverrunAcknowledgmentRequestSchema, placement: 'operator-management', owner: 'quality-plane' },
+    LearningReleaseStageRequestSchema: { schema: LearningReleaseStageRequestSchema, placement: 'operator-management', owner: 'quality-plane' },
+    LearningReleaseCheckRequestSchema: { schema: LearningReleaseCheckRequestSchema, placement: 'operator-management', owner: 'quality-plane' },
+    LearningReleaseDecisionRequestSchema: { schema: LearningReleaseDecisionRequestSchema, placement: 'operator-management', owner: 'quality-plane' },
+    LearningReleaseRollbackRequestSchema: { schema: LearningReleaseRollbackRequestSchema, placement: 'operator-management', owner: 'quality-plane' },
+    LearningReleaseOutcomeSchema: { schema: LearningReleaseOutcomeSchema, placement: 'operator-management', owner: 'quality-plane' },
+    LearningReleaseCheckOutcomeSchema: { schema: LearningReleaseCheckOutcomeSchema, placement: 'operator-management', owner: 'quality-plane' },
+    LearningReleaseListSchema: { schema: LearningReleaseListSchema, placement: 'operator-management', owner: 'quality-plane' },
+    LearningActiveReleaseSchema: { schema: LearningActiveReleaseSchema, placement: 'operator-management', owner: 'quality-plane' },
+    LearningReleasedRunRequestSchema: { schema: LearningReleasedRunRequestSchema, placement: 'operator-management', owner: 'quality-plane' },
+    LearningReleasedRunOutcomeSchema: { schema: LearningReleasedRunOutcomeSchema, placement: 'operator-management', owner: 'quality-plane' },
     PublicationExportFrameSchema: { schema: PublicationExportFrameSchema, placement: 'publication', owner: 'contracts-dx' },
     PublicationImportOutcomeSchema: { schema: PublicationImportOutcomeSchema, placement: 'publication', owner: 'contracts-dx' },
     ToolSourceDriftRecordSchema: { schema: ToolSourceDriftRecordSchema, placement: 'operator-management', owner: 'runtime-core' },

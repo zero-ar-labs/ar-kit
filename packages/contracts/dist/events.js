@@ -47,6 +47,7 @@ export const RECORD_EVENT_MAP = {
     'environment.teardown.recorded': 'environment.teardown.recorded',
     'environment.abandon.requested': null,
     'environment.abandoned': 'environment.abandoned',
+    'environment.server.started': null,
     'effect.prepared': 'effect.prepared',
     'effect.authority.decision': 'effect.authority.decision',
     'effect.authority.invalidated': 'effect.authority.invalidated',
@@ -82,6 +83,8 @@ export const RECORD_EVENT_MAP = {
     'wake.claimed': null,
     'memory.event.recorded': null,
     'memory.read.recorded': null,
+    'learning.event.recorded': null,
+    'learning.rebuilt': null,
     'external.observation.received': 'external.observation.received',
     'external.observation.applied': 'external.observation.applied',
     'projection.rebuilt': 'projection.rebuilt',
@@ -94,6 +97,8 @@ export const RECORD_EVENT_MAP = {
     'state.closure.rehydrated': null,
     'executor.continuation.accepted': null,
     'run.handoff.recorded': null,
+    'decision.replayed': null,
+    'verification.reversed': 'verification.reversed',
 };
 export const DURABLE_EVENT_FAMILY = {
     'run.started': 'work',
@@ -149,4 +154,5 @@ export const DURABLE_EVENT_FAMILY = {
     'capability.admission.cancelled': 'review',
     'closure.epoch.committed': 'review',
     'closure.epoch.activated': 'work',
+    'verification.reversed': 'quality',
 };

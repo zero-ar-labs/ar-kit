@@ -6,7 +6,7 @@ run, with its history and current position intact. The agent calls the
 selected models and tools within declared limits. A result receives the
 status *verified* only when its named checks pass.
 
-> This page describes the Zero-AR version 0.6.0 release candidate. Publication
+> This page describes the Zero-AR version 0.7.0 release candidate. Publication
 > is a separate release step. It uses controlled English based
 > on ASD-STE100, but it is not certified ASD-STE100. Commands and field names
 > are in a monospace font.
@@ -46,12 +46,12 @@ In each deployment, the W0 Kernel runs the work, the Quality Plane decides
 whether the work is verified, and the optional Effect Plane holds the
 authority to change outside systems.
 
-## What version 0.6.0 includes
+## What version 0.7.0 includes
 
 | Capability | What it does | Condition |
 |---|---|---|
 | Recovery without a person | After a restart, work in progress continues without an operator command. | A run that a person paused, or that waits for a person, continues to wait. |
-| Open goals | An agent can write a plan, name its checks, do the work, repair it and propose completion without an owner task contract. | Zero-AR, not the agent, decides whether the named checks passed. |
+| Open goals | An agent can write a plan, name its checks, do the work, repair it and propose completion without an owner task contract. | Zero-AR, not the agent, decides whether the named checks passed. A result with no plan cannot be verified: Zero-AR asks for a plan once, and a second proposal without one ends unverified. |
 | Workspace commands | `workspace.exec` runs commands in a container that belongs to the run. Its files stay for the full run. | The operator must configure a digest-pinned workspace image and Docker host capacity. |
 | Reversible effect dispatch | A configured HTTP target can receive a reversible change under an active grant. Zero-AR reports the change as done only when the target gives a definite answer. | The target, the change, its reversal and the grants must all match. |
 | Pause and budget addition | A person can pause a run and add budget to it. | Work in progress finishes before the pause. Resume is a separate command. |
@@ -75,6 +75,12 @@ authority to change outside systems.
 | Concurrent reads | Up to eight consecutive read-only calls can run together. Results return to the correct call, including after cancellation or restart. | Every call needs its own budget. Changes and control instructions remain ordered. |
 | Knowledge without an index | Agents search up to 20,000 documents in each source by literal words, with ranked results continued across calls. They open bounded passages and reuse unchanged document text. | Sources remain read-only. Retention and access limits still apply. Passages cited for an open item remain available until it verifies. |
 | Several Full Cells | Several cells can serve one shared database, with one cell changing a run at a time. A follower receives durable events on its next stream heartbeat. | A decision sent while another cell holds the run returns HTTP 409 to retry. Participant credentials are not forwarded between cells. |
+| Reversal of verified work | A person can record that verified work was wrong after the run ended, for the whole run or for named items. The history keeps both what the checks found and what the person found. | Only a run that finished verified can be reversed. The person needs permission to reverse work. A reversal cannot be withdrawn. |
+| Network limits per run | Each new run can reach only the hosts of its own model, its fallback models and its tools. A call to another host is refused before it costs anything. | Actions through your application and the cell's own storage use the deployment's settings. A copy or sub-run of a run cannot reach more than that run. |
+| Learning from verified work | People review the work of runs, record usage rights and export the reviewed work of verified runs as a training dataset. | Only runs that finished verified, and were not reversed or erased, export. Only explicit reviews give training targets. Each step needs its own permission. |
+| Specialist training and release | A training request reserves its cost cap from a dollar limit before Zero-AR calls the trainer you registered. A model trained outside Zero-AR comes back as a release package, and only the task owner approves it after it passes a frozen evaluation. | Zero-AR does not train models. Every training cost it shows is the trainer's own report. |
+| Reuse of a verified decision | A new run can be verified from the decision of an earlier verified run without a model call. | This works only for one item with no tools, actions, sources, memory or human input, and with fixed checks that run without network access. |
+| Imports across 1.x | A run exported by 0.6.0 or a later release imports with the same status and result, and without model calls, tools or actions. | Continuing an imported run is not promised. |
 
 ## Who uses Zero-AR
 
@@ -223,7 +229,7 @@ time. A pause never stops work in progress. To stop the current step now, use
 - An identity provider or a secret store.
 - The outside systems where effects occur.
 
-## Known limits in 0.6.0
+## Known limits in 0.7.0
 
 - Controls and budget additions record the application that sent them, not
   the end user it acted for.
@@ -246,9 +252,11 @@ time. A pause never stops work in progress. To stop the current step now, use
 - Some behavior is in the code but not yet proven through a shipped
   deployment. One example is artifact provenance through a real environment.
 - The hosted Full Cell does not yet record environment cost totals.
+- Learning, training requests, specialist releases and decision reuse are
+  tested on Local Lite only. They are not yet tested on a Full Cell database.
 
 ---
 
-This page describes Zero-AR version 0.6.0. It describes what Zero-AR does and
+This page describes Zero-AR version 0.7.0. It describes what Zero-AR does and
 what it guarantees. The commands and names on this page are those of the
 public API and the `zeroar` command.

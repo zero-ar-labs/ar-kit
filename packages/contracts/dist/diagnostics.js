@@ -1,3 +1,10 @@
+export function publicDiagnostic(d, options = {}) {
+    if (options.include_clause || d.clause === undefined)
+        return d;
+    const served = { ...d };
+    delete served.clause;
+    return served;
+}
 export class DiagnosticError extends Error {
     diagnostic;
     constructor(diagnostic) {
@@ -9,7 +16,7 @@ export class DiagnosticError extends Error {
 export function refuse(diagnostic) {
     throw new DiagnosticError({ severity: 'error', ...diagnostic });
 }
-export function renderDiagnostic(d) {
+export function renderDiagnostic(d, options = {}) {
     const parts = [`${d.severity} ${d.code}: ${d.message}`];
     if (d.path)
         parts.push(`at ${d.path}`);
@@ -17,7 +24,7 @@ export function renderDiagnostic(d) {
         parts.push(`valid: ${d.alternatives.join(', ')}`);
     if (d.fix)
         parts.push(`fix: ${d.fix}`);
-    if (d.clause)
+    if (d.clause && options.include_clause)
         parts.push(`clause ${d.clause}`);
     return parts.map((part, index) => (index < parts.length - 1 ? part.replace(/\.$/, '') : part)).join('. ');
 }

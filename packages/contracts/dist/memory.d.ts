@@ -1,5 +1,11 @@
 import { z } from 'zod';
-import type { MemoryClassification } from './vocab.js';
+import type { MemoryClassification, MemoryKeyRecovery, MemoryResidency, MemoryRetention } from './vocab.js';
+export interface MemoryTenantPolicy {
+    retention: MemoryRetention;
+    residency: MemoryResidency;
+    key_recovery: MemoryKeyRecovery;
+}
+export declare const MEMORY_TENANT_POLICY: Readonly<MemoryTenantPolicy>;
 export declare const MemoryBindingSchema: z.ZodObject<{
     name: z.ZodString;
     subject: z.ZodObject<{

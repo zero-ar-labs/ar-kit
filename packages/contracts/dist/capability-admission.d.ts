@@ -90,6 +90,12 @@ export declare const CapabilityNextActionSchema: z.ZodObject<{
         "fork-or-continue": "fork-or-continue";
     }>;
     required_scope: z.ZodNullable<z.ZodEnum<{
+        "learning:review": "learning:review";
+        "learning:export": "learning:export";
+        "learning:evaluate": "learning:evaluate";
+        "learning:release": "learning:release";
+        "learning:train": "learning:train";
+        "learning:promote": "learning:promote";
         "artifact:write": "artifact:write";
         "capability:cancel": "capability:cancel";
         "capability:decide": "capability:decide";
@@ -140,6 +146,7 @@ export declare const CapabilityNextActionSchema: z.ZodObject<{
         "run:read": "run:read";
         "run:reexecute": "run:reexecute";
         "run:resume": "run:resume";
+        "run:reverse": "run:reverse";
         "run:start": "run:start";
         "source:read": "source:read";
         "source:write": "source:write";
@@ -262,6 +269,12 @@ export declare const CapabilityAdmissionPlanSchema: z.ZodObject<{
             "fork-or-continue": "fork-or-continue";
         }>;
         required_scope: z.ZodNullable<z.ZodEnum<{
+            "learning:review": "learning:review";
+            "learning:export": "learning:export";
+            "learning:evaluate": "learning:evaluate";
+            "learning:release": "learning:release";
+            "learning:train": "learning:train";
+            "learning:promote": "learning:promote";
             "artifact:write": "artifact:write";
             "capability:cancel": "capability:cancel";
             "capability:decide": "capability:decide";
@@ -312,6 +325,7 @@ export declare const CapabilityAdmissionPlanSchema: z.ZodObject<{
             "run:read": "run:read";
             "run:reexecute": "run:reexecute";
             "run:resume": "run:resume";
+            "run:reverse": "run:reverse";
             "run:start": "run:start";
             "source:read": "source:read";
             "source:write": "source:write";
@@ -364,6 +378,12 @@ export declare const CapabilityAdmissionViewSchema: z.ZodObject<{
         application_principal: z.ZodString;
         represented_principal: z.ZodNullable<z.ZodString>;
         scope: z.ZodEnum<{
+            "learning:review": "learning:review";
+            "learning:export": "learning:export";
+            "learning:evaluate": "learning:evaluate";
+            "learning:release": "learning:release";
+            "learning:train": "learning:train";
+            "learning:promote": "learning:promote";
             "artifact:write": "artifact:write";
             "capability:cancel": "capability:cancel";
             "capability:decide": "capability:decide";
@@ -414,6 +434,7 @@ export declare const CapabilityAdmissionViewSchema: z.ZodObject<{
             "run:read": "run:read";
             "run:reexecute": "run:reexecute";
             "run:resume": "run:resume";
+            "run:reverse": "run:reverse";
             "run:start": "run:start";
             "source:read": "source:read";
             "source:write": "source:write";
@@ -536,6 +557,12 @@ export declare const CapabilityAdmissionViewSchema: z.ZodObject<{
                 "fork-or-continue": "fork-or-continue";
             }>;
             required_scope: z.ZodNullable<z.ZodEnum<{
+                "learning:review": "learning:review";
+                "learning:export": "learning:export";
+                "learning:evaluate": "learning:evaluate";
+                "learning:release": "learning:release";
+                "learning:train": "learning:train";
+                "learning:promote": "learning:promote";
                 "artifact:write": "artifact:write";
                 "capability:cancel": "capability:cancel";
                 "capability:decide": "capability:decide";
@@ -586,6 +613,7 @@ export declare const CapabilityAdmissionViewSchema: z.ZodObject<{
                 "run:read": "run:read";
                 "run:reexecute": "run:reexecute";
                 "run:resume": "run:resume";
+                "run:reverse": "run:reverse";
                 "run:start": "run:start";
                 "source:read": "source:read";
                 "source:write": "source:write";
@@ -640,6 +668,12 @@ export declare const CapabilityAdmissionViewSchema: z.ZodObject<{
             "fork-or-continue": "fork-or-continue";
         }>;
         required_scope: z.ZodNullable<z.ZodEnum<{
+            "learning:review": "learning:review";
+            "learning:export": "learning:export";
+            "learning:evaluate": "learning:evaluate";
+            "learning:release": "learning:release";
+            "learning:train": "learning:train";
+            "learning:promote": "learning:promote";
             "artifact:write": "artifact:write";
             "capability:cancel": "capability:cancel";
             "capability:decide": "capability:decide";
@@ -690,6 +724,7 @@ export declare const CapabilityAdmissionViewSchema: z.ZodObject<{
             "run:read": "run:read";
             "run:reexecute": "run:reexecute";
             "run:resume": "run:resume";
+            "run:reverse": "run:reverse";
             "run:start": "run:start";
             "source:read": "source:read";
             "source:write": "source:write";
@@ -731,6 +766,12 @@ export declare const CapabilityAdmissionListSchema: z.ZodObject<{
             application_principal: z.ZodString;
             represented_principal: z.ZodNullable<z.ZodString>;
             scope: z.ZodEnum<{
+                "learning:review": "learning:review";
+                "learning:export": "learning:export";
+                "learning:evaluate": "learning:evaluate";
+                "learning:release": "learning:release";
+                "learning:train": "learning:train";
+                "learning:promote": "learning:promote";
                 "artifact:write": "artifact:write";
                 "capability:cancel": "capability:cancel";
                 "capability:decide": "capability:decide";
@@ -781,6 +822,7 @@ export declare const CapabilityAdmissionListSchema: z.ZodObject<{
                 "run:read": "run:read";
                 "run:reexecute": "run:reexecute";
                 "run:resume": "run:resume";
+                "run:reverse": "run:reverse";
                 "run:start": "run:start";
                 "source:read": "source:read";
                 "source:write": "source:write";
@@ -903,6 +945,12 @@ export declare const CapabilityAdmissionListSchema: z.ZodObject<{
                     "fork-or-continue": "fork-or-continue";
                 }>;
                 required_scope: z.ZodNullable<z.ZodEnum<{
+                    "learning:review": "learning:review";
+                    "learning:export": "learning:export";
+                    "learning:evaluate": "learning:evaluate";
+                    "learning:release": "learning:release";
+                    "learning:train": "learning:train";
+                    "learning:promote": "learning:promote";
                     "artifact:write": "artifact:write";
                     "capability:cancel": "capability:cancel";
                     "capability:decide": "capability:decide";
@@ -953,6 +1001,7 @@ export declare const CapabilityAdmissionListSchema: z.ZodObject<{
                     "run:read": "run:read";
                     "run:reexecute": "run:reexecute";
                     "run:resume": "run:resume";
+                    "run:reverse": "run:reverse";
                     "run:start": "run:start";
                     "source:read": "source:read";
                     "source:write": "source:write";
@@ -1007,6 +1056,12 @@ export declare const CapabilityAdmissionListSchema: z.ZodObject<{
                 "fork-or-continue": "fork-or-continue";
             }>;
             required_scope: z.ZodNullable<z.ZodEnum<{
+                "learning:review": "learning:review";
+                "learning:export": "learning:export";
+                "learning:evaluate": "learning:evaluate";
+                "learning:release": "learning:release";
+                "learning:train": "learning:train";
+                "learning:promote": "learning:promote";
                 "artifact:write": "artifact:write";
                 "capability:cancel": "capability:cancel";
                 "capability:decide": "capability:decide";
@@ -1057,6 +1112,7 @@ export declare const CapabilityAdmissionListSchema: z.ZodObject<{
                 "run:read": "run:read";
                 "run:reexecute": "run:reexecute";
                 "run:resume": "run:resume";
+                "run:reverse": "run:reverse";
                 "run:start": "run:start";
                 "source:read": "source:read";
                 "source:write": "source:write";
@@ -1104,6 +1160,12 @@ export declare const CapabilityAdmissionAcceptedSchema: z.ZodObject<{
             application_principal: z.ZodString;
             represented_principal: z.ZodNullable<z.ZodString>;
             scope: z.ZodEnum<{
+                "learning:review": "learning:review";
+                "learning:export": "learning:export";
+                "learning:evaluate": "learning:evaluate";
+                "learning:release": "learning:release";
+                "learning:train": "learning:train";
+                "learning:promote": "learning:promote";
                 "artifact:write": "artifact:write";
                 "capability:cancel": "capability:cancel";
                 "capability:decide": "capability:decide";
@@ -1154,6 +1216,7 @@ export declare const CapabilityAdmissionAcceptedSchema: z.ZodObject<{
                 "run:read": "run:read";
                 "run:reexecute": "run:reexecute";
                 "run:resume": "run:resume";
+                "run:reverse": "run:reverse";
                 "run:start": "run:start";
                 "source:read": "source:read";
                 "source:write": "source:write";
@@ -1276,6 +1339,12 @@ export declare const CapabilityAdmissionAcceptedSchema: z.ZodObject<{
                     "fork-or-continue": "fork-or-continue";
                 }>;
                 required_scope: z.ZodNullable<z.ZodEnum<{
+                    "learning:review": "learning:review";
+                    "learning:export": "learning:export";
+                    "learning:evaluate": "learning:evaluate";
+                    "learning:release": "learning:release";
+                    "learning:train": "learning:train";
+                    "learning:promote": "learning:promote";
                     "artifact:write": "artifact:write";
                     "capability:cancel": "capability:cancel";
                     "capability:decide": "capability:decide";
@@ -1326,6 +1395,7 @@ export declare const CapabilityAdmissionAcceptedSchema: z.ZodObject<{
                     "run:read": "run:read";
                     "run:reexecute": "run:reexecute";
                     "run:resume": "run:resume";
+                    "run:reverse": "run:reverse";
                     "run:start": "run:start";
                     "source:read": "source:read";
                     "source:write": "source:write";
@@ -1380,6 +1450,12 @@ export declare const CapabilityAdmissionAcceptedSchema: z.ZodObject<{
                 "fork-or-continue": "fork-or-continue";
             }>;
             required_scope: z.ZodNullable<z.ZodEnum<{
+                "learning:review": "learning:review";
+                "learning:export": "learning:export";
+                "learning:evaluate": "learning:evaluate";
+                "learning:release": "learning:release";
+                "learning:train": "learning:train";
+                "learning:promote": "learning:promote";
                 "artifact:write": "artifact:write";
                 "capability:cancel": "capability:cancel";
                 "capability:decide": "capability:decide";
@@ -1430,6 +1506,7 @@ export declare const CapabilityAdmissionAcceptedSchema: z.ZodObject<{
                 "run:read": "run:read";
                 "run:reexecute": "run:reexecute";
                 "run:resume": "run:resume";
+                "run:reverse": "run:reverse";
                 "run:start": "run:start";
                 "source:read": "source:read";
                 "source:write": "source:write";

@@ -548,6 +548,8 @@ export declare const EnvironmentMeasurementSummarySchema: z.ZodObject<{
     p99: z.ZodNumber;
     maximum: z.ZodNumber;
     mean: z.ZodNumber;
+    window_started_at: z.ZodOptional<z.ZodString>;
+    window_ended_at: z.ZodOptional<z.ZodString>;
 }, z.core.$strict>;
 export type EnvironmentMeasurementSummary = z.infer<typeof EnvironmentMeasurementSummarySchema>;
 export declare const EnvironmentMetricsSchema: z.ZodObject<{
@@ -586,6 +588,8 @@ export declare const EnvironmentMetricsSchema: z.ZodObject<{
         p99: z.ZodNumber;
         maximum: z.ZodNumber;
         mean: z.ZodNumber;
+        window_started_at: z.ZodOptional<z.ZodString>;
+        window_ended_at: z.ZodOptional<z.ZodString>;
     }, z.core.$strict>>>;
     cost_by_adapter: z.ZodRecord<z.ZodString, z.ZodRecord<z.ZodString, z.ZodNumber>>;
 }, z.core.$strict>;

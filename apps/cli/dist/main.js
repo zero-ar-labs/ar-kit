@@ -3,7 +3,7 @@ import { mkdirSync, readFileSync, statSync, writeFileSync, existsSync } from 'no
 import { createInterface } from 'node:readline';
 import { basename, dirname, join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { CONTRACT_VERSION, HealthResponseSchema, AUTHORING_SCAFFOLD_KINDS, CapabilityAdmissionRequestSchema, DiagnosticError, AdmitModelAdapterRequestSchema, CreateExternalCredentialBindingRequestSchema, CreateProviderInstanceRequestSchema, DeclareFallbackSetRequestSchema, EnableProviderModelRequestSchema, EnableToolSourceToolsRequestSchema, ProtectedCredentialIngestRequestSchema, RegisterEnvironmentRequestSchema, RegisterSourceRequestSchema, RegisterToolSourceRequestSchema, RunContinuationDeclarationSchema, RUN_PORTABILITY_LEVELS, RevokeCredentialRequestSchema, RotateExternalCredentialRequestSchema, RotateProtectedCredentialRequestSchema, SetDefaultModelAliasRequestSchema, SetModelAliasRequestSchema, SyncProviderCatalogueRequestSchema, SyncToolSourceCatalogueRequestSchema, ToolSourceStateRequestSchema, canonicalJson, makeId, turnCeilingForBudget, productEnvironmentNames, productEnvironmentValue, profileCapabilitySummaryFor, resolveCommandTarget, renderDiagnostic, shortId, SUCCESSOR_PRODUCT_IDENTITY, SUPPORTED_NODE_RUNTIME, isSupportedNodeRuntime, productLocalDataDirectory, } from '@zero-ar/contracts';
+import { CONTRACT_VERSION, HealthResponseSchema, AUTHORING_SCAFFOLD_KINDS, CapabilityAdmissionRequestSchema, DiagnosticError, AdmitModelAdapterRequestSchema, CreateExternalCredentialBindingRequestSchema, CreateProviderInstanceRequestSchema, DeclareFallbackSetRequestSchema, EnableProviderModelRequestSchema, EnableToolSourceToolsRequestSchema, ProtectedCredentialIngestRequestSchema, RegisterEnvironmentRequestSchema, RegisterSourceRequestSchema, RegisterToolSourceRequestSchema, RunContinuationDeclarationSchema, RUN_PORTABILITY_LEVELS, RevokeCredentialRequestSchema, RotateExternalCredentialRequestSchema, RotateProtectedCredentialRequestSchema, SetDefaultModelAliasRequestSchema, SetModelAliasRequestSchema, SyncProviderCatalogueRequestSchema, SyncToolSourceCatalogueRequestSchema, ToolSourceStateRequestSchema, canonicalJson, makeId, turnCeilingForBudget, productEnvironmentNames, parseResumeCeilingsVariable, productEnvironmentValue, resumeCapacityPosture, profileCapabilitySummaryFor, profileGuaranteeExclusions, resolveCommandTarget, renderDiagnostic, shortId, SUCCESSOR_PRODUCT_IDENTITY, SUPPORTED_NODE_RUNTIME, isSupportedNodeRuntime, productLocalDataDirectory, } from '@zero-ar/contracts';
 import { connectRuntimeTarget, ZeroARClient } from '@zero-ar/client';
 import { authoringScaffold, compileAuthoringSource, loadProject, lockBytes, publishCapabilitySource, previewPublicationVerificationPlan, renderPlan, renderVerificationPlan, scaffoldProject, verifyBundle, } from '@zero-ar/sdk';
 import { CLI_COMMANDS, CLI_COMMAND_EXAMPLES, CLI_HELP_SECTIONS, CLI_USAGE_ROWS, cliIdentityReport, createCliContext, isRemoteCapableCommand, } from "./identity.js";
@@ -107,6 +107,20 @@ export async function runCli(options = {}) {
                 const reason = argValue(commandArguments, '--reason');
                 const amended = await client.amendBudgets(run_id, { idempotency_key: argValue(commandArguments, '--idempotency-key') ?? makeId('ctl'), add, ...(reason ? { reason } : {}) });
                 console.log(`budget amended; the run now has ${amended.budgets.consumption.model_tokens} model tokens and ${amended.budgets.max_turns} turns, and a suspended run continues after resume`);
+                return 0;
+            }
+            case 'reverse': {
+                const run_id = need(commandArguments[0], 'run id');
+                const items = (argValue(commandArguments, '--items') ?? '').split(',').map((item) => item.trim()).filter((item) => item.length > 0);
+                const reversed = await client.reverseVerification(run_id, {
+                    idempotency_key: argValue(commandArguments, '--idempotency-key') ?? makeId('ctl'),
+                    scope: items.length > 0 ? 'items' : 'run',
+                    ...(items.length > 0 ? { item_ids: items } : {}),
+                    grounds: need(argValue(commandArguments, '--grounds'), '--grounds incorrect, incomplete or checks-insufficient'),
+                    reason: need(argValue(commandArguments, '--reason'), '--reason text'),
+                });
+                const covered = reversed.reversal.scope === 'run' ? 'the whole result' : reversed.reversal.item_ids.join(', ');
+                console.log(`reversal recorded for ${covered}; the verdict stays as the checks concluded it, and the result now reads verified, later reversed by ${reversed.reversal.principal}`);
                 return 0;
             }
             case 'cancel':
@@ -266,6 +280,7 @@ export async function runCli(options = {}) {
             case 'registry':
             case 'artifact':
             case 'memory':
+            case 'learn':
                 throw new Error(`${command} reached the built-in dispatch, but its command module answers every ${command} operation. Check the command table.`);
         }
     }
@@ -326,12 +341,12 @@ ${sections}
 
 global options
   -h, --help       show the full guide or help for one command
-  --version        show product, runtime, and contract versions
+  --version        show the release, runtime, and contract versions
   --no-color       never write terminal colour sequences
   --url <url>      use a hosted runtime for remote-capable commands
 
 identity
-  product ${identity.product}
+  product ${identity.product} ${identity.version}
   runtime build ${identity.runtime_build}
   execution substrate ${identity.execution_substrate}
 
@@ -415,7 +430,7 @@ function editDistance(left, right) {
 function versionText(context) {
     const identity = cliIdentityReport(context);
     return [
-        `${identity.product} command ${identity.command}`,
+        `${identity.product} ${identity.version}, command ${identity.command}`,
         `runtime build: ${identity.runtime_build}`,
         `execution substrate: ${identity.execution_substrate}`,
         `contract: ${identity.contract_version}`,
@@ -899,7 +914,9 @@ function renderEvent(raw) {
         case 'checkpoint.rejected': {
             const rejected = event.payload['rejected_items'];
             console.log(`${at}  ${t.state('rejected')} checkpoint: ${t.dim(String(event.payload['reason']))}`);
-            console.log(`${at}  repair forks from the last passing checkpoint; ${rejected.length} items invalidated`);
+            console.log(event.payload['repairable'] === false
+                ? `${at}  no repair: a repair cannot change this rejection; ${rejected.length} items invalidated and the run ends unverified`
+                : `${at}  repair forks from the last passing checkpoint; ${rejected.length} items invalidated`);
             return;
         }
         case 'checkpoint.indeterminate':
@@ -947,8 +964,13 @@ async function showResult(client, run_id, asJson = false) {
         console.log(canonicalJson(result));
         return 0;
     }
-    const mark = stateFor(result.terminal, result.verdict);
-    console.log(t.label('result') + '  ' + t.state(mark, result.terminal === 'unverified_artifact' ? 'unverified artifact' : (result.terminal ?? result.status)));
+    const reversedWhole = (result.reversals ?? []).some((reversal) => reversal.scope === 'run');
+    const reversedItems = !reversedWhole && (result.reversals ?? []).length > 0;
+    const withdrawn = result.replay_withdrawn !== undefined;
+    const mark = reversedWhole || withdrawn ? 'rejected' : stateFor(result.terminal, result.verdict);
+    const ended = result.terminal === 'unverified_artifact' ? 'unverified artifact' : (result.terminal ?? result.status);
+    const after = reversedWhole ? ', reversed after verification' : withdrawn ? ', replayed decision withdrawn' : reversedItems ? ', items reversed after verification' : '';
+    console.log(t.label('result') + '  ' + t.state(mark, `${ended}${after}`));
     if (result.artifact) {
         console.log('');
         console.log(neutralize(result.artifact.text));
@@ -1076,6 +1098,7 @@ async function doctor(rest = [], context) {
         ['data directory writable', canWrite(home), `${home} under the working directory`],
         ['offline first run', true, 'the deterministic adapter answers with no provider account'],
         ['run portability levels', true, 'export seals, import verifies and refolds, referenced state rehydrates separately, and executor compatibility is explicit'],
+        ['resume ceilings', ...resumeCeilingsCheck()],
     ];
     const failed = checks.filter(([, ok]) => !ok).length;
     if (rest.includes('--json')) {
@@ -1095,6 +1118,14 @@ async function doctor(rest = [], context) {
         console.log(`${ok ? t.state('verified', 'ok') : t.state('rejected', 'failing')}  ${name}  ${t.dim(detail)}`);
     }
     return failed === 0 ? 0 : 1;
+}
+function resumeCeilingsCheck() {
+    try {
+        return [true, resumeCapacityPosture(parseResumeCeilingsVariable(productEnvironmentValue('RESUME_CEILINGS', process.env), productEnvironmentNames('RESUME_CEILINGS').name)).statement];
+    }
+    catch (error) {
+        return [false, error instanceof DiagnosticError ? error.diagnostic.message : String(error)];
+    }
 }
 function exportedRunPortability(bundle) {
     const frames = bundle.trim().split('\n').map((line) => JSON.parse(line));
@@ -1265,7 +1296,7 @@ async function profile(rest, context) {
                 : process.env['ANTHROPIC_API_KEY']
                     ? 'environment'
                     : null,
-        exclusions: observed ? observed.guarantee_exclusions : capabilityManifest.excluded.map((entry) => `${entry.capability}: ${entry.summary}`),
+        exclusions: observed ? observed.guarantee_exclusions : profileGuaranteeExclusions('local-lite'),
         uninstall: `remove ${home} to erase local profile state; published closures live in the hosted registry`,
     };
     if (rest.includes('--json')) {
