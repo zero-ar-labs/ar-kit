@@ -100,6 +100,11 @@
       "sha256": "3b85e0862f6492b3c363cedebac44f1494718f53d4b669550b1063d708351f61"
     },
     {
+      "path": ".github/workflows/publish-npm-v0.7.0.yml",
+      "bytes": 1740,
+      "sha256": "baac6320c6e7e078ed7cb42d9339eb755069f8c8457cfb8016cea82a5431c8f2"
+    },
+    {
       "path": ".gitignore",
       "bytes": 30,
       "sha256": "8ffe9de56bd30c1a95cd945262d6e3ac355ada4111551dde41f67851b9f1fc55"
@@ -1635,6 +1640,11 @@
       "sha256": "54dfea4ba7296f857f17cea3eace609f3533422281e13562acf6a7b1c4d0dc91"
     },
     {
+      "path": "scripts/publish-npm-v0.7.0.mjs",
+      "bytes": 4925,
+      "sha256": "0736c18c2c3b5a9254e54ea47228f79991cf539d0b7149769b5223ef67e050ea"
+    },
+    {
       "path": "scripts/verify-public-export.mjs",
       "bytes": 6116,
       "sha256": "0f17755dba4865369eaac5a5061c9d2656bea012f573ac0d5720985a61b5aa5b"
@@ -1645,5 +1655,5 @@
       "sha256": "a10578570f0dbe5017671b99148ee66d7559a4d571157c08311005c3feae57a2"
     }
   ],
-  "export_ref": "sha256:ae366c19acf95d18b33d0d26afaf8a2648a29e6a770816b4bfaacd6a1b8c2b14"
+  "export_ref": "sha256:6156a4f5b05718efcc166ff41df34b439740d18b3e5cf47cb61cec519b5a7835"
 }
