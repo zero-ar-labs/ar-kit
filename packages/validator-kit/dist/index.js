@@ -10,6 +10,10 @@ export { airlockExtract, assertLevel, classifiedDerivation, conformAirlockValue,
 const NAME = /^[a-z][a-z0-9]*(?:[.-][a-z0-9]+)*$/;
 const VERSION = /^\d+\.\d+\.\d+$/;
 export const VALIDATOR_FINDINGS = ['pass', 'reject', 'indeterminate'];
+export function outputWithoutBytes(output) {
+    const { text: _text, ...facts } = output;
+    return { ...facts, examined: null };
+}
 export function examinedManifest(input) {
     return {
         input_hash: contentHash(input),
@@ -91,6 +95,7 @@ export function defineValidator(definition) {
         version: definition.version,
         class: definition.class,
         catalogue_entry: catalogueEntry,
+        ...(definition.output_media_types ? { output_media_types: [...definition.output_media_types] } : {}),
         examined: (input) => examinedManifest(input),
         evaluate: async (input, context) => {
             const population = givenItems(input);

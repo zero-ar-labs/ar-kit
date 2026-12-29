@@ -1,5 +1,6 @@
 import { refuse } from "./diagnostics.js";
-import { IMAGE_MEDIA_TYPES } from "./vocab.js";
+import { completionProposalFromInput } from "./model-artifacts.js";
+import { IMAGE_MEDIA_TYPES, PROVIDER_STOP_REASONS } from "./vocab.js";
 function validToolCallId(value) {
     return value.length > 0 && value.length <= 512 && !/[\u0000-\u001f\u007f]/.test(value);
 }
@@ -148,4 +149,80 @@ export function imageTokens(dimensions) {
     const width = Math.max(1, Math.round(dimensions.width * scale));
     const height = Math.max(1, Math.round(dimensions.height * scale));
     return Math.ceil((width * height) / 750);
+}
+export function completionProposalEvent(call_id, operation, input) {
+    const proposal = completionProposalFromInput(input);
+    const text = proposal ? proposal.summary : String(input['artifact'] ?? input['summary'] ?? '');
+    return { type: 'completion_proposal', call_id, operation, input, artifact_text: text, ...(proposal ? { proposal } : {}) };
+}
+export function createdArtifactRefs(messages) {
+    const refs = [];
+    for (const message of messages) {
+        if (message.role !== 'tool' || message.tool_result.name !== 'artifact.create')
+            continue;
+        const text = messageText(message.content);
+        if (!text.includes('"ok":true'))
+            continue;
+        const ref = /"artifact_ref":"(artifact:\/\/[^"]+)"/.exec(text)?.[1];
+        if (ref && !refs.includes(ref))
+            refs.push(ref);
+    }
+    return refs;
+}
+export function resolveCreatedArtifactRef(value, created) {
+    const index = /^created:(\d+)$/.exec(value)?.[1];
+    return index === undefined ? value : created[Number(index)] ?? value;
+}
+export function resolveScriptedToolInput(input, messages) {
+    const ref = input['artifact_ref'];
+    const cited = input['input_artifacts'];
+    const placeholder = (value) => typeof value === 'string' && value.startsWith('created:');
+    if (!placeholder(ref) && !(Array.isArray(cited) && cited.some(placeholder)))
+        return input;
+    const created = createdArtifactRefs(messages);
+    return {
+        ...input,
+        ...(placeholder(ref) ? { artifact_ref: resolveCreatedArtifactRef(ref, created) } : {}),
+        ...(Array.isArray(cited) ? { input_artifacts: cited.map((value) => (placeholder(value) ? resolveCreatedArtifactRef(value, created) : value)) } : {}),
+    };
+}
+export function boundedProviderResponse(raw, credential) {
+    const out = {};
+    for (const key of ['id', 'model', 'provider', 'stop_reason', 'finish_reason']) {
+        const value = raw[key];
+        if (typeof value !== 'string' || value.length > (key === 'model' ? 256 : 128)
+            || (credential && value.includes(credential)) || /(?:bearer |sk-|api_key)/i.test(value))
+            continue;
+        if (key.endsWith('reason')) {
+            if (PROVIDER_STOP_REASONS.has(value))
+                out[key] = value;
+            continue;
+        }
+        const pattern = key === 'id' ? /^(?:gen-|chatcmpl-|resp_|msg_)[a-zA-Z0-9_.:-]+$/
+            : /^[a-zA-Z0-9][a-zA-Z0-9_ ./():+-]*$/;
+        if (pattern.test(value))
+            out[key] = value;
+    }
+    const details = raw['usage_details'];
+    const usage = {};
+    for (const key of ['cache_read_input_tokens', 'cache_creation_input_tokens', 'cost', 'is_byok']) {
+        const value = details?.[key];
+        if (key === 'is_byok' ? typeof value === 'boolean'
+            : typeof value === 'number' && value >= 0 && (key === 'cost' ? Number.isFinite(value) : Number.isSafeInteger(value)))
+            usage[key] = value;
+    }
+    for (const key of ['prompt_tokens_details', 'completion_tokens_details']) {
+        const group = details?.[key];
+        const kept = {};
+        for (const name of ['cached_tokens', 'reasoning_tokens', 'audio_tokens', 'accepted_prediction_tokens', 'rejected_prediction_tokens']) {
+            const value = group?.[name];
+            if (typeof value === 'number' && Number.isSafeInteger(value) && value >= 0)
+                kept[name] = value;
+        }
+        if (Object.keys(kept).length)
+            usage[key] = kept;
+    }
+    if (Object.keys(usage).length)
+        out['usage_details'] = usage;
+    return out;
 }

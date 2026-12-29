@@ -2,16 +2,16 @@
   "schema": "zero-ar-release-images/1",
   "images": [
     {
-      "image": "ghcr.io/zero-ar-labs/zero-ar/full-cell:v0.7.0",
-      "digest": "sha256:784c0a62946c783e70ccf7ae9618c55fa3c8458c975c7fd0db72ed8db4b51cc0",
+      "image": "ghcr.io/zero-ar-labs/zero-ar/full-cell:v0.8.0",
+      "digest": "sha256:1c8e29e0b2a40ab85d8634bc106c01670e6f6ae8263334f16d31daf20eacba04",
       "platforms": [
         "linux/amd64",
         "linux/arm64"
       ]
     },
     {
-      "image": "ghcr.io/zero-ar-labs/zero-ar/local-lite:v0.7.0",
-      "digest": "sha256:57ddf0e1450123b9a944a013c4881a5782c2ff1a50724afdad69958a7e6f24bb",
+      "image": "ghcr.io/zero-ar-labs/zero-ar/local-lite:v0.8.0",
+      "digest": "sha256:b892308308586c44da2b195ddce0e93726ee1d92fd5118fb4975c792082dd558",
       "platforms": [
         "linux/amd64",
         "linux/arm64"

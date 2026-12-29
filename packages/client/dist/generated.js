@@ -51,6 +51,9 @@ export class GeneratedRoutes {
     result(run_id) {
         return this.transport.json('GET', `/v1/runs/${encodeURIComponent(run_id)}/result`);
     }
+    outputs(run_id) {
+        return this.transport.json('GET', `/v1/runs/${encodeURIComponent(run_id)}/outputs`);
+    }
     reverseVerification(run_id, body) {
         return this.transport.json('POST', `/v1/runs/${encodeURIComponent(run_id)}/verification-reversals`, body);
     }

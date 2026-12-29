@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { refuse } from "./diagnostics.js";
 import { contentHash } from "./ids.js";
 import { AGGREGATOR_PROVIDERS, ARTIFACT_BACKENDS, CELL_GUARANTEE_EXCLUSIONS, EFFECT_PLANE_MODES, ENVIRONMENT_BACKENDS, MODEL_PROVIDERS, OPERATION_CLASSES, PROFILE_CAPABILITIES, PROFILE_CAPABILITY_REFUSAL_POINTS, PROFILE_CAPABILITY_STATES, PROFILE_COMPONENTS, PROFILES, RELEASE_EXCLUSIONS, } from "./vocab.js";
+import { MODEL_ARTIFACT_BYTES_CEILING } from "./model-artifacts.js";
 const hash = z.string().regex(/^sha256:[0-9a-f]{64}$/, 'expected sha256:<64 hex>');
 const requirementId = z.string().regex(/^[A-Z][A-Z0-9]*(?:-[A-Z0-9]+)*-\d{2,3}$/, 'expected a requirement id');
 const vectorId = z.string().regex(/^(?:[KQEX]CV|[A-Z0-9-]+-CV)-\d{3}$/, 'expected a conformance vector id');
@@ -12,6 +13,7 @@ export const ProfileArtifactPolicySchema = z.strictObject({
     tool_result_inline_threshold_bytes: z.number().int().min(0).max(sixtyFourKiB),
     tool_result_max_artifact_bytes: z.number().int().min(1).max(16 * oneMiB),
     tool_result_range_read_max_bytes: z.number().int().min(1).max(oneMiB),
+    model_artifact_max_bytes: z.number().int().min(1).max(MODEL_ARTIFACT_BYTES_CEILING).optional(),
 }).superRefine((policy, ctx) => {
     if (policy.tool_result_max_artifact_bytes < policy.tool_result_inline_threshold_bytes) {
         ctx.addIssue({
@@ -592,6 +594,7 @@ const firstBetaArtifactPolicy = {
     tool_result_inline_threshold_bytes: 4_096,
     tool_result_max_artifact_bytes: oneMiB,
     tool_result_range_read_max_bytes: sixtyFourKiB,
+    model_artifact_max_bytes: MODEL_ARTIFACT_BYTES_CEILING,
 };
 const RELEASE_LINE_EXCLUSIONS = [
     {
@@ -712,7 +715,7 @@ export const PROFILE_CAPABILITY_MANIFESTS = {
         schema: 'zero-ar-profile-capability-manifest/1',
         manifest_id: 'local-lite',
         profile: 'local-lite',
-        version: '1.6.0',
+        version: '1.7.0',
         capability_vocabulary_ref: contentHash(PROFILE_CAPABILITIES),
         model_providers: ['scripted', 'openai', 'anthropic', 'openrouter', 'openai-compatible'],
         aggregator_providers: [],
@@ -729,7 +732,7 @@ export const PROFILE_CAPABILITY_MANIFESTS = {
         schema: 'zero-ar-profile-capability-manifest/1',
         manifest_id: 'first-beta-uat',
         profile: 'small-production',
-        version: '1.6.0',
+        version: '1.7.0',
         capability_vocabulary_ref: contentHash(PROFILE_CAPABILITIES),
         model_providers: ['openai', 'anthropic', 'openrouter'],
         aggregator_providers: [],
@@ -746,7 +749,7 @@ export const PROFILE_CAPABILITY_MANIFESTS = {
         schema: 'zero-ar-profile-capability-manifest/1',
         manifest_id: 'first-beta-full-cell',
         profile: 'full-cell',
-        version: '1.6.0',
+        version: '1.7.0',
         capability_vocabulary_ref: contentHash(PROFILE_CAPABILITIES),
         model_providers: ['openai', 'anthropic', 'openrouter'],
         aggregator_providers: [],
@@ -763,7 +766,7 @@ export const PROFILE_CAPABILITY_MANIFESTS = {
         schema: 'zero-ar-profile-capability-manifest/1',
         manifest_id: 'regulated-future',
         profile: 'regulated',
-        version: '1.6.0',
+        version: '1.7.0',
         capability_vocabulary_ref: contentHash(PROFILE_CAPABILITIES),
         model_providers: ['openai', 'anthropic', 'openrouter'],
         aggregator_providers: [],

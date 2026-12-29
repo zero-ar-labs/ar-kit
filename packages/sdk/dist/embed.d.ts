@@ -1,5 +1,6 @@
-import type { BudgetAddition, BudgetAmendmentAccepted, DecisionReplayRequest, VerificationReversalAccepted, VerificationReversalRequest, CapabilityAdmissionAccepted, CapabilityAdmissionCancellationRequest, CapabilityAdmissionDecisionRequest, CapabilityAdmissionList, CapabilityAdmissionListRequest, CapabilityAdmissionRequest, CapabilityAdmissionView, ControlAccepted, ControlRequest, IntakeRequest, ProductPackageGraphInput, RecordEnvelope, RunResult, RunSnapshot, RegisterSourceRequest, SourceBindingInput, SourceInstance, SourceList, SourcePreflight, SourceSnapshot, SourceSnapshotPage, SourceSnapshotPageRequest, VerificationPlan } from '@zero-ar/contracts';
+import type { OutputRole, RunOutputs, BudgetAddition, BudgetAmendmentAccepted, DecisionReplayRequest, VerificationReversalAccepted, VerificationReversalRequest, CapabilityAdmissionAccepted, CapabilityAdmissionCancellationRequest, CapabilityAdmissionDecisionRequest, CapabilityAdmissionList, CapabilityAdmissionListRequest, CapabilityAdmissionRequest, CapabilityAdmissionView, ControlAccepted, ControlRequest, IntakeRequest, ProductPackageGraphInput, RecordEnvelope, RunResult, RunSnapshot, RegisterSourceRequest, SourceBindingInput, SourceInstance, SourceList, SourcePreflight, SourceSnapshot, SourceSnapshotPage, SourceSnapshotPageRequest, VerificationPlan } from '@zero-ar/contracts';
 import { ZeroARClient } from '@zero-ar/client';
+import type { RunOutputBytes } from '@zero-ar/client';
 export type VerificationReversalInput = Omit<VerificationReversalRequest, 'idempotency_key'>;
 export type DecisionReplayInput = Omit<DecisionReplayRequest, 'idempotency_key'>;
 export interface LocalCapabilityAdmissionInput {
@@ -34,6 +35,9 @@ export interface RunInput {
 export declare class RunHandle {
     readonly id: string;
     private readonly client;
+    private wakePosition;
+    private wakes;
+    private observed;
     constructor(client: ZeroARClient, run_id: string);
     snapshot(): Promise<RunSnapshot>;
     verificationPlan(): Promise<VerificationPlan>;
@@ -68,6 +72,8 @@ export declare class RunHandle {
         wait?: boolean;
         signal?: AbortSignal;
     }): Promise<RunResult>;
+    outputs(role?: OutputRole): Promise<RunOutputs>;
+    output(content_hash: string): Promise<RunOutputBytes>;
     explain(): Promise<VerificationPlan>;
 }
 export declare class ZeroAR {

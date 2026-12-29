@@ -1,8 +1,15 @@
-import type { CommandTarget, ImportOutcome, ObservationEvent, PublicationBlobUploadStatus, PublicationImportOutcome, RuntimeArtifactSessionStatus } from '@zero-ar/contracts';
+import type { CommandTarget, ImportOutcome, ObservationEvent, OutputRole, PublicationBlobUploadStatus, PublicationImportOutcome, RuntimeArtifactSessionStatus } from '@zero-ar/contracts';
 import { GeneratedRoutes } from './generated.js';
 export type { CreatedRun } from '@zero-ar/contracts';
 export { GeneratedRoutes } from './generated.js';
 export type { GeneratedTransport } from './generated.js';
+export interface RunOutputBytes {
+    bytes: Uint8Array;
+    media_type: string;
+    content_hash: string;
+    role: OutputRole | null;
+    download_only: boolean;
+}
 export interface ClientOptions {
     headers?: Record<string, string>;
 }
@@ -25,6 +32,7 @@ export declare class ZeroARClient extends GeneratedRoutes {
     private readonly base;
     private readonly headers;
     constructor(baseUrl: string, options?: ClientOptions);
+    output(run_id: string, content_hash: string): Promise<RunOutputBytes>;
     exportRun(run_id: string): Promise<string>;
     importRun(bundle: string): Promise<ImportOutcome>;
     exportPublication(publication_ref: string): Promise<string>;
@@ -35,7 +43,12 @@ export declare class ZeroARClient extends GeneratedRoutes {
         settle_after_record_seq?: number;
         terminal_only?: boolean;
     }): Promise<void>;
-    followRecords(run_id: string, options?: FollowRecordsOptions): AsyncGenerator<ObservationEvent, void, void>;
+    followRecords(run_id: string, options: FollowRecordsOptions & {
+        after_record: number;
+    }): AsyncGenerator<ObservationEvent | number, void, void>;
+    followRecords(run_id: string, options?: FollowRecordsOptions & {
+        after_record?: never;
+    }): AsyncGenerator<ObservationEvent, void, void>;
     streamProgress(run_id: string, onText: (text: string) => void, signal: AbortSignal): Promise<void>;
     private settles;
     private frames;

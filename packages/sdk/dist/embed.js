@@ -20,6 +20,15 @@ const EMBEDDED_SDK_PACKAGE_GRAPH = [
 export class RunHandle {
     id;
     client;
+    wakePosition = { seq: 0, record_seq: 0 };
+    wakes(version, signal) {
+        const after = this.wakePosition.record_seq <= version ? this.wakePosition.seq : 0;
+        return this.client.followRecords(this.id, { after, after_record: version, terminal_only: true, ...(signal ? { signal } : {}) });
+    }
+    observed(event) {
+        if (event.seq > this.wakePosition.seq)
+            this.wakePosition = { seq: event.seq, record_seq: event.record_seq };
+    }
     constructor(client, run_id) {
         this.client = client;
         this.id = run_id;
@@ -33,7 +42,6 @@ export class RunHandle {
     async *events(options = {}) {
         let after = options.after ?? 0;
         let wake = null;
-        let latestEvent = 0;
         try {
             for (;;) {
                 if (options.signal?.aborted)
@@ -48,14 +56,18 @@ export class RunHandle {
                     return;
                 if (page.records.length > 0)
                     continue;
-                wake ??= this.client.followRecords(this.id, { after: 0, ...(options.signal ? { signal: options.signal } : {}) });
-                while (latestEvent <= after) {
+                wake ??= this.wakes(snapshot.snapshot_version, options.signal);
+                for (;;) {
                     const next = await wake.next();
                     if (next.done) {
                         wake = null;
                         break;
                     }
-                    latestEvent = Math.max(latestEvent, next.value.record_seq);
+                    if (typeof next.value !== 'number')
+                        this.observed(next.value);
+                    const position = typeof next.value === 'number' ? next.value : next.value.record_seq;
+                    if (position > (snapshot.snapshot_version ?? after))
+                        break;
                 }
             }
         }
@@ -126,11 +138,35 @@ export class RunHandle {
         return this.client.cancelCapabilityAdmission(this.id, request_id, input);
     }
     async result(options = {}) {
-        if (options.wait) {
-            for await (const _record of this.events(options.signal ? { signal: options.signal } : {})) {
+        if (options.wait && !options.signal?.aborted) {
+            let snapshot = await answered(() => this.snapshot(), options.signal);
+            if (!snapshot.terminal && snapshot.status !== 'suspended') {
+                for await (const event of this.wakes(snapshot.snapshot_version, options.signal)) {
+                    if (typeof event === 'number') {
+                        if (event <= snapshot.snapshot_version)
+                            continue;
+                    }
+                    else {
+                        this.observed(event);
+                        if (event.record_seq <= snapshot.snapshot_version)
+                            continue;
+                        if (event.event !== 'run.suspended' && event.event !== 'run.finished' && event.event !== 'run.cancelled')
+                            continue;
+                    }
+                    snapshot = await answered(() => this.snapshot(), options.signal);
+                    if (snapshot.terminal || snapshot.status === 'suspended')
+                        break;
+                }
             }
         }
         return this.client.result(this.id);
+    }
+    async outputs(role) {
+        const listing = await this.client.outputs(this.id);
+        return role === undefined ? listing : { ...listing, outputs: listing.outputs.filter((output) => output.role === role) };
+    }
+    output(content_hash) {
+        return this.client.output(this.id, content_hash);
     }
     explain() {
         return this.verificationPlan();

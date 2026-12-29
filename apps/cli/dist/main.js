@@ -77,8 +77,13 @@ export async function runCli(options = {}) {
                 return await verificationPlan(client, need(commandArguments[0], 'run id'), commandArguments.includes('--json'));
             case 'records':
                 return await records(client, need(commandArguments[0], 'run id'));
-            case 'result':
-                return await showResult(client, need(commandArguments[0], 'run id'), commandArguments.includes('--json'));
+            case 'result': {
+                const run_id = need(commandArguments[0], 'run id');
+                if (commandArguments.includes('--output')) {
+                    return await saveOutput(client, run_id, need(argValue(commandArguments, '--output'), 'an output role or content hash after --output'), argValue(commandArguments, '--out'), commandArguments.includes('--json'));
+                }
+                return await showResult(client, run_id, commandArguments.includes('--json'));
+            }
             case 'steer':
             case 'redirect':
                 await client.control(need(commandArguments[0], 'run id'), {
@@ -975,6 +980,12 @@ async function showResult(client, run_id, asJson = false) {
         console.log('');
         console.log(neutralize(result.artifact.text));
     }
+    if (result.outputs && result.outputs.length > 0) {
+        console.log('');
+        console.log(t.label('outputs'));
+        console.log(t.table(result.outputs.map((output) => [`  ${output.role}`, neutralize(output.media_type), `${output.bytes} bytes`, output.examination === 'whole' ? 'content checked' : output.examination === 'manifest' ? 'facts checked only' : 'not checked', output.content_hash])));
+        console.log(`  save one: ${createCliContext().command} result ${run_id} --output <role>`);
+    }
     if (result.not_established.length > 0) {
         console.log('');
         console.log(t.label('what was not established'));
@@ -995,6 +1006,49 @@ async function showResult(client, run_id, asJson = false) {
     console.log(`  inspect: ${createCliContext().command} inspect ${run_id}`);
     console.log(`  records: ${createCliContext().command} records ${run_id}`);
     return result.terminal === 'complete' || result.terminal === 'unverified_artifact' ? 0 : result.status === 'suspended' ? 2 : 0;
+}
+const OUTPUT_FILE_EXTENSIONS = {
+    'text/plain': 'txt',
+    'text/markdown': 'md',
+    'text/csv': 'csv',
+    'text/html': 'html',
+    'image/svg+xml': 'svg',
+    'application/json': 'json',
+    'application/pdf': 'pdf',
+};
+async function saveOutput(client, run_id, wanted, out, asJson) {
+    const listing = await client.outputs(run_id);
+    const matches = listing.outputs.filter((output) => output.role === wanted || output.content_hash === wanted);
+    if (matches.length === 0) {
+        console.error(listing.outputs.length === 0
+            ? `error: run ${run_id} names no outputs, so there is nothing to save. Read a text result with result ${run_id}.`
+            : `error: run ${run_id} has no output with role or hash ${wanted}. Its outputs are: ${listing.outputs.map((output) => `${output.role} ${output.content_hash}`).join(', ')}.`);
+        return 1;
+    }
+    if (matches.length > 1 && !matches.every((output) => output.content_hash === matches[0].content_hash)) {
+        console.error(`error: ${matches.length} outputs of run ${run_id} have the role ${wanted}. Name one by its content hash: ${matches.map((output) => output.content_hash).join(', ')}.`);
+        return 1;
+    }
+    const output = matches[0];
+    const received = await client.output(run_id, output.content_hash);
+    const file = out ?? `output-${output.content_hash.slice('sha256:'.length, 'sha256:'.length + 12)}.${OUTPUT_FILE_EXTENSIONS[output.media_type] ?? 'bin'}`;
+    writeFileSync(file, received.bytes);
+    const runVerified = listing.terminal === 'complete' && listing.verdict === 'verified';
+    const examination = output.examination ?? null;
+    const verified = runVerified && examination === 'whole';
+    if (asJson) {
+        console.log(canonicalJson({ run_id, file, role: output.role, media_type: output.media_type, bytes: output.bytes, content_hash: output.content_hash, verdict: listing.verdict, terminal: listing.terminal, examination, verified }));
+        return 0;
+    }
+    console.log(`saved ${output.role} to ${file}: ${output.bytes} bytes, ${neutralize(output.media_type)}, ${output.content_hash}`);
+    console.log(verified
+        ? 'the run that named it finished complete on a verified verdict, and a check read every byte of this file'
+        : runVerified
+            ? 'the run that named it finished complete on a verified verdict, and no check read the content of this file: the checks judged its type, size, hash and role only'
+            : `the run that named it has ${listing.verdict ? `the verdict ${listing.verdict}` : 'no verdict yet'}, so this output is not verified work`);
+    if (received.download_only)
+        console.log('this type is saved as a file only: open it in a viewer you choose, since a model wrote its content');
+    return 0;
 }
 async function inspect(client, run_id) {
     const s = await client.snapshot(run_id);

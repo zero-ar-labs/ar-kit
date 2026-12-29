@@ -1,3 +1,4 @@
+import type { CompletionProposal } from './model-artifacts.js';
 import type { ImageMediaType, ModelControlOperationKind, ModelImageInput, ModelUsageMeasurement, ToolViewSelectionReason } from './vocab.js';
 export type NeutralContentPart = {
     type: 'text';
@@ -116,6 +117,7 @@ export type ModelStreamEvent = ({
     operation: string;
     input: Record<string, unknown>;
     artifact_text: string;
+    proposal?: CompletionProposal;
 } | {
     type: 'question_proposal';
     call_id: string;
@@ -137,7 +139,12 @@ export type ModelStreamEvent = ({
 }) & {
     extensions?: Record<string, unknown>;
 };
+export interface ModelStreamObserver {
+    confirm_usage?: (input: number, output: number) => void;
+    observe_response?: (response: Record<string, unknown>) => void;
+}
 export interface ModelAdapter {
+    readonly billing_model_id?: string;
     readonly name: string;
     readonly version: string;
     readonly model_ref: string;
@@ -147,7 +154,7 @@ export interface ModelAdapter {
     readonly max_output_tokens?: number;
     readonly context_window?: number;
     countInputTokens?(request: Pick<ModelRequest, 'messages' | 'tools' | 'control_operations'>, signal: AbortSignal): Promise<number | null>;
-    stream(request: ModelRequest, signal: AbortSignal): AsyncGenerator<ModelStreamEvent, void, void>;
+    stream(request: ModelRequest, signal: AbortSignal, observer?: ModelStreamObserver): AsyncGenerator<ModelStreamEvent, void, void>;
 }
 export declare function adapterAcceptsImages(adapter: Pick<ModelAdapter, 'image_input'>): boolean;
 export declare const DEFAULT_CONTEXT_BUDGET_TOKENS = 12000;
@@ -171,3 +178,10 @@ export declare function imageTokens(dimensions: {
     width: number;
     height: number;
 } | null): number;
+export declare function completionProposalEvent(call_id: string, operation: string, input: Record<string, unknown>): Extract<ModelStreamEvent, {
+    type: 'completion_proposal';
+}>;
+export declare function createdArtifactRefs(messages: readonly NeutralMessage[]): string[];
+export declare function resolveCreatedArtifactRef(value: string, created: readonly string[]): string;
+export declare function resolveScriptedToolInput(input: Record<string, unknown>, messages: readonly NeutralMessage[]): Record<string, unknown>;
+export declare function boundedProviderResponse(raw: Record<string, unknown>, credential?: string | null): Record<string, unknown>;

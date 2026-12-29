@@ -9,7 +9,7 @@ var __rewriteRelativeImportExtension = (this && this.__rewriteRelativeImportExte
 import { existsSync, lstatSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { basename, dirname, join, relative, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { BindingProfileSchema, DomainPackSchema, MACHINE_PREDICATE, MemoryBindingSchema, MEMORY_CLASSIFICATIONS, SubRunPolicySchema, ObservationWaitPermissionSchema, SKILL_ACTIVATION_POLICIES, POLICY_SKILL_WINDOW_DEFAULT_SHARE_PPM, OPERATION_CLASSES, PostureSchema, TOOL_DESTINATIONS_MAX, TRUST_TIERS, TaskContractSchema, VALIDATOR_CLASSES, VALIDATOR_OUTCOMES, canonicalJson, contentHash, isToolDestinationName, productSourceApiVersionReadable, refuse, spanHash, } from '@zero-ar/contracts';
+import { BindingProfileSchema, DomainPackSchema, MACHINE_PREDICATE, MemoryBindingSchema, MEMORY_CLASSIFICATIONS, SubRunPolicySchema, ObservationWaitPermissionSchema, ModelArtifactsPermissionSchema, SKILL_ACTIVATION_POLICIES, POLICY_SKILL_WINDOW_DEFAULT_SHARE_PPM, OPERATION_CLASSES, PostureSchema, TOOL_DESTINATIONS_MAX, TRUST_TIERS, TaskContractSchema, VALIDATOR_CLASSES, VALIDATOR_OUTCOMES, canonicalJson, contentHash, isToolDestinationName, productSourceApiVersionReadable, refuse, spanHash, } from '@zero-ar/contracts';
 import { PUBLIC_RELEASE_VERSION, ProcedureManifestSchema, PublicationBundleManifestSchema } from '@zero-ar/contracts';
 import { admitCatalogueEntry, catalogueDefaults, compileVerificationPlan, defineCatalogueEntry, verificationCheckpointInputForContract } from '@zero-ar/validator-kit';
 import { publicationSkillWarnings } from "./publication-skill-sizing.js";
@@ -152,7 +152,7 @@ async function frontmatterDocument(path) {
     return (await parseYaml(text.slice(4, boundary)));
 }
 const AGENT_SPEC_FIELDS = [
-    'instructions', 'model', 'model_fallback_set', 'sub_runs', 'observation_wait', 'tools', 'procedures', 'skills', 'task_contract',
+    'instructions', 'model', 'model_fallback_set', 'sub_runs', 'observation_wait', 'model_artifacts', 'tools', 'procedures', 'skills', 'task_contract',
     'validators', 'posture', 'semantic_declarations', 'domain_pack', 'memory', 'binding_profiles', 'workspace', 'overrides',
 ];
 const AGENT_WORKSPACE_FIELDS = ['mounts'];
@@ -221,7 +221,7 @@ async function agentSource(path) {
             refuse({ code: 'publish.source.unknown', message: `${path} exports no AGENT declaration or default agent; export one typed definition.`, clause: 'PUB-001' });
         }
         refuseUnknownAgentSpec(declared, '', path, ['name', 'version', 'kind', 'hash']);
-        const { name, version, instructions, model, tools, procedures, skills, task_contract, validators, posture, semantic_declarations, domain_pack, memory, binding_profiles, workspace, overrides, model_fallback_set, sub_runs, observation_wait } = declared;
+        const { name, version, instructions, model, tools, procedures, skills, task_contract, validators, posture, semantic_declarations, domain_pack, memory, binding_profiles, workspace, overrides, model_fallback_set, sub_runs, observation_wait, model_artifacts } = declared;
         return {
             name,
             version,
@@ -230,6 +230,7 @@ async function agentSource(path) {
             ...(model_fallback_set ? { model_fallback_set } : {}),
             ...(sub_runs ? { sub_runs } : {}),
             ...(observation_wait !== undefined ? { observation_wait } : {}),
+            ...(model_artifacts !== undefined ? { model_artifacts } : {}),
             ...(tools ? { tools } : {}),
             ...(procedures ? { procedures } : {}),
             ...(skills ? { skills } : {}),
@@ -276,6 +277,15 @@ function subRunDeclaration(declared, agent) {
         });
     }
     return parsed.data;
+}
+function modelArtifactsDeclaration(declared, agent) {
+    if (!ModelArtifactsPermissionSchema.safeParse(declared).success) {
+        refuse({
+            code: 'publish.model-artifacts.invalid',
+            message: `agent ${agent} declares model_artifacts as ${JSON.stringify(declared)}, and the only accepted value is true. Set model_artifacts: true to let the agent write artifacts and finish with named outputs, or leave it out.`,
+        });
+    }
+    return true;
 }
 function observationWaitDeclaration(declared, agent) {
     if (!ObservationWaitPermissionSchema.safeParse(declared).success) {
@@ -1040,6 +1050,9 @@ export async function compileProject(sourcePath) {
         ...(agent.sub_runs !== undefined ? { sub_runs: subRunDeclaration(agent.sub_runs, agent.name) } : {}),
         ...(agent.observation_wait !== undefined
             ? { observation_wait: observationWaitDeclaration(agent.observation_wait, agent.name) }
+            : {}),
+        ...(agent.model_artifacts !== undefined
+            ? { model_artifacts: modelArtifactsDeclaration(agent.model_artifacts, agent.name) }
             : {}),
         tools: [...toolRefs].sort(),
         procedures: [...procedureRefs].sort(),

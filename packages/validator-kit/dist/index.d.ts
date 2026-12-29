@@ -1,4 +1,4 @@
-import type { CheckInputTruncation, EffectAuthorityDecision, EffectState, FailureClass, ItemState, SourceReadKind, ValidatorCatalogueEntry, ValidatorClass, ValidatorInputExtension } from '@zero-ar/contracts';
+import type { CheckInputTruncation, EffectAuthorityDecision, EffectState, FailureClass, ItemState, SourceReadKind, OutputRole, ValidatorCatalogueEntry, ValidatorClass, ValidatorInputExtension } from '@zero-ar/contracts';
 export { validatorFindingProblem } from './finding.js';
 export type { ValidatorFindingProblem } from './finding.js';
 export { admitAvailabilitySnapshot, admitCatalogueEntry, canonicalCatalogueEntry, catalogueDefaults, catalogueEvidenceRef, defineAvailabilitySnapshot, defineCatalogueEntry, defineCustomCatalogueEntry, defineFirstPartyCatalogueEntry, deriveValidatorEvidenceGrade, } from './catalogue.js';
@@ -88,6 +88,23 @@ export interface ExaminedSkill {
     } | null;
     entry_id: string | null;
 }
+export interface ExaminedOutput {
+    artifact_ref: string;
+    manifest_ref: string;
+    content_hash: string;
+    bytes: number;
+    media_type: string;
+    classification: string;
+    evidence_grade: string;
+    role: OutputRole;
+    derived_from?: string | undefined;
+    text?: string;
+    examined: {
+        start: number;
+        end: number;
+    } | null;
+}
+export declare function outputWithoutBytes(output: ExaminedOutput): ExaminedOutput;
 export interface CheckInputTruncationNote {
     input: ValidatorInputExtension;
     reason: CheckInputTruncation;
@@ -112,6 +129,8 @@ export interface ValidatorCaseInput {
     source_reads_truncated?: boolean;
     skills?: readonly ExaminedSkill[];
     skills_truncated?: boolean;
+    outputs?: readonly ExaminedOutput[];
+    outputs_truncated?: boolean;
     input_truncations?: readonly CheckInputTruncationNote[];
 }
 export interface ValidatorCaseFinding {
@@ -135,6 +154,7 @@ export interface ValidatorDefinition {
     class: ValidatorClass;
     can_answer_indeterminate: true;
     catalogue_entry: ValidatorCatalogueEntry;
+    output_media_types?: readonly string[];
     evaluate(input: ValidatorCaseInput, context?: ValidatorEvaluationContext): Promise<ValidatorCaseFinding> | ValidatorCaseFinding;
 }
 export interface ValidatorEvaluationContext {
@@ -155,6 +175,7 @@ export interface ValidatorImplementation {
     version: string;
     class: ValidatorClass;
     catalogue_entry?: ValidatorCatalogueEntry;
+    output_media_types?: readonly string[];
     evaluate(input: ValidatorCaseInput, context?: ValidatorEvaluationContext): Promise<ValidatorCaseFinding> | ValidatorCaseFinding;
 }
 export interface DefinedValidator extends ValidatorImplementation {

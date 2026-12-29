@@ -12,6 +12,7 @@ export interface AgentSpec extends Named {
         max_children: number;
     };
     observation_wait?: true;
+    model_artifacts?: true;
     tools?: string[];
     procedures?: string[];
     skills?: string[];
@@ -41,6 +42,7 @@ export declare function defineAgent(spec: AgentSpec): Readonly<{
         max_children: number;
     };
     observation_wait?: true;
+    model_artifacts?: true;
     tools: string[];
     procedures?: string[];
     skills?: string[];

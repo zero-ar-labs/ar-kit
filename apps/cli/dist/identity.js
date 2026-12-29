@@ -6,7 +6,7 @@ export const CLI_USAGE_ROWS = [
     { command: 'verification-plan', syntax: 'verification-plan <run> [--json]', summary: 'the canonical checks, costs, limits, and reachability' },
     { command: 'records', syntax: 'records <run>', summary: 'the canonical record stream' },
     { command: 'context', syntax: 'context <run> <turn> [--json]', summary: 'rebuild one turn\'s model window and resolve its spans' },
-    { command: 'result', syntax: 'result <run> [--json]', summary: 'artifact, verdict, and handover' },
+    { command: 'result', syntax: 'result <run> [--json] [--output <role-or-hash>] [--out <file>]', summary: 'artifact, verdict, outputs and handover, or save one output to a file' },
     { command: 'steer', syntax: 'steer <run> <text>', summary: 'queue guidance without breaking the turn' },
     { command: 'redirect', syntax: 'redirect <run> <text>', summary: 'replace only the in-flight request' },
     { command: 'pause', syntax: 'pause <run> [reason]', summary: 'suspend at the next turn boundary until resume' },
@@ -93,7 +93,7 @@ export const CLI_COMMAND_EXAMPLES = {
     publish: ['publish documentary-agent --dry-run'],
     run: ['run "Summarise the objective"'],
     inspect: ['inspect <run-id>'],
-    result: ['result <run-id>', 'result <run-id> --json'],
+    result: ['result <run-id>', 'result <run-id> --json', 'result <run-id> --output primary-result --out report.md'],
     doctor: ['doctor', 'doctor --json'],
 };
 export const CLI_HELP_SECTIONS = [

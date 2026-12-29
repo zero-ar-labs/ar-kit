@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { ARTIFACT_BACKENDS, ARTIFACT_TRANSFER_OMISSIONS, EVIDENCE_GRADES, MEMORY_CLASSIFICATIONS, RUN_BUNDLE_ARTIFACT_FRAME_KINDS, RUN_STATE_TRANSFER_KINDS, RUN_STATE_CLOSURE_MEMBER_KINDS, RUN_STATE_CLOSURE_MEMBER_STATUSES, RUN_STATE_REHYDRATION_STATUSES, } from "./vocab.js";
 import { RunContinuationCapsuleSchema } from "./run-transfer.js";
+import { ModelArtifactProvenanceSchema } from "./model-artifacts.js";
 const hash = z.string().regex(/^sha256:[0-9a-f]{64}$/, 'expected sha256:<64 hex>');
 const runId = z.string().regex(/^run_[0-9a-f]{32}$/, 'expected a run id');
 const sessionId = z.string().regex(/^artw_[0-9a-f]{32}$/, 'expected an artifact session id');
@@ -51,6 +52,7 @@ export const RuntimeArtifactCommittedRecordSchema = z.strictObject({
     classification: z.enum(MEMORY_CLASSIFICATIONS),
     evidence_grade: z.enum(EVIDENCE_GRADES),
     application_principal: z.string().min(1).max(512),
+    model_artifact: ModelArtifactProvenanceSchema.optional(),
 });
 export const RuntimeArtifactReadySessionSchema = z.strictObject({
     session_id: sessionId,

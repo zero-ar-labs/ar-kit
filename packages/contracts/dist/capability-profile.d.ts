@@ -4,6 +4,7 @@ export declare const ProfileArtifactPolicySchema: z.ZodObject<{
     tool_result_inline_threshold_bytes: z.ZodNumber;
     tool_result_max_artifact_bytes: z.ZodNumber;
     tool_result_range_read_max_bytes: z.ZodNumber;
+    model_artifact_max_bytes: z.ZodOptional<z.ZodNumber>;
 }, z.core.$strict>;
 export type ProfileArtifactPolicy = z.infer<typeof ProfileArtifactPolicySchema>;
 export declare const ProfileCapabilityEntrySchema: z.ZodObject<{
@@ -223,6 +224,7 @@ export declare const ProfileCapabilityManifestSchema: z.ZodObject<{
         tool_result_inline_threshold_bytes: z.ZodNumber;
         tool_result_max_artifact_bytes: z.ZodNumber;
         tool_result_range_read_max_bytes: z.ZodNumber;
+        model_artifact_max_bytes: z.ZodOptional<z.ZodNumber>;
     }, z.core.$strict>;
     tool_operation_classes: z.ZodArray<z.ZodEnum<{
         observation: "observation";
@@ -703,6 +705,7 @@ export declare const ProfileCapabilitySummarySchema: z.ZodObject<{
         tool_result_inline_threshold_bytes: z.ZodNumber;
         tool_result_max_artifact_bytes: z.ZodNumber;
         tool_result_range_read_max_bytes: z.ZodNumber;
+        model_artifact_max_bytes: z.ZodOptional<z.ZodNumber>;
     }, z.core.$strict>;
 }, z.core.$strict>;
 export type ProfileCapabilitySummary = z.infer<typeof ProfileCapabilitySummarySchema>;
