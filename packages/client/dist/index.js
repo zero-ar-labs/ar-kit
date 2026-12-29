@@ -1,4 +1,4 @@
-import { CONTRACT_VERSION, DiagnosticError, ObservationEventSchema, refuse, resolveProductEnvironment, routePath } from '@zero-ar/contracts';
+import { CONTRACT_VERSION, DiagnosticError, OUTPUT_ROLES, ObservationEventSchema, isDownloadOnlyMediaType, refuse, resolveProductEnvironment, routePath } from '@zero-ar/contracts';
 import { GeneratedRoutes } from "./generated.js";
 export { GeneratedRoutes } from "./generated.js";
 const RAW_UPLOAD_TRANSFER_CHUNK_BYTES = 256 * 1024;
@@ -108,6 +108,29 @@ export class ZeroARClient extends GeneratedRoutes {
         this.base = base;
         this.headers = headers;
     }
+    async output(run_id, content_hash) {
+        const response = await fetch(this.base + routePath('output', { run_id, content_hash }), { headers: this.headers });
+        if (!response.ok)
+            throw await toError(response);
+        const bytes = new Uint8Array(await response.arrayBuffer());
+        const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', bytes));
+        const received = `sha256:${[...digest].map((byte) => byte.toString(16).padStart(2, '0')).join('')}`;
+        if (received !== content_hash) {
+            refuse({
+                code: 'run.output.hash-mismatch',
+                message: `the runtime answered ${bytes.byteLength} bytes that hash to ${received}, and the output asked for is ${content_hash}. Read the outputs listing again and retry. The bytes were not returned.`,
+            });
+        }
+        const media_type = response.headers.get('content-type') ?? 'application/octet-stream';
+        const role = response.headers.get('zero-ar-output-role');
+        return {
+            bytes,
+            media_type,
+            content_hash,
+            role: OUTPUT_ROLES.includes(role ?? '') ? role : null,
+            download_only: isDownloadOnlyMediaType(media_type),
+        };
+    }
     async exportRun(run_id) {
         const response = await fetch(this.base + routePath('exportRun', { run_id }), { headers: this.headers });
         if (!response.ok)
@@ -167,6 +190,7 @@ export class ZeroARClient extends GeneratedRoutes {
             onEvent(event);
     }
     async *followRecords(run_id, options = {}) {
+        let position = options.after_record;
         const signal = options.signal;
         const floor = options.settle_after_record_seq ?? 0;
         const budget = options.retry_budget_ms ?? 60_000;
@@ -182,13 +206,27 @@ export class ZeroARClient extends GeneratedRoutes {
                         return;
                     unchecked = null;
                 }
-                for await (const frame of this.frames(`${routePath('streamRecords', { run_id })}?after=${cursor}`, signal, idle)) {
+                const suffix = position === undefined ? '' : '&after_record=' + position;
+                for await (const frame of this.frames(`${routePath('streamRecords', { run_id })}?after=${cursor}${suffix}`, signal, idle)) {
+                    if (position !== undefined && frame.event === 'records.changed') {
+                        const next = Number(frame.data);
+                        if (frame.id !== null || !/^[0-9]+$/.test(frame.data) || !Number.isSafeInteger(next) || next <= position) {
+                            unreadableFrame(run_id, frame, 'expected an advancing record position without an event ID');
+                        }
+                        failingSince = null;
+                        backoff = FOLLOW_INITIAL_BACKOFF_MS;
+                        position = next;
+                        yield next;
+                        continue;
+                    }
                     if (!frame.data)
                         continue;
                     const event = readObservationFrame(run_id, frame);
                     failingSince = null;
                     backoff = FOLLOW_INITIAL_BACKOFF_MS;
                     cursor = frame.id !== null && /^[0-9]+$/.test(frame.id) ? Number(frame.id) : event.seq;
+                    if (position !== undefined)
+                        position = Math.max(position, event.record_seq);
                     yield event;
                     unchecked = event;
                     if (await this.settles(run_id, event, floor, options.terminal_only ?? false))
@@ -389,6 +427,9 @@ function readObservationFrame(run_id, frame) {
     catch (error) {
         reason = `the data is not JSON: ${error instanceof Error ? error.message : String(error)}`;
     }
+    return unreadableFrame(run_id, frame, reason);
+}
+function unreadableFrame(run_id, frame, reason) {
     const failure = new DiagnosticError({
         severity: 'error',
         code: 'client.stream.unreadable',

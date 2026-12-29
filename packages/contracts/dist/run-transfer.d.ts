@@ -50,6 +50,7 @@ export declare const RunContinuationCapsuleSchema: z.ZodObject<{
         }>;
         record_catalogue_ref: z.ZodString;
         fold_profile: z.ZodEnum<{
+            "run-head-v13": "run-head-v13";
             "run-head-v12": "run-head-v12";
             "run-head-v11": "run-head-v11";
             "run-head-v10": "run-head-v10";
@@ -147,6 +148,7 @@ export declare const RunContinuationDeclarationSchema: z.ZodObject<{
         version: z.ZodString;
     }, z.core.$strict>;
     supported_fold_profiles: z.ZodArray<z.ZodEnum<{
+        "run-head-v13": "run-head-v13";
         "run-head-v12": "run-head-v12";
         "run-head-v11": "run-head-v11";
         "run-head-v10": "run-head-v10";
@@ -208,6 +210,7 @@ export declare const RunContinuationAdmissionRequestSchema: z.ZodObject<{
             version: z.ZodString;
         }, z.core.$strict>;
         supported_fold_profiles: z.ZodArray<z.ZodEnum<{
+            "run-head-v13": "run-head-v13";
             "run-head-v12": "run-head-v12";
             "run-head-v11": "run-head-v11";
             "run-head-v10": "run-head-v10";
@@ -320,6 +323,7 @@ export declare const RunContinuationAcceptedSchema: z.ZodObject<{
             }>;
             record_catalogue_ref: z.ZodString;
             fold_profile: z.ZodEnum<{
+                "run-head-v13": "run-head-v13";
                 "run-head-v12": "run-head-v12";
                 "run-head-v11": "run-head-v11";
                 "run-head-v10": "run-head-v10";

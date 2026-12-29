@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import type { CompletionProposalVersion } from './vocab.js';
 export type ItemOutputJson = null | boolean | number | string | ItemOutputJson[] | {
     [key: string]: ItemOutputJson;
 };
@@ -34,7 +35,7 @@ export interface CompiledControlOperation {
     strict: true;
 }
 export declare function compileItemResultControlOperations(contract: ItemOutputSchemaContract | null, itemIds: readonly string[]): CompiledControlOperation[];
-export declare function completionProposalControlOperation(): CompiledControlOperation;
+export declare function completionProposalControlOperation(version?: CompletionProposalVersion): CompiledControlOperation;
 export declare const AGENT_QUESTION_LIMITS: Readonly<{
     question_chars: 500;
     why_chars: 300;

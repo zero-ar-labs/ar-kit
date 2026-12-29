@@ -378,7 +378,7 @@ async function exportDataset(client, args, words) {
 }
 function freezeFile(file) {
     const value = JSON.parse(readFileSync(file, 'utf8'));
-    const { validators, ...rest } = value;
+    const { validators, checkpoint_validators, ...rest } = value;
     const cases = Array.isArray(rest['cases'])
         ? rest['cases'].map((item) => {
             const { objective, ...fields } = item ?? {};
@@ -386,7 +386,8 @@ function freezeFile(file) {
         })
         : rest['cases'];
     const validators_ref = Array.isArray(validators) && rest['validators_ref'] === undefined ? validatorSetRef(validators.map(String)) : rest['validators_ref'];
-    return { ...rest, cases, validators_ref, idempotency_key: 'file' };
+    const checkpoint = Array.isArray(checkpoint_validators) && rest['checkpoint_validators_ref'] === undefined ? { checkpoint_validators_ref: validatorSetRef(checkpoint_validators.map(String)) } : {};
+    return { ...rest, ...checkpoint, cases, validators_ref, idempotency_key: 'file' };
 }
 function freezeRequest(file) {
     const { idempotency_key: _key, ...request } = LearningEvaluationFreezeRequestSchema.parse(freezeFile(file));
@@ -823,7 +824,7 @@ function needed(ppm, denominator) {
 function qualificationLines(qualified) {
     const { counts, thresholds, arm } = qualified.qualification.body;
     return [
-        `arm ${arm}  validator pass ${counts.validator_pass}/${counts.cases}  threshold ${needed(thresholds.minimum_validator_pass_ppm, counts.cases)}/${counts.cases}  false acceptance ${counts.false_acceptance}/${counts.unacceptable}  abstained ${counts.abstained}/${counts.abstention_cases}  correct ${counts.correct}/${counts.labelled}`,
+        `arm ${arm}  validator pass ${counts.validator_pass}/${counts.cases}  threshold ${needed(thresholds.minimum_validator_pass_ppm, counts.cases)}/${counts.cases}  false acceptance ${counts.false_acceptance}/${counts.unacceptable}  abstained ${counts.abstained}/${counts.abstention_cases}  correct ${counts.correct}/${counts.labelled}${thresholds.minimum_correct_ppm ? `  threshold ${needed(thresholds.minimum_correct_ppm, counts.labelled)}/${counts.labelled}` : ''}${counts.verified_correct === undefined ? '' : `  verified and correct ${counts.verified_correct}/${counts.labelled}`}${thresholds.minimum_verified_correct_ppm ? `  threshold ${needed(thresholds.minimum_verified_correct_ppm, counts.labelled)}/${counts.labelled}` : ''}`,
         `  thresholds ${qualified.qualification.body.thresholds_met ? 'met' : 'not met'}; ${qualified.receipt.repeated ? 'already recorded' : 'recorded'} ${qualified.qualification.ref} at position ${qualified.receipt.position}`,
         '  recording a qualification promotes nothing',
     ];

@@ -1446,6 +1446,238 @@
         ]
       }
     },
+    "/v1/runs/{run_id}/outputs": {
+      "get": {
+        "operationId": "outputs",
+        "tags": [
+          "results-and-audit"
+        ],
+        "parameters": [
+          {
+            "name": "run_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "400": {
+            "description": "The command or its declared content is invalid, or it passed a transfer bound.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DiagnosticEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The request carries no admitted credential.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DiagnosticEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The authenticated principal lacks the required scope.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DiagnosticEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The addressed run or capability request does not exist for this principal.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DiagnosticEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The command conflicts with current canonical state or prior idempotent content.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DiagnosticEnvelope"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "The server encountered an internal defect.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DiagnosticEnvelope"
+                }
+              }
+            }
+          },
+          "2XX": {
+            "description": "The operation completed. Creation and idempotent replay may use different successful status codes.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RunOutputsSchema"
+                }
+              }
+            }
+          }
+        },
+        "x-zero-ar-route-kind": "json",
+        "x-zero-ar-authorization": {
+          "scopes": [
+            "run:read"
+          ]
+        },
+        "x-zero-ar-required-scopes": [
+          "run:read"
+        ]
+      }
+    },
+    "/v1/runs/{run_id}/outputs/{content_hash}": {
+      "get": {
+        "operationId": "output",
+        "tags": [
+          "results-and-audit"
+        ],
+        "parameters": [
+          {
+            "name": "run_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          {
+            "name": "content_hash",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "400": {
+            "description": "The command or its declared content is invalid, or it passed a transfer bound.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DiagnosticEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The request carries no admitted credential.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DiagnosticEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The authenticated principal lacks the required scope.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DiagnosticEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The addressed run or capability request does not exist for this principal.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DiagnosticEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The command conflicts with current canonical state or prior idempotent content.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DiagnosticEnvelope"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "The server encountered an internal defect.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DiagnosticEnvelope"
+                }
+              }
+            }
+          },
+          "2XX": {
+            "description": "The operation completed. Creation and idempotent replay may use different successful status codes.",
+            "content": {
+              "application/octet-stream": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          }
+        },
+        "x-zero-ar-route-kind": "bundle",
+        "x-zero-ar-authorization": {
+          "scopes": [
+            "run:read"
+          ]
+        },
+        "x-zero-ar-required-scopes": [
+          "run:read"
+        ],
+        "x-zero-ar-diagnostics": [
+          {
+            "status": 404,
+            "code": "run.output.unknown",
+            "when": "The run names no output with this content hash."
+          },
+          {
+            "status": 409,
+            "code": "run.output.erased",
+            "when": "The output was erased or its retention ended, so its bytes are gone."
+          }
+        ]
+      }
+    },
     "/v1/runs/{run_id}/verification-reversals": {
       "post": {
         "operationId": "reverseVerification",
@@ -4223,6 +4455,16 @@
             }
           },
           {
+            "name": "after_record",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            }
+          },
+          {
             "name": "Last-Event-ID",
             "in": "header",
             "required": false,
@@ -4330,7 +4572,7 @@
           {
             "status": 400,
             "code": "stream.cursor.invalid",
-            "when": "the after parameter or Last-Event-ID is not a non-negative integer sequence"
+            "when": "the after_record parameter, after parameter or Last-Event-ID is not a non-negative safe integer sequence"
           }
         ]
       }
@@ -23343,6 +23585,663 @@
         ],
         "additionalProperties": false
       },
+      "ModelArtifactCreateInputSchema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 255,
+            "pattern": "^[^/\\\\\\u0000-\\u001f\\u007f]+$"
+          },
+          "media_type": {
+            "type": "string",
+            "maxLength": 128,
+            "pattern": "^[^\\s/]+\\/[^\\s]+$"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "primary-result",
+              "supporting-result",
+              "evidence",
+              "machine-readable-result",
+              "preview"
+            ]
+          },
+          "classification": {
+            "type": "string",
+            "enum": [
+              "public",
+              "internal",
+              "confidential",
+              "restricted"
+            ]
+          },
+          "content": {
+            "oneOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "const": "utf8"
+                  },
+                  "text": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "kind",
+                  "text"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "const": "json"
+                  },
+                  "value": {}
+                },
+                "required": [
+                  "kind",
+                  "value"
+                ],
+                "additionalProperties": false
+              }
+            ]
+          },
+          "idempotency_key": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "pattern": "^[\\x21-\\x7e]+$"
+          },
+          "input_artifacts": {
+            "anyOf": [
+              {
+                "maxItems": 32,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "maxLength": 512,
+                  "pattern": "^artifact:\\/\\/[A-Za-z0-9._~:/?#@!$&'()*+,;=%-]+$"
+                }
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "name",
+          "media_type",
+          "role",
+          "classification",
+          "content",
+          "idempotency_key"
+        ],
+        "additionalProperties": false
+      },
+      "ModelArtifactDescriptorSchema": {
+        "type": "object",
+        "properties": {
+          "schema": {
+            "type": "string",
+            "const": "zero-ar-model-artifact/1"
+          },
+          "artifact_ref": {
+            "type": "string",
+            "maxLength": 512,
+            "pattern": "^artifact:\\/\\/[A-Za-z0-9._~:/?#@!$&'()*+,;=%-]+$"
+          },
+          "manifest_ref": {
+            "type": "string",
+            "pattern": "^sha256:[0-9a-f]{64}$"
+          },
+          "content_hash": {
+            "type": "string",
+            "pattern": "^sha256:[0-9a-f]{64}$"
+          },
+          "bytes": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 9007199254740991
+          },
+          "media_type": {
+            "type": "string",
+            "maxLength": 128,
+            "pattern": "^[^\\s/]+\\/[^\\s]+$"
+          },
+          "classification": {
+            "type": "string",
+            "enum": [
+              "public",
+              "internal",
+              "confidential",
+              "restricted"
+            ]
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "primary-result",
+              "supporting-result",
+              "evidence",
+              "machine-readable-result",
+              "preview"
+            ]
+          }
+        },
+        "required": [
+          "schema",
+          "artifact_ref",
+          "manifest_ref",
+          "content_hash",
+          "bytes",
+          "media_type",
+          "classification",
+          "role"
+        ],
+        "additionalProperties": false
+      },
+      "ModelArtifactProvenanceSchema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 255,
+            "pattern": "^[^/\\\\\\u0000-\\u001f\\u007f]+$"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "primary-result",
+              "supporting-result",
+              "evidence",
+              "machine-readable-result",
+              "preview"
+            ]
+          },
+          "content_kind": {
+            "type": "string",
+            "enum": [
+              "utf8",
+              "json"
+            ]
+          },
+          "request_fingerprint": {
+            "type": "string",
+            "pattern": "^sha256:[0-9a-f]{64}$"
+          },
+          "turn": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "model_call_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 512
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "model_ref": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512
+          },
+          "branch_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "input_artifacts": {
+            "maxItems": 32,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 512,
+              "pattern": "^artifact:\\/\\/[A-Za-z0-9._~:/?#@!$&'()*+,;=%-]+$"
+            }
+          }
+        },
+        "required": [
+          "name",
+          "role",
+          "content_kind",
+          "request_fingerprint",
+          "turn",
+          "model_call_id",
+          "model_ref",
+          "branch_id",
+          "input_artifacts"
+        ],
+        "additionalProperties": false
+      },
+      "CompletionOutputReferenceSchema": {
+        "type": "object",
+        "properties": {
+          "artifact_ref": {
+            "type": "string",
+            "maxLength": 512,
+            "pattern": "^artifact:\\/\\/[A-Za-z0-9._~:/?#@!$&'()*+,;=%-]+$"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "primary-result",
+              "supporting-result",
+              "evidence",
+              "machine-readable-result",
+              "preview"
+            ]
+          },
+          "derived_from": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 512,
+                "pattern": "^artifact:\\/\\/[A-Za-z0-9._~:/?#@!$&'()*+,;=%-]+$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "artifact_ref",
+          "role"
+        ],
+        "additionalProperties": false
+      },
+      "CompletionProposalSchema": {
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "number",
+            "const": 2
+          },
+          "summary": {
+            "type": "string",
+            "minLength": 1
+          },
+          "outputs": {
+            "maxItems": 64,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "artifact_ref": {
+                  "type": "string",
+                  "maxLength": 512,
+                  "pattern": "^artifact:\\/\\/[A-Za-z0-9._~:/?#@!$&'()*+,;=%-]+$"
+                },
+                "role": {
+                  "type": "string",
+                  "enum": [
+                    "primary-result",
+                    "supporting-result",
+                    "evidence",
+                    "machine-readable-result",
+                    "preview"
+                  ]
+                },
+                "derived_from": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "maxLength": 512,
+                      "pattern": "^artifact:\\/\\/[A-Za-z0-9._~:/?#@!$&'()*+,;=%-]+$"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "artifact_ref",
+                "role"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "version",
+          "summary",
+          "outputs"
+        ],
+        "additionalProperties": false
+      },
+      "CompletionOutputSchema": {
+        "type": "object",
+        "properties": {
+          "artifact_ref": {
+            "type": "string",
+            "maxLength": 512,
+            "pattern": "^artifact:\\/\\/[A-Za-z0-9._~:/?#@!$&'()*+,;=%-]+$"
+          },
+          "manifest_ref": {
+            "type": "string",
+            "pattern": "^sha256:[0-9a-f]{64}$"
+          },
+          "content_hash": {
+            "type": "string",
+            "pattern": "^sha256:[0-9a-f]{64}$"
+          },
+          "bytes": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 9007199254740991
+          },
+          "media_type": {
+            "type": "string",
+            "maxLength": 128,
+            "pattern": "^[^\\s/]+\\/[^\\s]+$"
+          },
+          "classification": {
+            "type": "string",
+            "enum": [
+              "public",
+              "internal",
+              "confidential",
+              "restricted"
+            ]
+          },
+          "evidence_grade": {
+            "type": "string",
+            "enum": [
+              "original",
+              "derived",
+              "model-generated"
+            ]
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "primary-result",
+              "supporting-result",
+              "evidence",
+              "machine-readable-result",
+              "preview"
+            ]
+          },
+          "derived_from": {
+            "type": "string",
+            "maxLength": 512,
+            "pattern": "^artifact:\\/\\/[A-Za-z0-9._~:/?#@!$&'()*+,;=%-]+$"
+          },
+          "examination": {
+            "type": "string",
+            "enum": [
+              "whole",
+              "manifest",
+              "partial",
+              "none"
+            ]
+          }
+        },
+        "required": [
+          "artifact_ref",
+          "manifest_ref",
+          "content_hash",
+          "bytes",
+          "media_type",
+          "classification",
+          "evidence_grade",
+          "role"
+        ],
+        "additionalProperties": false
+      },
+      "CompletionProposedOutputsSchema": {
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "number",
+            "const": 2
+          },
+          "outputs": {
+            "maxItems": 64,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "artifact_ref": {
+                  "type": "string",
+                  "maxLength": 512,
+                  "pattern": "^artifact:\\/\\/[A-Za-z0-9._~:/?#@!$&'()*+,;=%-]+$"
+                },
+                "manifest_ref": {
+                  "type": "string",
+                  "pattern": "^sha256:[0-9a-f]{64}$"
+                },
+                "content_hash": {
+                  "type": "string",
+                  "pattern": "^sha256:[0-9a-f]{64}$"
+                },
+                "bytes": {
+                  "type": "integer",
+                  "exclusiveMinimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "media_type": {
+                  "type": "string",
+                  "maxLength": 128,
+                  "pattern": "^[^\\s/]+\\/[^\\s]+$"
+                },
+                "classification": {
+                  "type": "string",
+                  "enum": [
+                    "public",
+                    "internal",
+                    "confidential",
+                    "restricted"
+                  ]
+                },
+                "evidence_grade": {
+                  "type": "string",
+                  "enum": [
+                    "original",
+                    "derived",
+                    "model-generated"
+                  ]
+                },
+                "role": {
+                  "type": "string",
+                  "enum": [
+                    "primary-result",
+                    "supporting-result",
+                    "evidence",
+                    "machine-readable-result",
+                    "preview"
+                  ]
+                },
+                "derived_from": {
+                  "type": "string",
+                  "maxLength": 512,
+                  "pattern": "^artifact:\\/\\/[A-Za-z0-9._~:/?#@!$&'()*+,;=%-]+$"
+                },
+                "examination": {
+                  "type": "string",
+                  "enum": [
+                    "whole",
+                    "manifest",
+                    "partial",
+                    "none"
+                  ]
+                }
+              },
+              "required": [
+                "artifact_ref",
+                "manifest_ref",
+                "content_hash",
+                "bytes",
+                "media_type",
+                "classification",
+                "evidence_grade",
+                "role"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "version",
+          "outputs"
+        ],
+        "additionalProperties": false
+      },
+      "RunOutputsSchema": {
+        "type": "object",
+        "properties": {
+          "run_id": {
+            "type": "string",
+            "pattern": "^run_[0-9a-f]{32}$"
+          },
+          "terminal": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "complete",
+                  "unverified_artifact",
+                  "cancelled"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "verdict": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "verified",
+                  "rejected",
+                  "indeterminate",
+                  "exhausted"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "summary": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "outputs": {
+            "maxItems": 64,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "artifact_ref": {
+                  "type": "string",
+                  "maxLength": 512,
+                  "pattern": "^artifact:\\/\\/[A-Za-z0-9._~:/?#@!$&'()*+,;=%-]+$"
+                },
+                "manifest_ref": {
+                  "type": "string",
+                  "pattern": "^sha256:[0-9a-f]{64}$"
+                },
+                "content_hash": {
+                  "type": "string",
+                  "pattern": "^sha256:[0-9a-f]{64}$"
+                },
+                "bytes": {
+                  "type": "integer",
+                  "exclusiveMinimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "media_type": {
+                  "type": "string",
+                  "maxLength": 128,
+                  "pattern": "^[^\\s/]+\\/[^\\s]+$"
+                },
+                "classification": {
+                  "type": "string",
+                  "enum": [
+                    "public",
+                    "internal",
+                    "confidential",
+                    "restricted"
+                  ]
+                },
+                "evidence_grade": {
+                  "type": "string",
+                  "enum": [
+                    "original",
+                    "derived",
+                    "model-generated"
+                  ]
+                },
+                "role": {
+                  "type": "string",
+                  "enum": [
+                    "primary-result",
+                    "supporting-result",
+                    "evidence",
+                    "machine-readable-result",
+                    "preview"
+                  ]
+                },
+                "derived_from": {
+                  "type": "string",
+                  "maxLength": 512,
+                  "pattern": "^artifact:\\/\\/[A-Za-z0-9._~:/?#@!$&'()*+,;=%-]+$"
+                },
+                "examination": {
+                  "type": "string",
+                  "enum": [
+                    "whole",
+                    "manifest",
+                    "partial",
+                    "none"
+                  ]
+                }
+              },
+              "required": [
+                "artifact_ref",
+                "manifest_ref",
+                "content_hash",
+                "bytes",
+                "media_type",
+                "classification",
+                "evidence_grade",
+                "role"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "run_id",
+          "terminal",
+          "verdict",
+          "summary",
+          "outputs"
+        ],
+        "additionalProperties": false
+      },
       "RuntimeArtifactCommittedRecordSchema": {
         "type": "object",
         "properties": {
@@ -23393,6 +24292,86 @@
             "type": "string",
             "minLength": 1,
             "maxLength": 512
+          },
+          "model_artifact": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 255,
+                "pattern": "^[^/\\\\\\u0000-\\u001f\\u007f]+$"
+              },
+              "role": {
+                "type": "string",
+                "enum": [
+                  "primary-result",
+                  "supporting-result",
+                  "evidence",
+                  "machine-readable-result",
+                  "preview"
+                ]
+              },
+              "content_kind": {
+                "type": "string",
+                "enum": [
+                  "utf8",
+                  "json"
+                ]
+              },
+              "request_fingerprint": {
+                "type": "string",
+                "pattern": "^sha256:[0-9a-f]{64}$"
+              },
+              "turn": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "model_call_id": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 512
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "model_ref": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 512
+              },
+              "branch_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "input_artifacts": {
+                "maxItems": 32,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "maxLength": 512,
+                  "pattern": "^artifact:\\/\\/[A-Za-z0-9._~:/?#@!$&'()*+,;=%-]+$"
+                }
+              }
+            },
+            "required": [
+              "name",
+              "role",
+              "content_kind",
+              "request_fingerprint",
+              "turn",
+              "model_call_id",
+              "model_ref",
+              "branch_id",
+              "input_artifacts"
+            ],
+            "additionalProperties": false
           }
         },
         "required": [
@@ -26197,6 +27176,11 @@
                     "type": "integer",
                     "minimum": 1,
                     "maximum": 1048576
+                  },
+                  "model_artifact_max_bytes": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 5242880
                   }
                 },
                 "required": [
@@ -26280,6 +27264,10 @@
                 "additionalProperties": false
               },
               "observation_wait": {
+                "type": "boolean",
+                "const": true
+              },
+              "model_artifacts": {
                 "type": "boolean",
                 "const": true
               }
@@ -28317,6 +29305,11 @@
                 "type": "integer",
                 "minimum": 1,
                 "maximum": 1048576
+              },
+              "model_artifact_max_bytes": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 5242880
               }
             },
             "required": [
@@ -29043,6 +30036,11 @@
                 "type": "integer",
                 "minimum": 1,
                 "maximum": 1048576
+              },
+              "model_artifact_max_bytes": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 5242880
               }
             },
             "required": [
@@ -31655,7 +32653,7 @@
           },
           "validator_inputs": {
             "minItems": 1,
-            "maxItems": 6,
+            "maxItems": 7,
             "type": "array",
             "items": {
               "type": "string",
@@ -31665,7 +32663,8 @@
                 "workspace-output",
                 "web-pages",
                 "source-reads",
-                "skill-text"
+                "skill-text",
+                "outputs"
               ]
             }
           },
@@ -33549,7 +34548,7 @@
                   },
                   "validator_inputs": {
                     "minItems": 1,
-                    "maxItems": 6,
+                    "maxItems": 7,
                     "type": "array",
                     "items": {
                       "type": "string",
@@ -33559,7 +34558,8 @@
                         "workspace-output",
                         "web-pages",
                         "source-reads",
-                        "skill-text"
+                        "skill-text",
+                        "outputs"
                       ]
                     }
                   },
@@ -34112,6 +35112,11 @@
                             "type": "integer",
                             "minimum": 1,
                             "maximum": 1048576
+                          },
+                          "model_artifact_max_bytes": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 5242880
                           }
                         },
                         "required": [
@@ -34195,6 +35200,10 @@
                         "additionalProperties": false
                       },
                       "observation_wait": {
+                        "type": "boolean",
+                        "const": true
+                      },
+                      "model_artifacts": {
                         "type": "boolean",
                         "const": true
                       }
@@ -37791,6 +38800,11 @@
                     "type": "integer",
                     "minimum": 1,
                     "maximum": 1048576
+                  },
+                  "model_artifact_max_bytes": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 5242880
                   }
                 },
                 "required": [
@@ -54725,6 +55739,9 @@
               "wake.claimed",
               "memory.event.recorded",
               "memory.read.recorded",
+              "inference.ceiling.pinned",
+              "inference.attempt.reserved",
+              "inference.attempt.settled",
               "learning.event.recorded",
               "learning.rebuilt",
               "external.observation.received",
@@ -54891,6 +55908,9 @@
               "wake.claimed",
               "memory.event.recorded",
               "memory.read.recorded",
+              "inference.ceiling.pinned",
+              "inference.attempt.reserved",
+              "inference.attempt.settled",
               "learning.event.recorded",
               "learning.rebuilt",
               "external.observation.received",
@@ -55056,6 +56076,7 @@
           "fold_profile": {
             "type": "string",
             "enum": [
+              "run-head-v13",
               "run-head-v12",
               "run-head-v11",
               "run-head-v10",
@@ -55193,6 +56214,7 @@
               "fold_profile": {
                 "type": "string",
                 "enum": [
+                  "run-head-v13",
                   "run-head-v12",
                   "run-head-v11",
                   "run-head-v10",
@@ -55261,6 +56283,7 @@
           "fold_profile": {
             "type": "string",
             "enum": [
+              "run-head-v13",
               "run-head-v12",
               "run-head-v11",
               "run-head-v10",
@@ -58560,6 +59583,113 @@
               }
             ]
           },
+          "outputs": {
+            "maxItems": 64,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "artifact_ref": {
+                  "type": "string",
+                  "maxLength": 512,
+                  "pattern": "^artifact:\\/\\/[A-Za-z0-9._~:/?#@!$&'()*+,;=%-]+$"
+                },
+                "manifest_ref": {
+                  "type": "string",
+                  "pattern": "^sha256:[0-9a-f]{64}$"
+                },
+                "content_hash": {
+                  "type": "string",
+                  "pattern": "^sha256:[0-9a-f]{64}$"
+                },
+                "bytes": {
+                  "type": "integer",
+                  "exclusiveMinimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "media_type": {
+                  "type": "string",
+                  "maxLength": 128,
+                  "pattern": "^[^\\s/]+\\/[^\\s]+$"
+                },
+                "classification": {
+                  "type": "string",
+                  "enum": [
+                    "public",
+                    "internal",
+                    "confidential",
+                    "restricted"
+                  ]
+                },
+                "evidence_grade": {
+                  "type": "string",
+                  "enum": [
+                    "original",
+                    "derived",
+                    "model-generated"
+                  ]
+                },
+                "role": {
+                  "type": "string",
+                  "enum": [
+                    "primary-result",
+                    "supporting-result",
+                    "evidence",
+                    "machine-readable-result",
+                    "preview"
+                  ]
+                },
+                "derived_from": {
+                  "type": "string",
+                  "maxLength": 512,
+                  "pattern": "^artifact:\\/\\/[A-Za-z0-9._~:/?#@!$&'()*+,;=%-]+$"
+                },
+                "examination": {
+                  "type": "string",
+                  "enum": [
+                    "whole",
+                    "manifest",
+                    "partial",
+                    "none"
+                  ]
+                }
+              },
+              "required": [
+                "artifact_ref",
+                "manifest_ref",
+                "content_hash",
+                "bytes",
+                "media_type",
+                "classification",
+                "evidence_grade",
+                "role"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "examined": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "validator": {
+                  "type": "string"
+                },
+                "input_hash": {
+                  "type": "string"
+                },
+                "items": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "validator",
+                "input_hash",
+                "items"
+              ],
+              "additionalProperties": false
+            }
+          },
           "items": {
             "anyOf": [
               {
@@ -59628,6 +60758,11 @@
                     "type": "integer",
                     "minimum": 1,
                     "maximum": 1048576
+                  },
+                  "model_artifact_max_bytes": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 5242880
                   }
                 },
                 "required": [
@@ -61795,6 +62930,7 @@
               "source_profile": {
                 "type": "string",
                 "enum": [
+                  "run-head-v13",
                   "run-head-v12",
                   "run-head-v11",
                   "run-head-v10",
@@ -61804,6 +62940,7 @@
               "current_profile": {
                 "type": "string",
                 "enum": [
+                  "run-head-v13",
                   "run-head-v12",
                   "run-head-v11",
                   "run-head-v10",
@@ -62014,6 +63151,7 @@
                   "fold_profile": {
                     "type": "string",
                     "enum": [
+                      "run-head-v13",
                       "run-head-v12",
                       "run-head-v11",
                       "run-head-v10",
@@ -62376,6 +63514,7 @@
               "fold_profile": {
                 "type": "string",
                 "enum": [
+                  "run-head-v13",
                   "run-head-v12",
                   "run-head-v11",
                   "run-head-v10",
@@ -62812,6 +63951,7 @@
             "items": {
               "type": "string",
               "enum": [
+                "run-head-v13",
                 "run-head-v12",
                 "run-head-v11",
                 "run-head-v10",
@@ -62916,6 +64056,7 @@
                 "items": {
                   "type": "string",
                   "enum": [
+                    "run-head-v13",
                     "run-head-v12",
                     "run-head-v11",
                     "run-head-v10",
@@ -63182,6 +64323,7 @@
                   "fold_profile": {
                     "type": "string",
                     "enum": [
+                      "run-head-v13",
                       "run-head-v12",
                       "run-head-v11",
                       "run-head-v10",
@@ -63716,6 +64858,9 @@
                     "wake.claimed",
                     "memory.event.recorded",
                     "memory.read.recorded",
+                    "inference.ceiling.pinned",
+                    "inference.attempt.reserved",
+                    "inference.attempt.settled",
                     "learning.event.recorded",
                     "learning.rebuilt",
                     "external.observation.received",
@@ -64252,7 +65397,7 @@
               },
               "validator_inputs": {
                 "minItems": 1,
-                "maxItems": 6,
+                "maxItems": 7,
                 "type": "array",
                 "items": {
                   "type": "string",
@@ -64262,7 +65407,8 @@
                     "workspace-output",
                     "web-pages",
                     "source-reads",
-                    "skill-text"
+                    "skill-text",
+                    "outputs"
                   ]
                 }
               },
@@ -79504,6 +80650,10 @@
             "type": "string",
             "pattern": "^sha256:[0-9a-f]{64}$"
           },
+          "checkpoint_validators_ref": {
+            "type": "string",
+            "pattern": "^sha256:[0-9a-f]{64}$"
+          },
           "thresholds": {
             "type": "object",
             "properties": {
@@ -79523,6 +80673,16 @@
                 "maximum": 1000000
               },
               "minimum_abstention_recall_ppm": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 1000000
+              },
+              "minimum_correct_ppm": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 1000000
+              },
+              "minimum_verified_correct_ppm": {
                 "type": "integer",
                 "minimum": 0,
                 "maximum": 1000000
@@ -79728,6 +80888,10 @@
                     "type": "string",
                     "pattern": "^sha256:[0-9a-f]{64}$"
                   },
+                  "checkpoint_validators_ref": {
+                    "type": "string",
+                    "pattern": "^sha256:[0-9a-f]{64}$"
+                  },
                   "thresholds": {
                     "type": "object",
                     "properties": {
@@ -79747,6 +80911,16 @@
                         "maximum": 1000000
                       },
                       "minimum_abstention_recall_ppm": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 1000000
+                      },
+                      "minimum_correct_ppm": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 1000000
+                      },
+                      "minimum_verified_correct_ppm": {
                         "type": "integer",
                         "minimum": 0,
                         "maximum": 1000000
@@ -79883,6 +81057,10 @@
                 "type": "string",
                 "pattern": "^sha256:[0-9a-f]{64}$"
               },
+              "checkpoint_validators_ref": {
+                "type": "string",
+                "pattern": "^sha256:[0-9a-f]{64}$"
+              },
               "thresholds": {
                 "type": "object",
                 "properties": {
@@ -79902,6 +81080,16 @@
                     "maximum": 1000000
                   },
                   "minimum_abstention_recall_ppm": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 1000000
+                  },
+                  "minimum_correct_ppm": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 1000000
+                  },
+                  "minimum_verified_correct_ppm": {
                     "type": "integer",
                     "minimum": 0,
                     "maximum": 1000000
@@ -80393,6 +81581,11 @@
                         "minimum": 0,
                         "maximum": 9007199254740991
                       },
+                      "verified_correct": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 9007199254740991
+                      },
                       "unacceptable": {
                         "type": "integer",
                         "minimum": 0,
@@ -80445,6 +81638,16 @@
                         "maximum": 1000000
                       },
                       "minimum_abstention_recall_ppm": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 1000000
+                      },
+                      "minimum_correct_ppm": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 1000000
+                      },
+                      "minimum_verified_correct_ppm": {
                         "type": "integer",
                         "minimum": 0,
                         "maximum": 1000000

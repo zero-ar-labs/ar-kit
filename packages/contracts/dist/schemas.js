@@ -22,6 +22,7 @@ import { EnvironmentAcceptanceLifecycleSchema, EnvironmentAcceptanceReportBodySc
 import { ArtifactSweepRequestSchema, ArtifactSweepResultSchema, ArtifactTransferOmissionSchema, RunStateClosureManifestSchema, RunStateClosureMemberSchema, RunStateRehydrationMemberSchema, RunStateRehydrationReportSchema, RuntimeArtifactCommittedRecordSchema, RuntimeArtifactCommittedSessionSchema, RuntimeArtifactIntendedUseSchema, RuntimeArtifactManifestSchema, RuntimeArtifactProvenanceInputSchema, RuntimeArtifactReadySessionSchema, RuntimeArtifactSessionRequestSchema, RuntimeArtifactSessionStatusSchema, } from "./runtime-artifacts.js";
 import { RunContinuationAcceptedSchema, RunContinuationAdmissionRequestSchema, RunContinuationCapsuleSchema, RunContinuationCompatibilityReportSchema, RunContinuationDeclarationSchema, RunContinuationExecutorSchema, RunContinuationDestinationIdentitySchema, RunHandoffReceiptSchema, RunHandoffRecordedSchema, RunHandoffRequestSchema, } from "./run-transfer.js";
 import { ExternalObservationAcceptedSchema, ExternalObservationAppliedSchema, ExternalObservationArtifactSchema, ExternalObservationContentSchema, ExternalObservationProvenanceSchema, ExternalObservationRecordedSchema, ExternalObservationRequestSchema, VerifiedRepresentedActorSchema, } from "./external-observations.js";
+import { COMPLETION_OUTPUTS_LIMIT, CompletionOutputReferenceSchema, CompletionOutputSchema, CompletionProposalSchema, CompletionProposedOutputsSchema, ModelArtifactCreateInputSchema, ModelArtifactDescriptorSchema, ModelArtifactProvenanceSchema, RunOutputsSchema, } from "./model-artifacts.js";
 import { GatewayAdapterManifestSchema, GatewayDeliveryCursorSchema, ArtifactReadRequestSchema, DeclareFallbackSetRequestSchema, ModelFallbackSetSchema, ResolvedModelPlanSchema, SetDefaultModelAliasRequestSchema, SetModelAliasRequestSchema, SkillDescriptorSchema, SkillLoadResultSchema, SkillOpenRequestSchema, SkillReadRequestSchema, SkillSearchRequestSchema, SkillSearchResultSchema, TenantModelPoolSchema, HUMAN_INPUT_SHARE_MAX_PPM, HUMAN_INPUT_SHARE_MIN_PPM, } from "./integration.js";
 import { AdmitModelAdapterRequestSchema, AdmittedModelAdapterSchema, CreateExternalCredentialBindingRequestSchema, CreateProviderInstanceRequestSchema, CredentialBindingSchema, EnableProviderModelRequestSchema, ModelSelectionSchema, ProtectedCredentialIngestRequestSchema, ProviderCompatibilitySchema, ProviderCatalogueSchema, ProviderInstanceListSchema, ProviderInstanceSchema, ProviderModelEntrySchema, RevokeCredentialRequestSchema, RotateExternalCredentialRequestSchema, RotateProtectedCredentialRequestSchema, SyncProviderCatalogueRequestSchema, } from "./providers.js";
 import { EnableToolSourceToolsRequestSchema, RegisterToolSourceRequestSchema, SyncToolSourceCatalogueRequestSchema, ToolSourceCatalogueSchema, ToolSourceDriftRecordSchema, ToolSourceDriftReportSchema, ToolSourceEnablementSchema, ToolSourceListSchema, ToolSourceSchema, ToolSourceStateRequestSchema, ToolSourceTestResultSchema, ToolSourceToolEntrySchema, } from "./tool-sources.js";
@@ -29,7 +30,7 @@ import { DocumentExtractionPageSchema, DocumentExtractionResultSchema, RegisterS
 import { MemoryAssertionInputSchema, MemoryAssertionSchema, MemorySubjectErasureRequestSchema, MemorySubjectErasureOutcomeSchema, MemorySubjectImportOutcomeSchema, MemorySubjectImportRequestSchema, MemorySubjectKeyMaterialSchema, MemorySubjectTransferBundleSchema, MemorySubjectTransferRequestSchema, MemoryWrappedKeySchema, MemoryHistoryRequestSchema, MemoryHistoryResponseSchema, MemoryBindingSchema, MemoryReadEnvelopeSchema, MemoryReadRequestSchema, MemoryReadResponseSchema, ModelMemoryProposalSchema, ModelMemoryReadRequestSchema, ProtectedMemoryReadEnvelopeSchema, ResolvedMemoryBindingSchema, MemorySupersedeRequestSchema, MemorySupersedeOutcomeSchema, MemoryWriteOutcomeSchema, RunMemoryReadOutcomeSchema, } from "./memory.js";
 import { LearningDatasetExportOutcomeSchema, LearningDatasetExportRequestSchema, LearningCapacityOutcomeSchema, LearningCapacityRequestSchema, LearningDatasetStatusSchema, LearningDecisionCaptureSchema, LearningDestinationRequestSchema, LearningEvaluationFreezeOutcomeSchema, LearningEvaluationFreezeRequestSchema, LearningEvaluationViewSchema, LearningEventReceiptSchema, LearningEventSchema, LearningOutcomeRequestSchema, LearningOverrunAcknowledgmentRequestSchema, LearningActiveReleaseSchema, LearningReleaseCheckOutcomeSchema, LearningReleaseCheckRequestSchema, LearningReleaseDecisionRequestSchema, LearningReleaseListSchema, LearningReleaseOutcomeSchema, LearningReleaseRollbackRequestSchema, LearningReleaseStageRequestSchema, LearningQualificationOutcomeSchema, LearningQualificationRequestSchema, LearningRebuildOutcomeSchema, LearningRebuiltRecordSchema, LearningReviewHistorySchema, LearningReviewRequestSchema, LearningRightsRequestSchema, LearningSweepOutcomeSchema, LearningTaskRequestSchema, LearningTrainerRequestSchema, LearningTrainingJobRequestSchema, LearningTrainingJobViewSchema, LearningTrainingOutcomeSchema, LearningWithdrawalRequestSchema, } from "./learning.js";
 import { AssuranceEnvelopeSchema, InteropBindingManifestBodySchema, InteropBindingManifestSchema, InteropCapabilitySchema, InteropConnectionSchema, InteropJsonSchema, InteropProtocolRegistryEntrySchema, InteropProtocolRegistrySchema, McpImportedToolPlanSchema, McpImportedResourcePlanSchema, McpPeerResourceSchema, McpPeerSnapshotBodySchema, McpPeerSnapshotSchema, McpPeerToolSchema, McpPendingInputSchema, McpPublishedWorkEntrypointSchema, McpTaskAliasSchema, McpTaskProjectionSchema, } from "./interop.js";
-import { ATTENTION_ADMISSION_RESULTS, BLOCKING_OUTCOME_KINDS, BRANCH_REASONS, CLAIM_REPRESENTATIONS, ASK_TIMINGS, VALIDATOR_INPUT_EXTENSIONS, CHECKPOINT_VIEWS, CONTROLLER_MODES, SAMPLED_ORACLE_OUTCOMES, SEQUENTIAL_STOP_REASONS, WAKE_CLAIM_VIAS, OPERATION_CLASSES, PACK_CLAIM_KINDS, TOOL_EXECUTION_OUTCOMES, TOOL_METERING, TOOL_VIEW_SELECTION_REASONS, WORKSPACE_SLOTS, CONTROL_VERBS, DURABLE_EVENTS, ENTRY_ROLES, EVIDENCE_GRADES, EXTERNAL_EVIDENCE_CLASSIFICATIONS, EXTERNAL_EVIDENCE_CAMPAIGN_MODES, EXTERNAL_EVIDENCE_DECISION_KINDS, EXTERNAL_EVIDENCE_DEGRADATIONS, EXTERNAL_EVIDENCE_DEMONSTRATION_SIDES, EXTERNAL_EVIDENCE_ENVIRONMENT_KINDS, EXTERNAL_EVIDENCE_INVARIANTS, EXTERNAL_EVIDENCE_INVARIANT_STATUSES, EXTERNAL_EVIDENCE_PROPERTY_FAMILIES, EXTERNAL_EVIDENCE_REFERENCE_VECTORS, EXTERNAL_EVIDENCE_STANDINGS, EXTERNAL_EVIDENCE_STRENGTHS, FAILURE_CLASSES, ITEM_STATES, LEASE_DENOMINATIONS, LEASE_POOLS, RUN_LEASE_DENOMINATIONS, RUN_LEASE_POOLS, RESUME_CAPACITY_POSTURES, LEASE_STATES, MEMORY_CLASSIFICATIONS, MEMORY_EVENT_KINDS, MCP_REMOTE_TASK_CAUSES, MCP_REMOTE_TASK_STATES, MODEL_CATALOGUE_SOURCES, MODEL_CONTROL_OPERATION_KINDS, MODEL_CREDENTIAL_MODES, MODEL_PROTOCOL_ADAPTERS, MODEL_PROVIDERS, MODEL_PROVIDER_PROFILES, MODEL_USAGE_MEASUREMENTS, INPUT_BOUND_BASES, PROFILES, PRODUCT_EVENT_FAMILIES, PRODUCT_RUN_BUNDLE_FORMATS, RECORD_TYPES, RECORD_TYPE_VERSIONS, SKILL_RETENTIONS, SKILL_CONTEXT_POLICIES, SKILL_WINDOW_NOTICE_REASONS, HUMAN_INPUT_DISPOSITIONS, HUMAN_INPUT_KINDS, HUMAN_INPUT_WINDOW_POLICIES, REVIEW_ITEM_KINDS, REVIEW_ITEM_STATES, RUN_REVIEW_STATES, RUN_STATUSES, RUN_TERMINALS, VERIFICATION_REVERSAL_GROUNDS, DECISION_REPLAY_WITHDRAWAL_REASONS, VERIFICATION_REVERSAL_SCOPES, RUN_RESUME_BLOCK_CATEGORIES, RUN_LIFECYCLE_COMMANDS, RUN_BUNDLE_CANONICALIZATIONS, RUN_HEAD_FOLD_PROFILES, SUSPEND_REASONS, SUB_RUN_FINDING_STATES, SUB_RUN_STATES, COMPLETION_STATES, STOP_REASONS, POSTGRES_DEPLOYMENT_MODES, POSTGRES_LATENCY_OPERATIONS, POSTGRES_LATENCY_REPORT_STATUSES, POSTGRES_LATENCY_TOPOLOGIES, STORE_KINDS, VALIDATOR_CLASSES, VALIDATOR_EVIDENCE_GRADES, VERIFICATION_PLAN_REFUSAL_CODES, VALIDATOR_OUTCOMES, VERDICTS, DIAGNOSTIC_SEVERITIES, TRUST_TIERS, TOOL_HOST_KINDS, TOOL_HOST_CLAIMS, ASSURANCE_COMPLETION_CLASSES, PLAN_CHECK_KINDS, EGRESS_SOURCES, } from "./vocab.js";
+import { ATTENTION_ADMISSION_RESULTS, BLOCKING_OUTCOME_KINDS, BRANCH_REASONS, CLAIM_REPRESENTATIONS, ASK_TIMINGS, VALIDATOR_INPUT_EXTENSIONS, CHECKPOINT_VIEWS, CONTROLLER_MODES, SAMPLED_ORACLE_OUTCOMES, SEQUENTIAL_STOP_REASONS, WAKE_CLAIM_VIAS, OPERATION_CLASSES, PACK_CLAIM_KINDS, TOOL_EXECUTION_OUTCOMES, TOOL_METERING, TOOL_VIEW_SELECTION_REASONS, WORKSPACE_SLOTS, CONTROL_VERBS, DURABLE_EVENTS, ENTRY_ROLES, EVIDENCE_GRADES, EXTERNAL_EVIDENCE_CLASSIFICATIONS, EXTERNAL_EVIDENCE_CAMPAIGN_MODES, EXTERNAL_EVIDENCE_DECISION_KINDS, EXTERNAL_EVIDENCE_DEGRADATIONS, EXTERNAL_EVIDENCE_DEMONSTRATION_SIDES, EXTERNAL_EVIDENCE_ENVIRONMENT_KINDS, EXTERNAL_EVIDENCE_INVARIANTS, EXTERNAL_EVIDENCE_INVARIANT_STATUSES, EXTERNAL_EVIDENCE_PROPERTY_FAMILIES, EXTERNAL_EVIDENCE_REFERENCE_VECTORS, EXTERNAL_EVIDENCE_STANDINGS, EXTERNAL_EVIDENCE_STRENGTHS, FAILURE_CLASSES, ITEM_STATES, LEASE_DENOMINATIONS, LEASE_POOLS, RUN_LEASE_DENOMINATIONS, RUN_LEASE_POOLS, RESUME_CAPACITY_POSTURES, LEASE_STATES, MEMORY_CLASSIFICATIONS, MEMORY_EVENT_KINDS, MCP_REMOTE_TASK_CAUSES, MCP_REMOTE_TASK_STATES, MODEL_CATALOGUE_SOURCES, MODEL_CONTROL_OPERATION_KINDS, MODEL_CREDENTIAL_MODES, MODEL_PROTOCOL_ADAPTERS, MODEL_PROVIDERS, MODEL_PROVIDER_PROFILES, MODEL_USAGE_MEASUREMENTS, INPUT_BOUND_BASES, PROFILES, PRODUCT_EVENT_FAMILIES, PRODUCT_RUN_BUNDLE_FORMATS, RECORD_TYPES, RECORD_TYPE_VERSIONS, SKILL_RETENTIONS, SKILL_CONTEXT_POLICIES, SKILL_WINDOW_NOTICE_REASONS, HUMAN_INPUT_DISPOSITIONS, HUMAN_INPUT_KINDS, HUMAN_INPUT_WINDOW_POLICIES, REVIEW_ITEM_KINDS, REVIEW_ITEM_STATES, RUN_REVIEW_STATES, RUN_STATUSES, RUN_TERMINALS, VERIFICATION_REVERSAL_GROUNDS, DECISION_REPLAY_WITHDRAWAL_REASONS, VERIFICATION_REVERSAL_SCOPES, RUN_RESUME_BLOCK_CATEGORIES, RUN_LIFECYCLE_COMMANDS, RUN_BUNDLE_CANONICALIZATIONS, OUTPUT_EXAMINATIONS, RUN_HEAD_FOLD_PROFILES, SUSPEND_REASONS, SUB_RUN_FINDING_STATES, SUB_RUN_STATES, COMPLETION_STATES, STOP_REASONS, POSTGRES_DEPLOYMENT_MODES, POSTGRES_LATENCY_OPERATIONS, POSTGRES_LATENCY_REPORT_STATUSES, POSTGRES_LATENCY_TOPOLOGIES, STORE_KINDS, VALIDATOR_CLASSES, VALIDATOR_EVIDENCE_GRADES, VERIFICATION_PLAN_REFUSAL_CODES, VALIDATOR_OUTCOMES, VERDICTS, DIAGNOSTIC_SEVERITIES, TRUST_TIERS, TOOL_HOST_KINDS, TOOL_HOST_CLAIMS, ASSURANCE_COMPLETION_CLASSES, PLAN_CHECK_KINDS, EGRESS_SOURCES, } from "./vocab.js";
 const id = (prefix) => z.string().regex(new RegExp(`^${prefix}_[0-9a-f]{32}$`), `expected a ${prefix} id`);
 const hash = z.string().regex(/^sha256:[0-9a-f]{64}$/, 'expected sha256:<64 hex>');
 const count = z.number().int().nonnegative();
@@ -209,6 +210,7 @@ export const RunEgressDestinationSchema = z.strictObject({
     source: z.enum(EGRESS_SOURCES),
 });
 export const ObservationWaitPermissionSchema = z.literal(true);
+export const ModelArtifactsPermissionSchema = z.literal(true);
 export const ResolvedRunManifestSchema = z.strictObject({
     schema: z.literal('resolved-run-manifest/1'),
     contract_version: z.literal('v1'),
@@ -224,6 +226,7 @@ export const ResolvedRunManifestSchema = z.strictObject({
         publication_ref: hash.nullable(),
         sub_runs: SubRunPolicySchema.optional(),
         observation_wait: ObservationWaitPermissionSchema.optional(),
+        model_artifacts: ModelArtifactsPermissionSchema.optional(),
     }),
     context: z.strictObject({ assembler: z.string(), version: z.string(), ref: hash, posture_ref: hash.nullable() }),
     model: z.strictObject({
@@ -860,6 +863,7 @@ const VerificationConcludedV1Fields = {
     reason: z.string(),
     validator_versions: z.array(z.string()),
     examined: z.array(z.strictObject({ validator: z.string(), input_hash: z.string(), items: z.number() })),
+    outputs_examined: z.array(z.strictObject({ artifact_ref: z.string().min(1).max(1024), examination: z.enum(OUTPUT_EXAMINATIONS) })).max(COMPLETION_OUTPUTS_LIMIT).optional(),
     evidence_blockers: z.array(ArtifactEvidenceBlockerSchema).optional(),
 };
 const CheckpointRejectedV1Fields = {
@@ -909,7 +913,30 @@ const ModelCallFinishedV1Fields = {
     }),
 };
 const usageDetailValue = z.union([z.number(), z.boolean(), z.null()]);
+export const InferenceCeilingSchema = z.strictObject({
+    ceiling_micro_usd: count,
+    rates: z.array(z.strictObject({
+        route_ref: hash,
+        source_ref: hash,
+        input_micro_usd_per_million: count,
+        output_micro_usd_per_million: count,
+        fixed_micro_usd: count,
+        max_input_tokens: z.number().int().positive(),
+        max_output_tokens: z.number().int().positive(),
+        attempts: z.number().int().positive().optional(),
+    })).min(1).max(256),
+});
+export const InferenceReservationSchema = z.strictObject({
+    attempt_ref: hash, route_ref: hash, amount_micro_usd: count,
+});
+export const InferenceSettlementSchema = z.strictObject({
+    attempt_ref: hash, input_tokens: count, output_tokens: count, charged_micro_usd: count,
+});
 export const ProviderResponseFactsSchema = z.strictObject({
+    id: z.string().min(1).max(128).optional(),
+    stop_reason: z.string().min(1).max(64).optional(),
+    cache_read_input_tokens: count.optional(),
+    cache_creation_input_tokens: count.optional(),
     model: z.string().min(1).max(256).optional(),
     upstream: z.string().min(1).max(128).optional(),
     usage_details: z.record(z.string().max(64), z.union([usageDetailValue, z.record(z.string().max(64), usageDetailValue)])).optional(),
@@ -1023,7 +1050,7 @@ const EntryAppendedFields = {
     human_input: HumanInputMarkSchema.optional(),
 };
 const WorkStatusV4Fields = { items_declared: count, remaining: z.array(z.string()).max(13), untouched: count };
-const ContextAssembledFields = {
+const ContextAssembledV6Fields = {
     turn: count,
     included_entries: z.array(id('ent')),
     omitted: z.array(z.strictObject({ entry_id: id('ent'), reason: z.string() })),
@@ -1077,6 +1104,15 @@ const ContextAssembledFields = {
     instructions_tokens: count.optional(),
     work_status: z.strictObject({ ...WorkStatusV4Fields, placement: z.literal('trailing').optional() }).optional(),
     human_input: HumanInputWindowSchema.optional(),
+};
+const ContextAssembledFields = {
+    ...ContextAssembledV6Fields,
+    active_exchange: z.strictObject({
+        policy: z.literal('active-exchange-v1'),
+        descriptors: z.array(id('ent')).min(1).optional(),
+        request: id('ent'),
+        results: z.array(z.strictObject({ entry_id: id('ent'), call_id: z.string().min(1) })).min(1),
+    }).optional(),
 };
 export const RECORD_PAYLOADS = {
     'run.created': z.strictObject({
@@ -1179,6 +1215,7 @@ export const RECORD_PAYLOADS = {
         provider_response: ProviderResponseFactsSchema.optional(),
     }),
     'model.call.failed': closureAttributed({
+        provider_response: ProviderResponseFactsSchema.optional(),
         turn: count,
         provider_code: z.string(),
         message: z.string(),
@@ -1452,6 +1489,7 @@ export const RECORD_PAYLOADS = {
     'completion.proposed': closureAttributed({
         turn: count,
         artifact_entry_id: id('ent'),
+        proposal: CompletionProposedOutputsSchema.optional(),
     }),
     'verification.concluded': closureAttributed({
         ...VerificationConcludedV1Fields,
@@ -1486,6 +1524,7 @@ export const RECORD_PAYLOADS = {
         at_entry_id: id('ent'),
         reason: z.string(),
         copied_entries: count,
+        outputs: z.array(CompletionOutputSchema).max(COMPLETION_OUTPUTS_LIMIT).optional(),
     }),
     'subject.erasure.completed': z.strictObject({
         subject: z.string().min(1),
@@ -1525,6 +1564,9 @@ export const RECORD_PAYLOADS = {
         assertion_ids: z.array(hash),
         reason: z.string().nullable(),
     }),
+    'inference.ceiling.pinned': InferenceCeilingSchema,
+    'inference.attempt.reserved': InferenceReservationSchema,
+    'inference.attempt.settled': InferenceSettlementSchema,
     'learning.event.recorded': LearningEventSchema,
     'learning.rebuilt': LearningRebuiltRecordSchema,
     'reexecution.started': z.strictObject({
@@ -1677,8 +1719,8 @@ export const RECORD_PAYLOADS = {
         principal: z.string().min(1),
     }),
 };
-const ContextAssembledV4Fields = { ...ContextAssembledFields, work_status: z.strictObject(WorkStatusV4Fields).optional() };
-const { human_input: _human_input, ...ContextAssembledV5Fields } = ContextAssembledFields;
+const ContextAssembledV4Fields = { ...ContextAssembledV6Fields, work_status: z.strictObject(WorkStatusV4Fields).optional() };
+const { human_input: _human_input, ...ContextAssembledV5Fields } = ContextAssembledV6Fields;
 const { human_input: _human_input_v4, ...ContextAssembledV4Base } = ContextAssembledV4Fields;
 const HISTORICAL_RECORD_PAYLOADS = {
     'context.assembled': {
@@ -1687,6 +1729,7 @@ const HISTORICAL_RECORD_PAYLOADS = {
         3: closureAttributedSchema(z.strictObject(ContextAssembledV4Base).omit({ policy_skills: true })),
         4: closureAttributedSchema(z.strictObject(ContextAssembledV4Base)),
         5: closureAttributedSchema(z.strictObject(ContextAssembledV5Fields)),
+        6: closureAttributedSchema(z.strictObject(ContextAssembledV6Fields)),
     },
     'entry.appended': { 1: z.strictObject(EntryAppendedV1Fields) },
     'tool.remote.pending': { 1: closureAttributedSchema(RemoteToolTaskHandleSchema.omit({ poll_interval_ms: true })) },
@@ -1721,6 +1764,12 @@ export function recordVersionCatalogue() {
         ])),
     };
 }
+const LIBRARY_ONLY_FORMATS = new Set(['starts_with', 'ends_with', 'includes']);
+export function jsonSchemaOverride(context) {
+    const format = context.jsonSchema.format;
+    if (typeof format === 'string' && LIBRARY_ONLY_FORMATS.has(format))
+        delete context.jsonSchema.format;
+}
 export function recordSchemaCatalogue() {
     return {
         schema: 'zero-ar-record-schema-catalogue/1',
@@ -1729,7 +1778,7 @@ export function recordSchemaCatalogue() {
             {
                 versions: Object.fromEntries(RECORD_TYPE_VERSIONS[type].map((version) => [
                     String(version),
-                    z.toJSONSchema(recordPayloadSchema(type, version), { io: 'input' }),
+                    z.toJSONSchema(recordPayloadSchema(type, version), { io: 'input', override: jsonSchemaOverride }),
                 ])),
             },
         ])),
@@ -2023,6 +2072,8 @@ export const RunResultSchema = z.strictObject({
     verdict: z.enum(VERDICTS).nullable(),
     verdict_reason: z.string().nullable(),
     artifact: z.strictObject({ entry_id: id('ent'), text: z.string() }).nullable(),
+    outputs: z.array(CompletionOutputSchema).max(COMPLETION_OUTPUTS_LIMIT).optional(),
+    examined: z.array(z.strictObject({ validator: z.string(), input_hash: z.string(), items: z.number() })).optional(),
     items: z.strictObject({
         verified: count,
         completed_unverified: count,
@@ -2390,6 +2441,14 @@ export const SCHEMA_REGISTRY = {
     RuntimeArtifactProvenanceInputSchema: { schema: RuntimeArtifactProvenanceInputSchema, placement: 'intake', owner: 'runtime-core' },
     RuntimeArtifactSessionRequestSchema: { schema: RuntimeArtifactSessionRequestSchema, placement: 'intake', owner: 'runtime-core' },
     RuntimeArtifactManifestSchema: { schema: RuntimeArtifactManifestSchema, placement: 'observation', owner: 'runtime-core' },
+    ModelArtifactCreateInputSchema: { schema: ModelArtifactCreateInputSchema, placement: 'composition', owner: 'runtime-core' },
+    ModelArtifactDescriptorSchema: { schema: ModelArtifactDescriptorSchema, placement: 'observation', owner: 'runtime-core' },
+    ModelArtifactProvenanceSchema: { schema: ModelArtifactProvenanceSchema, placement: 'observation', owner: 'runtime-core' },
+    CompletionOutputReferenceSchema: { schema: CompletionOutputReferenceSchema, placement: 'composition', owner: 'quality-plane' },
+    CompletionProposalSchema: { schema: CompletionProposalSchema, placement: 'composition', owner: 'quality-plane' },
+    CompletionOutputSchema: { schema: CompletionOutputSchema, placement: 'observation', owner: 'quality-plane' },
+    CompletionProposedOutputsSchema: { schema: CompletionProposedOutputsSchema, placement: 'observation', owner: 'quality-plane' },
+    RunOutputsSchema: { schema: RunOutputsSchema, placement: 'observation', owner: 'quality-plane' },
     RuntimeArtifactCommittedRecordSchema: { schema: RuntimeArtifactCommittedRecordSchema, placement: 'observation', owner: 'runtime-core' },
     RuntimeArtifactReadySessionSchema: { schema: RuntimeArtifactReadySessionSchema, placement: 'observation', owner: 'runtime-core' },
     RuntimeArtifactCommittedSessionSchema: { schema: RuntimeArtifactCommittedSessionSchema, placement: 'observation', owner: 'runtime-core' },

@@ -87,6 +87,9 @@ export const RECORD_TYPES = [
     'wake.claimed',
     'memory.event.recorded',
     'memory.read.recorded',
+    'inference.ceiling.pinned',
+    'inference.attempt.reserved',
+    'inference.attempt.settled',
     'learning.event.recorded',
     'learning.rebuilt',
     'external.observation.received',
@@ -114,7 +117,7 @@ recordTypeVersions['executor.continuation.accepted'] = Object.freeze([1, 2]);
 recordTypeVersions['repair.started'] = Object.freeze([1, 2]);
 recordTypeVersions['tool.remote.pending'] = Object.freeze([1, 2]);
 recordTypeVersions['run.suspended'] = Object.freeze([1, 2]);
-recordTypeVersions['context.assembled'] = Object.freeze([1, 2, 3, 4, 5, 6]);
+recordTypeVersions['context.assembled'] = Object.freeze([1, 2, 3, 4, 5, 6, 7]);
 recordTypeVersions['entry.appended'] = Object.freeze([1, 2]);
 recordTypeVersions['model.call.started'] = Object.freeze([1, 2]);
 recordTypeVersions['model.call.finished'] = Object.freeze([1, 2]);
@@ -272,7 +275,7 @@ export const RELEASE_CHECK_PROBLEMS = [
     'dataset-quarantined',
 ];
 export const LEARNING_ROUTE_SCOPES = ['learning:review', 'learning:export', 'learning:evaluate', 'learning:release', 'learning:train', 'learning:promote'];
-export const NON_RUN_STREAM_SCOPES = ['memory', 'learning', 'server-starts'];
+export const NON_RUN_STREAM_SCOPES = ['memory', 'learning', 'server-starts', 'inference'];
 export const MEMORY_HEALTH_COMPONENTS = ['memory_service', 'memory_log_store', 'memory_key_store', 'memory_envelope_store', 'memory_watermark_freshness'];
 export const MEMORY_RETENTION = ['until-erased'];
 export const MEMORY_RESIDENCY = ['follows-cell'];
@@ -388,7 +391,7 @@ export const VERIFICATION_PLAN_REFUSAL_CODES = [
 export const VALIDATOR_OUTCOMES = ['pass', 'reject', 'indeterminate'];
 export const CLAIM_LABELS = ['guarantee', 'assumption', 'heuristic', 'open'];
 export const ASK_TIMINGS = ['at-completion', 'when-parked'];
-export const VALIDATOR_INPUT_EXTENSIONS = ['document-text', 'effect-outcomes', 'workspace-output', 'web-pages', 'source-reads', 'skill-text'];
+export const VALIDATOR_INPUT_EXTENSIONS = ['document-text', 'effect-outcomes', 'workspace-output', 'web-pages', 'source-reads', 'skill-text', 'outputs'];
 export const CHECKPOINT_VIEWS = ['covered-items', 'worked-items'];
 export const CLAIM_REPRESENTATIONS = ['structured-claims-with-citations'];
 export const FAILURE_CLASSES = ['shape', 'domain', 'grounding', 'infrastructure'];
@@ -716,12 +719,17 @@ export const CONTEXT_IMAGE_NOTE_REASONS = [
     'image-count-limit',
     'image-unavailable',
 ];
+export const PROVIDER_STOP_REASONS = new Set([
+    'stop', 'length', 'tool_calls', 'content_filter', 'end_turn', 'stop_sequence',
+    'max_tokens', 'tool_use', 'pause_turn', 'refusal', 'model_context_window_exceeded',
+]);
 export const MODEL_USAGE_MEASUREMENTS = ['reported', 'untrusted', 'absent', 'estimated'];
 export const INPUT_BOUND_BASES = ['provider-count', 'byte-bound', 'measured-delta'];
 export const AGGREGATOR_PROVIDERS = ['composio', 'merge-agent-handler', 'merge-unified'];
 export const PROVIDER_CREDENTIAL_PURPOSES = ['openai', 'anthropic', 'openrouter', 'together', 'fireworks', 'openai-compatible', 'composio', 'merge-agent-handler', 'merge-unified', 'mcp', 's3-compatible-artifact-store', 'memory-wrapping-key', 'web-search'];
 export const SECRET_BROKER_PRINCIPAL_KINDS = ['runtime', 'aggregator-host', 'artifact-store', 'supervisor'];
 export const SECRET_BROKER_OPERATIONS = ['health', 'bind-external', 'inspect', 'rotate-external', 'revoke', 'resolve'];
+export const SECRET_BROKER_OWNER_OPERATIONS = ['admit-tenant', 'withdraw-tenant'];
 export const CREDENTIAL_BINDING_STATES = ['active', 'revoked'];
 export const PROVIDER_INSTANCE_STATES = ['configured', 'ready', 'revoked'];
 export const PROVIDER_MODEL_STATES = ['discovered', 'enabled', 'disabled'];
@@ -951,7 +959,7 @@ export const PRODUCT_RUN_BUNDLE_FORMATS = [
     'zero-ar-run-bundle',
 ];
 export const RUN_BUNDLE_CANONICALIZATIONS = ['canonical-json-1'];
-export const RUN_HEAD_FOLD_PROFILES = ['run-head-v12', 'run-head-v11', 'run-head-v10', 'run-head-v9'];
+export const RUN_HEAD_FOLD_PROFILES = ['run-head-v13', 'run-head-v12', 'run-head-v11', 'run-head-v10', 'run-head-v9'];
 export const PRODUCT_SBOM_FORMATS = [
     'zero-ar-sbom-1',
 ];
@@ -1046,6 +1054,13 @@ export const SKILL_RETENTIONS = ['turn', 'checkpoint'];
 export const SKILL_WINDOW_NOTICE_REASONS = ['retention-expired', 'context-budget', 'context-omitted'];
 export const SKILL_OPERATIONS = ['skill.open', 'skill.read', 'skill.search'];
 export const ARTIFACT_OPERATIONS = ['artifact.read'];
+export const ARTIFACT_WRITE_OPERATIONS = ['artifact.create'];
+export const MODEL_ARTIFACT_CONTENT_KINDS = ['utf8', 'json'];
+export const MODEL_ARTIFACT_TEXT_MEDIA_TYPES = ['text/plain', 'text/markdown', 'text/csv', 'text/html', 'image/svg+xml'];
+export const DOWNLOAD_ONLY_MEDIA_TYPES = ['text/html', 'application/xhtml+xml', 'image/svg+xml'];
+export const OUTPUT_ROLES = ['primary-result', 'supporting-result', 'evidence', 'machine-readable-result', 'preview'];
+export const OUTPUT_EXAMINATIONS = ['whole', 'manifest', 'partial', 'none'];
+export const COMPLETION_PROPOSAL_VERSIONS = [2];
 export const GATEWAY_FAMILIES = ['signed-webhook', 'interactive-messaging'];
 export const GATEWAY_OPERATIONS = ['create-run', 'observe', 'steer', 'redirect', 'answer', 'cancel', 'result'];
 export const CLI_TARGET_MODES = ['bundled', 'hosted'];

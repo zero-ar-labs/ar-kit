@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { canonicalJson } from "./canonical.js";
 import { CLAIM_SET_OUTPUT_SCHEMA } from "./claims.js";
+import { OUTPUT_ROLES } from "./vocab.js";
 const JsonValueSchema = z.lazy(() => z.union([
     z.null(),
     z.boolean(),
@@ -249,7 +250,37 @@ export function compileItemResultControlOperations(contract, itemIds) {
     }
     return operations;
 }
-export function completionProposalControlOperation() {
+export function completionProposalControlOperation(version) {
+    if (version === 2) {
+        return {
+            kind: 'completion_proposal',
+            name: 'propose_completion',
+            description: 'Propose completion with a summary and the outputs that make up the result, once every declared item has its result and every action and sub-run has settled. Name each output by the artifact reference a tool or artifact.create returned, with its role. Validators decide whether it completes the run; a proposal made earlier is answered with what is still open.',
+            input_schema: {
+                type: 'object',
+                properties: {
+                    summary: { type: 'string', description: 'A short account of the result for a person to read.' },
+                    outputs: {
+                        type: 'array',
+                        description: 'The artifacts that make up the result. Empty when the summary is the whole result.',
+                        items: {
+                            type: 'object',
+                            properties: {
+                                artifact_ref: { type: 'string', description: 'The reference of an artifact committed to this run.' },
+                                role: { type: 'string', enum: [...OUTPUT_ROLES] },
+                                derived_from: { type: ['string', 'null'], description: 'The reference of a run input or earlier output this one changes or replaces, or null.' },
+                            },
+                            required: ['artifact_ref', 'role', 'derived_from'],
+                            additionalProperties: false,
+                        },
+                    },
+                },
+                required: ['summary', 'outputs'],
+                additionalProperties: false,
+            },
+            strict: true,
+        };
+    }
     return {
         kind: 'completion_proposal',
         name: 'propose_completion',

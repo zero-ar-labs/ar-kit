@@ -360,6 +360,8 @@ export const LearningEvaluationThresholdsSchema = z.strictObject({
     minimum_validator_pass_ppm: ppm,
     maximum_false_acceptance_ppm: ppm,
     minimum_abstention_recall_ppm: ppm,
+    minimum_correct_ppm: ppm.optional(),
+    minimum_verified_correct_ppm: ppm.optional(),
 });
 export const LearningEvaluationSchema = z.strictObject({
     format: z.literal('zero-ar-evaluation/1'),
@@ -367,6 +369,7 @@ export const LearningEvaluationSchema = z.strictObject({
     task: label,
     cases: z.array(LearningEvaluationCaseSchema).min(1).max(100_000),
     validators_ref: hash,
+    checkpoint_validators_ref: hash.optional(),
     thresholds: LearningEvaluationThresholdsSchema,
     arms: z.array(z.enum(LEARNING_ARMS)).min(1).max(LEARNING_ARMS.length),
     excluded_families: z.array(label).max(100_000),
@@ -420,6 +423,7 @@ export const LearningQualificationCountsSchema = z.strictObject({
     validator_pass: tally,
     labelled: tally,
     correct: tally,
+    verified_correct: tally.optional(),
     unacceptable: tally,
     false_acceptance: tally,
     abstention_cases: tally,
@@ -430,12 +434,22 @@ export const LearningQualificationCountsSchema = z.strictObject({
         if (counts[part] > counts[whole])
             context.addIssue({ code: 'custom', path: [part], message: `${part} cannot exceed ${whole}` });
     }
+    if (counts.verified_correct !== undefined && (counts.verified_correct > counts.correct || counts.verified_correct > counts.validator_pass)) {
+        context.addIssue({ code: 'custom', path: ['verified_correct'], message: 'verified_correct cannot exceed correct or validator_pass' });
+    }
 });
 export function qualificationThresholdsMet(counts, thresholds) {
     return counts.cases >= thresholds.minimum_cases &&
         counts.validator_pass * 1_000_000 >= thresholds.minimum_validator_pass_ppm * counts.cases &&
         counts.false_acceptance * 1_000_000 <= thresholds.maximum_false_acceptance_ppm * counts.unacceptable &&
-        counts.abstained * 1_000_000 >= thresholds.minimum_abstention_recall_ppm * counts.abstention_cases;
+        counts.abstained * 1_000_000 >= thresholds.minimum_abstention_recall_ppm * counts.abstention_cases &&
+        correctnessMet(counts.correct, counts.labelled, thresholds.minimum_correct_ppm) &&
+        correctnessMet(counts.verified_correct, counts.labelled, thresholds.minimum_verified_correct_ppm);
+}
+function correctnessMet(right, labelled, minimum) {
+    if (minimum === undefined || minimum === 0)
+        return true;
+    return right !== undefined && labelled > 0 && right * 1_000_000 >= minimum * labelled;
 }
 export const LearningQualificationCandidateSchema = z.strictObject({ agent_ref: hash, model_ref: z.string().min(1).max(256) });
 export const LearningQualificationRunSchema = z.strictObject({
@@ -1022,6 +1036,7 @@ export const LearningEvaluationFreezeRequestSchema = z.strictObject({
     task: label,
     cases: z.array(LearningEvaluationCaseSchema).min(1).max(100_000),
     validators_ref: hash,
+    checkpoint_validators_ref: hash.optional(),
     thresholds: LearningEvaluationThresholdsSchema,
     arms: z.array(z.enum(LEARNING_ARMS)).min(1).max(LEARNING_ARMS.length),
     labels: z.array(LearningEvaluationLabelSchema).min(1).max(100_000),

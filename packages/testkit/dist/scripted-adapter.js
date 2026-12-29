@@ -1,5 +1,5 @@
 import { setTimeout as sleep } from 'node:timers/promises';
-import { approxTokens, assertRunOwnedModelRequest, contentHash, messageImageCount, messageText } from '@zero-ar/contracts';
+import { approxTokens, assertRunOwnedModelRequest, completionProposalEvent, contentHash, createdArtifactRefs, messageImageCount, messageText, resolveCreatedArtifactRef, resolveScriptedToolInput } from '@zero-ar/contracts';
 export class ScriptedAdapter {
     name = 'scripted';
     version = '1.0.0';
@@ -62,7 +62,7 @@ export class ScriptedAdapter {
         if (step.sub_run)
             yield { type: 'sub_run', objective: step.sub_run.objective };
         if (step.tool)
-            yield { type: 'tool_call', call_id: callId(), tool: step.tool.name, input: step.tool.input };
+            yield { type: 'tool_call', call_id: callId(), tool: step.tool.name, input: resolveScriptedToolInput(step.tool.input, request.messages) };
         const text = step.say ?? '';
         if (text) {
             const chunkCount = Math.max(1, step.chunks ?? 4);
@@ -87,8 +87,18 @@ export class ScriptedAdapter {
             return;
         }
         if (step.propose !== undefined) {
-            const input = { artifact: step.propose };
-            yield { type: 'completion_proposal', call_id: callId(), operation: operationName('completion_proposal', 'propose_completion'), input, artifact_text: step.propose };
+            const created = createdArtifactRefs(request.messages);
+            const input = step.outputs
+                ? {
+                    summary: step.propose,
+                    outputs: step.outputs.map((output) => ({
+                        artifact_ref: resolveCreatedArtifactRef(output.artifact_ref, created),
+                        role: output.role,
+                        derived_from: output.derived_from ? resolveCreatedArtifactRef(output.derived_from, created) : null,
+                    })),
+                }
+                : { artifact: step.propose };
+            yield completionProposalEvent(callId(), operationName('completion_proposal', 'propose_completion'), input);
             yield { type: 'stop', reason: 'completion_proposal' };
         }
         else {

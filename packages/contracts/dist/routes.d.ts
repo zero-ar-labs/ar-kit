@@ -271,6 +271,35 @@ export declare const API_ROUTES: {
             readonly scopes: readonly ["run:read"];
         };
     };
+    readonly outputs: {
+        readonly method: "GET";
+        readonly path: "/v1/runs/:run_id/outputs";
+        readonly kind: "json";
+        readonly response: "RunOutputsSchema";
+        readonly area: "results-and-audit";
+        readonly authorization: {
+            readonly scopes: readonly ["run:read"];
+        };
+    };
+    readonly output: {
+        readonly method: "GET";
+        readonly path: "/v1/runs/:run_id/outputs/:content_hash";
+        readonly kind: "bundle";
+        readonly response_media_type: "application/octet-stream";
+        readonly diagnostics: readonly [{
+            readonly status: 404;
+            readonly code: "run.output.unknown";
+            readonly when: "The run names no output with this content hash.";
+        }, {
+            readonly status: 409;
+            readonly code: "run.output.erased";
+            readonly when: "The output was erased or its retention ended, so its bytes are gone.";
+        }];
+        readonly area: "results-and-audit";
+        readonly authorization: {
+            readonly scopes: readonly ["run:read"];
+        };
+    };
     readonly reverseVerification: {
         readonly method: "POST";
         readonly path: "/v1/runs/:run_id/verification-reversals";
@@ -631,6 +660,11 @@ export declare const API_ROUTES: {
             readonly type: "integer";
             readonly minimum: 0;
             readonly default: 0;
+        }, {
+            readonly name: "after_record";
+            readonly type: "integer";
+            readonly minimum: 0;
+            readonly maximum: number;
         }];
         readonly headers: readonly [{
             readonly name: "Last-Event-ID";
@@ -646,7 +680,7 @@ export declare const API_ROUTES: {
         }, {
             readonly status: 400;
             readonly code: "stream.cursor.invalid";
-            readonly when: "the after parameter or Last-Event-ID is not a non-negative integer sequence";
+            readonly when: "the after_record parameter, after parameter or Last-Event-ID is not a non-negative safe integer sequence";
         }];
         readonly response: "ObservationEventSchema";
         readonly response_media_type: "text/event-stream";

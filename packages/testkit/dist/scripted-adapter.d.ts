@@ -1,4 +1,4 @@
-import type { ModelAdapter, ModelImageInput, ModelRequest, ModelStreamEvent } from '@zero-ar/contracts';
+import type { ModelAdapter, ModelImageInput, ModelRequest, ModelStreamEvent, OutputRole } from '@zero-ar/contracts';
 export interface ScriptTurn {
     say?: string;
     sub_run?: {
@@ -21,6 +21,11 @@ export interface ScriptTurn {
         allow_other?: boolean;
     };
     propose?: string;
+    outputs?: {
+        artifact_ref: string;
+        role: OutputRole;
+        derived_from?: string;
+    }[];
     delay_ms?: number;
     chunks?: number;
     fail?: {

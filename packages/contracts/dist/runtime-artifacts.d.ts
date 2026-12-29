@@ -101,6 +101,26 @@ export declare const RuntimeArtifactCommittedRecordSchema: z.ZodObject<{
         "model-generated": "model-generated";
     }>;
     application_principal: z.ZodString;
+    model_artifact: z.ZodOptional<z.ZodObject<{
+        name: z.ZodString;
+        role: z.ZodEnum<{
+            "primary-result": "primary-result";
+            "supporting-result": "supporting-result";
+            evidence: "evidence";
+            "machine-readable-result": "machine-readable-result";
+            preview: "preview";
+        }>;
+        content_kind: z.ZodEnum<{
+            utf8: "utf8";
+            json: "json";
+        }>;
+        request_fingerprint: z.ZodString;
+        turn: z.ZodNumber;
+        model_call_id: z.ZodNullable<z.ZodString>;
+        model_ref: z.ZodString;
+        branch_id: z.ZodString;
+        input_artifacts: z.ZodArray<z.ZodString>;
+    }, z.core.$strict>>;
 }, z.core.$strict>;
 export type RuntimeArtifactCommittedRecord = z.infer<typeof RuntimeArtifactCommittedRecordSchema>;
 export declare const RuntimeArtifactReadySessionSchema: z.ZodObject<{
@@ -493,6 +513,7 @@ export declare const RunBundleArtifactFrameSchema: z.ZodDiscriminatedUnion<[z.Zo
             }>;
             record_catalogue_ref: z.ZodString;
             fold_profile: z.ZodEnum<{
+                "run-head-v13": "run-head-v13";
                 "run-head-v12": "run-head-v12";
                 "run-head-v11": "run-head-v11";
                 "run-head-v10": "run-head-v10";

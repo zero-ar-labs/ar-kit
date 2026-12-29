@@ -50,6 +50,19 @@ export const API_ROUTES = {
     cancelCapabilityAdmission: { method: 'POST', path: '/v1/runs/:run_id/capability-admissions/:request_id/cancellations', kind: 'json', request: 'CapabilityAdmissionCancellationRequestSchema', response: 'CapabilityAdmissionAcceptedSchema', area: 'run', authorization: { scopes: ['capability:cancel'] }, product_mutation: { idempotency_source: 'request-idempotency-key', changed_content_code: 'capability.admission.idempotency-conflict' } },
     verificationPlan: { method: 'GET', path: '/v1/runs/:run_id/verification-plan', kind: 'json', response: 'VerificationPlanSchema', area: 'results-and-audit', authorization: { scopes: ['run:read'] } },
     result: { method: 'GET', path: '/v1/runs/:run_id/result', kind: 'json', response: 'RunResultSchema', area: 'results-and-audit', authorization: { scopes: ['run:read'] } },
+    outputs: { method: 'GET', path: '/v1/runs/:run_id/outputs', kind: 'json', response: 'RunOutputsSchema', area: 'results-and-audit', authorization: { scopes: ['run:read'] } },
+    output: {
+        method: 'GET',
+        path: '/v1/runs/:run_id/outputs/:content_hash',
+        kind: 'bundle',
+        response_media_type: 'application/octet-stream',
+        diagnostics: [
+            { status: 404, code: 'run.output.unknown', when: 'The run names no output with this content hash.' },
+            { status: 409, code: 'run.output.erased', when: 'The output was erased or its retention ended, so its bytes are gone.' },
+        ],
+        area: 'results-and-audit',
+        authorization: { scopes: ['run:read'] },
+    },
     reverseVerification: { method: 'POST', path: '/v1/runs/:run_id/verification-reversals', kind: 'json', request: 'VerificationReversalRequestSchema', response: 'VerificationReversalAcceptedSchema', area: 'review-and-authority', authorization: { scopes: ['run:reverse'] }, product_mutation: { idempotency_source: 'request-idempotency-key', changed_content_code: 'reversal.idempotency.reused' } },
     records: { method: 'GET', path: '/v1/runs/:run_id/records', kind: 'json', query: [{ name: 'after', type: 'integer', minimum: 0, default: 0 }], response: 'RecordsPageSchema', area: 'results-and-audit', authorization: { scopes: ['run:read'] } },
     control: { method: 'POST', path: '/v1/runs/:run_id/controls', kind: 'json', request: 'ControlRequestSchema', response: 'ControlAcceptedSchema', area: 'run', authorization: { control_verb: { default: 'run:control', cancel: 'run:cancel', answer_any_of: ['review:answer', 'run:control'] } }, product_mutation: { idempotency_source: 'request-control-id', changed_content_code: 'control.reused' } },
@@ -108,7 +121,10 @@ export const API_ROUTES = {
         method: 'GET',
         path: '/v1/runs/:run_id/records/stream',
         kind: 'sse',
-        query: [{ name: 'after', type: 'integer', minimum: 0, default: 0 }],
+        query: [
+            { name: 'after', type: 'integer', minimum: 0, default: 0 },
+            { name: 'after_record', type: 'integer', minimum: 0, maximum: Number.MAX_SAFE_INTEGER },
+        ],
         headers: [{
                 name: 'Last-Event-ID',
                 argument: 'last_event_id',
@@ -118,7 +134,7 @@ export const API_ROUTES = {
             }],
         diagnostics: [
             { status: 404, code: 'run.unknown', when: 'the run does not exist for this principal; the stream never opens' },
-            { status: 400, code: 'stream.cursor.invalid', when: 'the after parameter or Last-Event-ID is not a non-negative integer sequence' },
+            { status: 400, code: 'stream.cursor.invalid', when: 'the after_record parameter, after parameter or Last-Event-ID is not a non-negative safe integer sequence' },
         ],
         response: 'ObservationEventSchema',
         response_media_type: 'text/event-stream',

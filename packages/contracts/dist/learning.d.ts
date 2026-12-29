@@ -417,6 +417,8 @@ export declare const LearningEvaluationThresholdsSchema: z.ZodObject<{
     minimum_validator_pass_ppm: z.ZodNumber;
     maximum_false_acceptance_ppm: z.ZodNumber;
     minimum_abstention_recall_ppm: z.ZodNumber;
+    minimum_correct_ppm: z.ZodOptional<z.ZodNumber>;
+    minimum_verified_correct_ppm: z.ZodOptional<z.ZodNumber>;
 }, z.core.$strict>;
 export type LearningEvaluationThresholds = z.infer<typeof LearningEvaluationThresholdsSchema>;
 export declare const LearningEvaluationSchema: z.ZodObject<{
@@ -429,11 +431,14 @@ export declare const LearningEvaluationSchema: z.ZodObject<{
         objective_ref: z.ZodString;
     }, z.core.$strict>>;
     validators_ref: z.ZodString;
+    checkpoint_validators_ref: z.ZodOptional<z.ZodString>;
     thresholds: z.ZodObject<{
         minimum_cases: z.ZodNumber;
         minimum_validator_pass_ppm: z.ZodNumber;
         maximum_false_acceptance_ppm: z.ZodNumber;
         minimum_abstention_recall_ppm: z.ZodNumber;
+        minimum_correct_ppm: z.ZodOptional<z.ZodNumber>;
+        minimum_verified_correct_ppm: z.ZodOptional<z.ZodNumber>;
     }, z.core.$strict>;
     arms: z.ZodArray<z.ZodEnum<{
         procedure: "procedure";
@@ -459,11 +464,14 @@ export declare const LearningEvaluationFreezeSchema: z.ZodObject<{
             objective_ref: z.ZodString;
         }, z.core.$strict>>;
         validators_ref: z.ZodString;
+        checkpoint_validators_ref: z.ZodOptional<z.ZodString>;
         thresholds: z.ZodObject<{
             minimum_cases: z.ZodNumber;
             minimum_validator_pass_ppm: z.ZodNumber;
             maximum_false_acceptance_ppm: z.ZodNumber;
             minimum_abstention_recall_ppm: z.ZodNumber;
+            minimum_correct_ppm: z.ZodOptional<z.ZodNumber>;
+            minimum_verified_correct_ppm: z.ZodOptional<z.ZodNumber>;
         }, z.core.$strict>;
         arms: z.ZodArray<z.ZodEnum<{
             procedure: "procedure";
@@ -489,6 +497,7 @@ export declare const LearningQualificationCountsSchema: z.ZodObject<{
     validator_pass: z.ZodNumber;
     labelled: z.ZodNumber;
     correct: z.ZodNumber;
+    verified_correct: z.ZodOptional<z.ZodNumber>;
     unacceptable: z.ZodNumber;
     false_acceptance: z.ZodNumber;
     abstention_cases: z.ZodNumber;
@@ -557,6 +566,7 @@ export declare const LearningQualificationSchema: z.ZodObject<{
         validator_pass: z.ZodNumber;
         labelled: z.ZodNumber;
         correct: z.ZodNumber;
+        verified_correct: z.ZodOptional<z.ZodNumber>;
         unacceptable: z.ZodNumber;
         false_acceptance: z.ZodNumber;
         abstention_cases: z.ZodNumber;
@@ -567,6 +577,8 @@ export declare const LearningQualificationSchema: z.ZodObject<{
         minimum_validator_pass_ppm: z.ZodNumber;
         maximum_false_acceptance_ppm: z.ZodNumber;
         minimum_abstention_recall_ppm: z.ZodNumber;
+        minimum_correct_ppm: z.ZodOptional<z.ZodNumber>;
+        minimum_verified_correct_ppm: z.ZodOptional<z.ZodNumber>;
     }, z.core.$strict>;
     thresholds_met: z.ZodBoolean;
     scored_by: z.ZodObject<{
@@ -1676,11 +1688,14 @@ export declare const LearningEvaluationFreezeRequestSchema: z.ZodObject<{
         objective_ref: z.ZodString;
     }, z.core.$strict>>;
     validators_ref: z.ZodString;
+    checkpoint_validators_ref: z.ZodOptional<z.ZodString>;
     thresholds: z.ZodObject<{
         minimum_cases: z.ZodNumber;
         minimum_validator_pass_ppm: z.ZodNumber;
         maximum_false_acceptance_ppm: z.ZodNumber;
         minimum_abstention_recall_ppm: z.ZodNumber;
+        minimum_correct_ppm: z.ZodOptional<z.ZodNumber>;
+        minimum_verified_correct_ppm: z.ZodOptional<z.ZodNumber>;
     }, z.core.$strict>;
     arms: z.ZodArray<z.ZodEnum<{
         procedure: "procedure";
@@ -1743,11 +1758,14 @@ export declare const LearningEvaluationFreezeOutcomeSchema: z.ZodObject<{
                 objective_ref: z.ZodString;
             }, z.core.$strict>>;
             validators_ref: z.ZodString;
+            checkpoint_validators_ref: z.ZodOptional<z.ZodString>;
             thresholds: z.ZodObject<{
                 minimum_cases: z.ZodNumber;
                 minimum_validator_pass_ppm: z.ZodNumber;
                 maximum_false_acceptance_ppm: z.ZodNumber;
                 minimum_abstention_recall_ppm: z.ZodNumber;
+                minimum_correct_ppm: z.ZodOptional<z.ZodNumber>;
+                minimum_verified_correct_ppm: z.ZodOptional<z.ZodNumber>;
             }, z.core.$strict>;
             arms: z.ZodArray<z.ZodEnum<{
                 procedure: "procedure";
@@ -1793,11 +1811,14 @@ export declare const LearningEvaluationViewSchema: z.ZodObject<{
             objective_ref: z.ZodString;
         }, z.core.$strict>>;
         validators_ref: z.ZodString;
+        checkpoint_validators_ref: z.ZodOptional<z.ZodString>;
         thresholds: z.ZodObject<{
             minimum_cases: z.ZodNumber;
             minimum_validator_pass_ppm: z.ZodNumber;
             maximum_false_acceptance_ppm: z.ZodNumber;
             minimum_abstention_recall_ppm: z.ZodNumber;
+            minimum_correct_ppm: z.ZodOptional<z.ZodNumber>;
+            minimum_verified_correct_ppm: z.ZodOptional<z.ZodNumber>;
         }, z.core.$strict>;
         arms: z.ZodArray<z.ZodEnum<{
             procedure: "procedure";
@@ -1929,6 +1950,7 @@ export declare const LearningQualificationOutcomeSchema: z.ZodObject<{
                 validator_pass: z.ZodNumber;
                 labelled: z.ZodNumber;
                 correct: z.ZodNumber;
+                verified_correct: z.ZodOptional<z.ZodNumber>;
                 unacceptable: z.ZodNumber;
                 false_acceptance: z.ZodNumber;
                 abstention_cases: z.ZodNumber;
@@ -1939,6 +1961,8 @@ export declare const LearningQualificationOutcomeSchema: z.ZodObject<{
                 minimum_validator_pass_ppm: z.ZodNumber;
                 maximum_false_acceptance_ppm: z.ZodNumber;
                 minimum_abstention_recall_ppm: z.ZodNumber;
+                minimum_correct_ppm: z.ZodOptional<z.ZodNumber>;
+                minimum_verified_correct_ppm: z.ZodOptional<z.ZodNumber>;
             }, z.core.$strict>;
             thresholds_met: z.ZodBoolean;
             scored_by: z.ZodObject<{
