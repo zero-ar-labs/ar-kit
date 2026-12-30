@@ -10,6 +10,7 @@ import { CLI_COMMANDS, CLI_COMMAND_EXAMPLES, CLI_HELP_SECTIONS, CLI_USAGE_ROWS, 
 import { CLI_COMMAND_MODULES } from "./commands/index.js";
 import { exportedArtifactsNote } from "./commands/artifact.js";
 import { externalProductTemplate } from "./external-product-template.js";
+import { providerModels } from "./provider-models.js";
 import { Terminal, detectAscii, detectTier, neutralize, neutralizeDeep, stateFor } from "./terminal.js";
 import { subRunEventLine, subRunRows, subRunSummaryRows } from "./sub-runs.js";
 let t = new Terminal();
@@ -717,6 +718,8 @@ function renderCapabilityAdmission(admission) {
     console.log(t.dim('The delta describes the admitted candidate and manifest-visible capability change. It is not the entire model-visible tool closure, and runtime-reserved operations are not represented here.'));
 }
 async function provider(client, args) {
+    if (args[0] === 'models')
+        return providerModels(client, args.slice(1));
     const operation = need(args[0], 'a provider operation');
     const jsonRequest = (index, label, parse) => {
         const file = need(args[index], label);
@@ -742,7 +745,7 @@ async function provider(client, args) {
     };
     const handler = handlers[operation];
     if (!handler) {
-        console.error('error: provider needs adapter-admit, credential-external, credential-protected, credential-inspect, credential-rotate-external, credential-rotate-protected, credential-revoke, instance-create, instances, catalogue-sync, catalogue, model-enable, pool, alias-set, fallback-set, or default-set.');
+        console.error('error: provider needs adapter-admit, credential-external, credential-protected, credential-inspect, credential-rotate-external, credential-rotate-protected, credential-revoke, instance-create, instances, models, catalogue-sync, catalogue, model-enable, pool, alias-set, fallback-set, or default-set.');
         return 1;
     }
     const result = await handler();
@@ -1062,10 +1065,10 @@ async function inspect(client, run_id) {
         ['entries', String(s.entry_count)],
         ['active closure', s.active_closure_epoch === undefined ? 'legacy epoch 1' : `epoch ${s.active_closure_epoch}, ${s.active_closure_ref}`],
         ['pending capability admissions', String(s.pending_capability_admission_count ?? 0)],
-        ['verified completion', plan.reachability.verified_completion_reachable
+        ['verified completion', plan.reachability.verified_completion_reachable || s.verified_completion_reachable
                 ? 'reachable'
                 : plan.reachability.refusals.some((refusal) => refusal.code === 'contract-absent')
-                    ? 'unreachable, no validator coverage'
+                    ? 'unreachable, no validator coverage: no contract and no plan with checks the run can afford'
                     : `unreachable, ${plan.reachability.refusals.length} refusal(s)`],
         ['verification plan', plan.plan_ref],
     ];

@@ -24,7 +24,7 @@ import { RunContinuationAcceptedSchema, RunContinuationAdmissionRequestSchema, R
 import { ExternalObservationAcceptedSchema, ExternalObservationAppliedSchema, ExternalObservationArtifactSchema, ExternalObservationContentSchema, ExternalObservationProvenanceSchema, ExternalObservationRecordedSchema, ExternalObservationRequestSchema, VerifiedRepresentedActorSchema, } from "./external-observations.js";
 import { COMPLETION_OUTPUTS_LIMIT, CompletionOutputReferenceSchema, CompletionOutputSchema, CompletionProposalSchema, CompletionProposedOutputsSchema, ModelArtifactCreateInputSchema, ModelArtifactDescriptorSchema, ModelArtifactProvenanceSchema, RunOutputsSchema, } from "./model-artifacts.js";
 import { GatewayAdapterManifestSchema, GatewayDeliveryCursorSchema, ArtifactReadRequestSchema, DeclareFallbackSetRequestSchema, ModelFallbackSetSchema, ResolvedModelPlanSchema, SetDefaultModelAliasRequestSchema, SetModelAliasRequestSchema, SkillDescriptorSchema, SkillLoadResultSchema, SkillOpenRequestSchema, SkillReadRequestSchema, SkillSearchRequestSchema, SkillSearchResultSchema, TenantModelPoolSchema, HUMAN_INPUT_SHARE_MAX_PPM, HUMAN_INPUT_SHARE_MIN_PPM, } from "./integration.js";
-import { AdmitModelAdapterRequestSchema, AdmittedModelAdapterSchema, CreateExternalCredentialBindingRequestSchema, CreateProviderInstanceRequestSchema, CredentialBindingSchema, EnableProviderModelRequestSchema, ModelSelectionSchema, ProtectedCredentialIngestRequestSchema, ProviderCompatibilitySchema, ProviderCatalogueSchema, ProviderInstanceListSchema, ProviderInstanceSchema, ProviderModelEntrySchema, RevokeCredentialRequestSchema, RotateExternalCredentialRequestSchema, RotateProtectedCredentialRequestSchema, SyncProviderCatalogueRequestSchema, } from "./providers.js";
+import { AdmitModelAdapterRequestSchema, AdmittedModelAdapterSchema, CreateExternalCredentialBindingRequestSchema, CreateProviderInstanceRequestSchema, CredentialBindingSchema, EnableProviderModelRequestSchema, ModelSelectionSchema, ProtectedCredentialIngestRequestSchema, ProviderCompatibilitySchema, DiscoverProviderModelsRequestSchema, ProviderModelDiscoverySchema, ProviderCatalogueSchema, ProviderInstanceListSchema, ProviderInstanceSchema, ProviderModelEntrySchema, RevokeCredentialRequestSchema, RotateExternalCredentialRequestSchema, RotateProtectedCredentialRequestSchema, SyncProviderCatalogueRequestSchema, } from "./providers.js";
 import { EnableToolSourceToolsRequestSchema, RegisterToolSourceRequestSchema, SyncToolSourceCatalogueRequestSchema, ToolSourceCatalogueSchema, ToolSourceDriftRecordSchema, ToolSourceDriftReportSchema, ToolSourceEnablementSchema, ToolSourceListSchema, ToolSourceSchema, ToolSourceStateRequestSchema, ToolSourceTestResultSchema, ToolSourceToolEntrySchema, } from "./tool-sources.js";
 import { DocumentExtractionPageSchema, DocumentExtractionResultSchema, RegisterSourceRequestSchema, ResolvedSourceBindingSchema, SourceBindingInputSchema, SourceInstanceSchema, SourceExtractorIdentitySchema, SourceListSchema, SourceLocatorSchema, SourceBoundsSchema, SourceOperationRequestSchema, SourceOperationResultSchema, SourcePreflightSchema, SourceSnapshotMemberSchema, SourceSnapshotPageRequestSchema, SourceSnapshotPageSchema, SourceSnapshotSchema, } from "./sources.js";
 import { MemoryAssertionInputSchema, MemoryAssertionSchema, MemorySubjectErasureRequestSchema, MemorySubjectErasureOutcomeSchema, MemorySubjectImportOutcomeSchema, MemorySubjectImportRequestSchema, MemorySubjectKeyMaterialSchema, MemorySubjectTransferBundleSchema, MemorySubjectTransferRequestSchema, MemoryWrappedKeySchema, MemoryHistoryRequestSchema, MemoryHistoryResponseSchema, MemoryBindingSchema, MemoryReadEnvelopeSchema, MemoryReadRequestSchema, MemoryReadResponseSchema, ModelMemoryProposalSchema, ModelMemoryReadRequestSchema, ProtectedMemoryReadEnvelopeSchema, ResolvedMemoryBindingSchema, MemorySupersedeRequestSchema, MemorySupersedeOutcomeSchema, MemoryWriteOutcomeSchema, RunMemoryReadOutcomeSchema, } from "./memory.js";
@@ -1105,13 +1105,20 @@ const ContextAssembledV6Fields = {
     work_status: z.strictObject({ ...WorkStatusV4Fields, placement: z.literal('trailing').optional() }).optional(),
     human_input: HumanInputWindowSchema.optional(),
 };
-const ContextAssembledFields = {
+const ContextAssembledV7Fields = {
     ...ContextAssembledV6Fields,
     active_exchange: z.strictObject({
         policy: z.literal('active-exchange-v1'),
         descriptors: z.array(id('ent')).min(1).optional(),
         request: id('ent'),
         results: z.array(z.strictObject({ entry_id: id('ent'), call_id: z.string().min(1) })).min(1),
+    }).optional(),
+};
+const ContextAssembledFields = {
+    ...ContextAssembledV7Fields,
+    work_capacity: z.strictObject({
+        turns: count, model_tokens: count.optional(), tool_calls: count.optional(),
+        compute_ms: count.optional(), bytes: count.optional(), low: z.boolean(), review: z.boolean(),
     }).optional(),
 };
 export const RECORD_PAYLOADS = {
@@ -1730,6 +1737,7 @@ const HISTORICAL_RECORD_PAYLOADS = {
         4: closureAttributedSchema(z.strictObject(ContextAssembledV4Base)),
         5: closureAttributedSchema(z.strictObject(ContextAssembledV5Fields)),
         6: closureAttributedSchema(z.strictObject(ContextAssembledV6Fields)),
+        7: closureAttributedSchema(z.strictObject(ContextAssembledV7Fields)),
     },
     'entry.appended': { 1: z.strictObject(EntryAppendedV1Fields) },
     'tool.remote.pending': { 1: closureAttributedSchema(RemoteToolTaskHandleSchema.omit({ poll_interval_ms: true })) },
@@ -2703,6 +2711,8 @@ export const SCHEMA_REGISTRY = {
     CreateProviderInstanceRequestSchema: { schema: CreateProviderInstanceRequestSchema, placement: 'operator-management', owner: 'runtime-core' },
     ProviderInstanceSchema: { schema: ProviderInstanceSchema, placement: 'operator-management', owner: 'runtime-core' },
     ProviderInstanceListSchema: { schema: ProviderInstanceListSchema, placement: 'operator-management', owner: 'runtime-core' },
+    DiscoverProviderModelsRequestSchema: { schema: DiscoverProviderModelsRequestSchema, placement: 'operator-management', owner: 'runtime-core' },
+    ProviderModelDiscoverySchema: { schema: ProviderModelDiscoverySchema, placement: 'operator-management', owner: 'runtime-core' },
     SyncProviderCatalogueRequestSchema: { schema: SyncProviderCatalogueRequestSchema, placement: 'operator-management', owner: 'runtime-core' },
     ProviderModelEntrySchema: { schema: ProviderModelEntrySchema, placement: 'operator-management', owner: 'runtime-core' },
     ProviderCatalogueSchema: { schema: ProviderCatalogueSchema, placement: 'operator-management', owner: 'runtime-core' },

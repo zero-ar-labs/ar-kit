@@ -189,6 +189,9 @@ export class GeneratedRoutes {
     listProviderInstances() {
         return this.transport.json('GET', `/v1/provider-instances`);
     }
+    discoverProviderModels(instance_ref, body) {
+        return this.transport.json('POST', `/v1/provider-instances/${encodeURIComponent(instance_ref)}/model-discoveries`, body);
+    }
     syncProviderCatalogue(instance_ref, body) {
         return this.transport.json('POST', `/v1/provider-instances/${encodeURIComponent(instance_ref)}/catalogue-syncs`, body);
     }

@@ -1,6 +1,6 @@
-# Running Zero-AR 0.8.0
+# Running Zero-AR 0.8.1
 
-This guide runs Zero-AR 0.8.0 from its two published container images. You
+This guide runs Zero-AR 0.8.1 from its two published container images. You
 need Docker. gpg and jq are optional: they check the signed record of image
 digests before you pull. The client packages need Node.js 24.11 or later in
 the Node 24 line.
@@ -9,8 +9,8 @@ the Node 24 line.
 
 | Image | What it holds | Use it when |
 |---|---|---|
-| `ghcr.io/zero-ar-labs/zero-ar/local-lite:v0.8.0` | The `zeroar` command with Local Lite: one SQLite file under your project directory, no database engine, no account. | You run and inspect work on one machine, try an agent, or develop against the deterministic adapter. |
-| `ghcr.io/zero-ar-labs/zero-ar/full-cell:v0.8.0` | The hosted Full Cell: PostgreSQL, tenant API keys, isolated child hosts, a managed secret broker and the HTTP API on port 8420. | Applications connect over the network, tenants need their own keys, or work belongs in PostgreSQL. |
+| `ghcr.io/zero-ar-labs/zero-ar/local-lite:v0.8.1` | The `zeroar` command with Local Lite: one SQLite file under your project directory, no database engine, no account. | You run and inspect work on one machine, try an agent, or develop against the deterministic adapter. |
+| `ghcr.io/zero-ar-labs/zero-ar/full-cell:v0.8.1` | The hosted Full Cell: PostgreSQL, tenant API keys, isolated child hosts, a managed secret broker and the HTTP API on port 8420. | Applications connect over the network, tenants need their own keys, or work belongs in PostgreSQL. |
 
 Both images are built for linux/amd64 and linux/arm64, so Docker pulls the
 native platform. Both run as a non-root user and carry no source.
@@ -42,8 +42,8 @@ Each `digest` value already starts with `sha256:`. Read it with `jq`, or copy
 it by hand, and pull by it:
 
 ```sh
-FULL_CELL=$(jq -r '.images[] | select(.image | endswith("/full-cell:v0.8.0")) | .digest' release/release-images.json)
-LOCAL_LITE=$(jq -r '.images[] | select(.image | endswith("/local-lite:v0.8.0")) | .digest' release/release-images.json)
+FULL_CELL=$(jq -r '.images[] | select(.image | endswith("/full-cell:v0.8.1")) | .digest' release/release-images.json)
+LOCAL_LITE=$(jq -r '.images[] | select(.image | endswith("/local-lite:v0.8.1")) | .digest' release/release-images.json)
 docker pull "ghcr.io/zero-ar-labs/zero-ar/full-cell@$FULL_CELL"
 docker pull "ghcr.io/zero-ar-labs/zero-ar/local-lite@$LOCAL_LITE"
 ```
@@ -54,7 +54,7 @@ Use the same `@sha256:` reference wherever you run the image.
 
 Each kind of tool runs behind its own boundary, and the boundary depends on
 whether you run Local Lite or a Full Cell. The table gives the boundary each
-kind gets in 0.8.0 on both. Apart from published container tools, no tool
+kind gets in 0.8.1 on both. Apart from published container tools, no tool
 host has a container of its own: on a Full Cell the tool hosts share the cell container with the runtime, and
 Landlock is what keeps them apart. With `ZERO_AR_CELL_ISOLATION=best-effort`
 on a host without Landlock, the Full Cell child processes in this table run
@@ -73,7 +73,7 @@ describes it.
 | Bundled and published tool hosts | A child process on the same machine, or in the same container when you run the image. No Landlock confinement. | A child process that shares the cell container, confined by Landlock as [Host requirements](#host-requirements) describes. |
 | Process environment tools | A supervised process group on the same machine or in the same container. | File operations in one supervised child process per tenant, which starts again when it ends or stops answering. Node's permission flags let it write only under the tenant's scratch folder, and it keeps the runtime's own Landlock limits, from ABI 2. |
 | `workspace.exec` | Containers started for the run through Docker, which share that run's workspace and no other. Offered only when `ZERO_AR_WORKSPACE_IMAGE` pins an image and Docker answers. | Containers started for the run from the tenant's pinned workspace image, which share that run's workspace and no other. Conditional: offered only when the tenant configuration pins an immutable workspace image and OCI capacity is available. |
-| Environment jobs in OCI containers | Not offered. | Containers started for the run, apart from the cell container. Conditional in 0.8.0: `zeroar profile --url <cell>` shows whether your cell offers them. |
+| Environment jobs in OCI containers | Not offered. | Containers started for the run, apart from the cell container. Conditional in 0.8.1: `zeroar profile --url <cell>` shows whether your cell offers them. |
 | Imported MCP tools | Not offered. | On the MCP server you connect. The cell sends each call over the network. Conditional: it needs a configured client binding, network access to that server and a credential. |
 | SSH environment jobs | Not offered. | On the remote host you name. Conditional on its pinned host checks and a current acceptance report. |
 | Validators | Inside the runtime process. | Two places. The built-in checks, such as non-empty output, ledger reconciliation and, when the cell stores artifacts, the research checks, run inside the runtime process. Validators from the cell's validator registry, the bundled transformation pack's or your own, run in a separate validator host child process, confined by Landlock like the tool hosts. A name both hold keeps the in-process check. |
@@ -578,6 +578,10 @@ in your shell, administer providers through the cell with the `zeroar` CLI:
 zeroar provider adapter-admit adapter-openai.request.json
 zeroar provider credential-external openai-credential.json
 zeroar provider instance-create openai-instance.json
+zeroar provider models <instance-ref> --search gpt
+zeroar provider models <instance-ref> --write catalogue.json \
+  --model <model-id> --revision <revision> \
+  --context-window <input-limit> --max-output-tokens <output-limit>
 zeroar provider catalogue-sync <instance-ref> catalogue.json
 zeroar provider model-enable <instance-ref> <catalogue-entry-ref>
 zeroar provider alias-set project-default.json
@@ -609,8 +613,29 @@ writeFileSync('openai-instance.json', JSON.stringify({
 }, null, 2));
 ```
 
-The catalogue names each exact model you will enable, with its limits. Pin a
-dated model id so a run names the model that answered:
+Use a key with `provider:write` to list models on a hosted cell. The command
+uses the current credential for that connection. Omit `--search` to see all
+candidates or add `--json` to see the full fields. A question mark or JSON
+`null` means the value is unknown. A recorded model can still be disabled.
+
+OpenAI lists all model types together and supplies neither type nor limits.
+Check that the model can answer the agent and get its limits from the
+provider. Anthropic can supply limits. OpenRouter lists text output models
+for your key and can suggest a revision. Prices are for reference only.
+
+An OpenRouter ID that starts with `~` can move to another model later, while
+the revision in your file stays the same. The command does not write such an
+ID to a file unless you add `--allow-rolling-alias`. Choose an ID without `~`
+if each run must name the model that answered.
+
+Use `--write` with a new file name. Supply any missing limits and revision
+for one model at a time. If every value is available, you can repeat
+`--model` for several IDs. The command lists any missing fields and leaves
+the file unwritten. Review the file before you sync it. Only `model-enable`
+makes an entry available to runs.
+
+You can also write the catalogue by hand. Pin a dated model ID so a run
+names the model that answered.
 
 ```json
 { "models": [ { "provider_model_id": "gpt-5.4-mini-2026-03-17", "provider_model_revision": "gpt-5.4-mini-2026-03-17", "context_window": 400000, "max_output_tokens": 128000, "assurance_facts_ref": null } ] }
@@ -641,7 +666,7 @@ conformance evidence you accept. The `conformance_ref` must appear in
 content hash of the identity, so compute it before first start. The
 `adapter-admit` request adds an HMAC-SHA256 signature made with the admission
 key; a wrong key refuses with `provider.adapter.signature-invalid`. With
-`@zero-ar/contracts@0.8.0` installed and `ZERO_AR_ADAPTER_ADMISSION_KEY` set to
+`@zero-ar/contracts@0.8.1` installed and `ZERO_AR_ADAPTER_ADMISSION_KEY` set to
 the cell's value:
 
 ```js
@@ -1075,13 +1100,13 @@ in the developer kit. The `@zero-ar/client` package exports the same file as
 `/cell/openapi/zero-ar-v1.openapi.json`. Each operation lists the scopes it
 needs under `x-zero-ar-authorization`.
 
-The SDK, typed client and CLI are on npm at 0.8.0. In the SDK,
+The SDK, typed client and CLI are on npm at 0.8.1. In the SDK,
 `createZeroAR({ endpoint, apiKey })` connects to a cell and sends the key as
 the bearer.
 
 ```sh
-npm install @zero-ar/sdk@0.8.0 @zero-ar/client@0.8.0
-npm install --global @zero-ar/cli@0.8.0
+npm install @zero-ar/sdk@0.8.1 @zero-ar/client@0.8.1
+npm install --global @zero-ar/cli@0.8.1
 ```
 
 The npm `zeroar` command is an API client with no Local Lite server, so it

@@ -60,4 +60,4 @@ export * from "./attention.js";
 export * from "./effect-authority.js";
 export * from "./workspace-instances.js";
 export const CONTRACT_VERSION = 'v1';
-export const PUBLIC_RELEASE_VERSION = '0.8.0';
+export const PUBLIC_RELEASE_VERSION = '0.8.1';
