@@ -484,6 +484,48 @@ export declare const ProviderInstanceListSchema: z.ZodObject<{
     }, z.core.$strict>>;
 }, z.core.$strict>;
 export type ProviderInstanceList = z.infer<typeof ProviderInstanceListSchema>;
+export declare const DiscoverProviderModelsRequestSchema: z.ZodObject<{}, z.core.$strict>;
+export type DiscoverProviderModelsRequest = z.infer<typeof DiscoverProviderModelsRequestSchema>;
+export declare const ProviderModelCandidateSchema: z.ZodObject<{
+    provider_model_id: z.ZodString;
+    display_name: z.ZodNullable<z.ZodString>;
+    suggested_revision: z.ZodNullable<z.ZodString>;
+    context_window: z.ZodNullable<z.ZodNumber>;
+    max_output_tokens: z.ZodNullable<z.ZodNumber>;
+    image_input: z.ZodNullable<z.ZodBoolean>;
+    tools: z.ZodNullable<z.ZodBoolean>;
+    price: z.ZodNullable<z.ZodObject<{
+        input: z.ZodString;
+        output: z.ZodString;
+        unit: z.ZodLiteral<"usd-per-token">;
+    }, z.core.$strict>>;
+    retires_on: z.ZodNullable<z.ZodString>;
+    rolling_alias: z.ZodNullable<z.ZodBoolean>;
+    already_recorded: z.ZodBoolean;
+}, z.core.$strict>;
+export type ProviderModelCandidate = z.infer<typeof ProviderModelCandidateSchema>;
+export declare const ProviderModelDiscoverySchema: z.ZodObject<{
+    instance_ref: z.ZodString;
+    fetched_at: z.ZodISODateTime;
+    models: z.ZodArray<z.ZodObject<{
+        provider_model_id: z.ZodString;
+        display_name: z.ZodNullable<z.ZodString>;
+        suggested_revision: z.ZodNullable<z.ZodString>;
+        context_window: z.ZodNullable<z.ZodNumber>;
+        max_output_tokens: z.ZodNullable<z.ZodNumber>;
+        image_input: z.ZodNullable<z.ZodBoolean>;
+        tools: z.ZodNullable<z.ZodBoolean>;
+        price: z.ZodNullable<z.ZodObject<{
+            input: z.ZodString;
+            output: z.ZodString;
+            unit: z.ZodLiteral<"usd-per-token">;
+        }, z.core.$strict>>;
+        retires_on: z.ZodNullable<z.ZodString>;
+        rolling_alias: z.ZodNullable<z.ZodBoolean>;
+        already_recorded: z.ZodBoolean;
+    }, z.core.$strict>>;
+}, z.core.$strict>;
+export type ProviderModelDiscovery = z.infer<typeof ProviderModelDiscoverySchema>;
 export declare const DiscoveredProviderModelSchema: z.ZodObject<{
     provider_model_id: z.ZodString;
     provider_model_revision: z.ZodString;

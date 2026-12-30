@@ -989,6 +989,17 @@ export declare const API_ROUTES: {
             readonly scopes: readonly ["provider:read"];
         };
     };
+    readonly discoverProviderModels: {
+        readonly method: "POST";
+        readonly path: "/v1/provider-instances/:instance_ref/model-discoveries";
+        readonly kind: "json";
+        readonly request: "DiscoverProviderModelsRequestSchema";
+        readonly response: "ProviderModelDiscoverySchema";
+        readonly area: "administration";
+        readonly authorization: {
+            readonly scopes: readonly ["provider:write"];
+        };
+    };
     readonly syncProviderCatalogue: {
         readonly method: "POST";
         readonly path: "/v1/provider-instances/:instance_ref/catalogue-syncs";

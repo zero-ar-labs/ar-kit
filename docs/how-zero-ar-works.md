@@ -6,7 +6,7 @@ run, with its history and current position intact. The agent calls the
 selected models and tools within declared limits. A result receives the
 status *verified* only when its named checks pass.
 
-> This page describes the Zero-AR version 0.8.0 release candidate. Publication
+> This page describes the Zero-AR version 0.8.1 release candidate. Publication
 > is a separate release step. It uses controlled English based
 > on ASD-STE100, but it is not certified ASD-STE100. Commands and field names
 > are in a monospace font.
@@ -46,7 +46,7 @@ In each deployment, the W0 Kernel runs the work, the Quality Plane decides
 whether the work is verified, and the optional Effect Plane holds the
 authority to change outside systems.
 
-## What version 0.8.0 includes
+## What version 0.8.1 includes
 
 | Capability | What it does | Condition |
 |---|---|---|
@@ -83,6 +83,7 @@ authority to change outside systems.
 | Imports across 1.x | A run exported by 0.6.0 or a later release imports with the same status and result, and without model calls, tools or actions. | Continuing an imported run is not promised. |
 | Files written by the agent | An agent can write files and finish a run with a summary and a named list of output files. The result says how much of each file the checks examined. | The agent must opt in. Files are text, Markdown, CSV, HTML, SVG or JSON, up to 5 MB each. Every file is a download, and HTML and SVG are not shown as pages. |
 | Tenant changes while a cell serves | A Full Cell adds, suspends and removes a tenant when the operator edits its configuration file and sends a signal. Other tenants continue to get answers. | A new tenant that needs a signing key, or a provider key the cell did not load at start, needs a restart. |
+| Model lists from providers | An operator can ask a connected OpenAI, Anthropic or OpenRouter account which models it offers, and prepare a file with the selected models. | A Full Cell with a provider connection. A listed model stays unavailable to runs until an operator records and enables it. OpenAI does not state token limits, so the operator supplies them. |
 
 ## Who uses Zero-AR
 
@@ -231,7 +232,7 @@ time. A pause never stops work in progress. To stop the current step now, use
 - An identity provider or a secret store.
 - The outside systems where effects occur.
 
-## Known limits in 0.8.0
+## Known limits in 0.8.1
 
 - Controls and budget additions record the application that sent them, not
   the end user it acted for.
@@ -263,6 +264,6 @@ time. A pause never stops work in progress. To stop the current step now, use
 
 ---
 
-This page describes Zero-AR version 0.8.0. It describes what Zero-AR does and
+This page describes Zero-AR version 0.8.1. It describes what Zero-AR does and
 what it guarantees. The commands and names on this page are those of the
 public API and the `zeroar` command.

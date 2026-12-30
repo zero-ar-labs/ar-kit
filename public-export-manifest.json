@@ -3,9 +3,9 @@
   "product": "Zero-AR Developer Kit",
   "source": {
     "repository": "https://github.com/zero-ar-labs/zero-ar",
-    "commit": "ab1be1515be554d94af03b093d03e91e929583ae",
-    "package_set_ref": "sha256:97505536838fef29553e5c4491cbb0cc7892843b47e26b3fa940444d3530e057",
-    "package_exercise_ref": "sha256:ead1fcf9608c17a62d3a925b0308680a9a65a61ec9cf47aeb78904c37da63825",
+    "commit": "27f6daf07f6b51921679fab2879d6d3383d84392",
+    "package_set_ref": "sha256:b92c2ac987d5d1b95b72cb5f7a6b02fb1aefe385cc8ea3756f24e2ff3fa328a6",
+    "package_exercise_ref": "sha256:b234e5b065741d6626339ade7d34a7fd16c7a68c1a62073ee20c7d779c42d308",
     "generator_path": "scripts/export-public-developer-kit.ts",
     "generator_sha256": "2e1ab71c358ee76ab6adb272bb737f97f67ea8b53c00aab8e2fca864a3519a83"
   },
@@ -22,75 +22,75 @@
   "packages": [
     {
       "name": "@zero-ar/contracts",
-      "version": "0.8.0",
+      "version": "0.8.1",
       "workspace_path": "packages/contracts",
-      "manifest_ref": "sha256:a05bd0e479de8473b6e9508f1a3ef42dbc97407779aa5e03c56cf5506e77dffe",
-      "tarball_path": "release/tarballs/zero-ar-contracts-0.8.0.tgz",
-      "tarball_sha256": "c565a37f1a6e20b451790c23a684c4682b7bc13e08d29e6792c513cfc1429abf"
+      "manifest_ref": "sha256:deebb675b40812f205051caf952c0a8210856f19680b566fd524dd5eef0b567e",
+      "tarball_path": "release/tarballs/zero-ar-contracts-0.8.1.tgz",
+      "tarball_sha256": "d2f45a426424376f24f36161a4aad65e2bf7006c838705948939f691544f21c4"
     },
     {
       "name": "@zero-ar/client",
-      "version": "0.8.0",
+      "version": "0.8.1",
       "workspace_path": "packages/client",
-      "manifest_ref": "sha256:e188a50e3e2f050e5bc7d83c34b2ef73c72f81c206e25b6312d1b3eaf7fb86f9",
-      "tarball_path": "release/tarballs/zero-ar-client-0.8.0.tgz",
-      "tarball_sha256": "5bd4536fbf46be9b0d8b3a4a569743e88108e8b07d10b9097ca458a5d278c346"
+      "manifest_ref": "sha256:f565df60f1a06704dbd70e741c1cf694bc3bc1c138b1904c647eb462f53dc6ab",
+      "tarball_path": "release/tarballs/zero-ar-client-0.8.1.tgz",
+      "tarball_sha256": "3b2337aa751e5779f8d7ce55f0947a6e6b12b32ae85ae8c71d1359daf88cbe0a"
     },
     {
       "name": "@zero-ar/validator-kit",
-      "version": "0.8.0",
+      "version": "0.8.1",
       "workspace_path": "packages/validator-kit",
-      "manifest_ref": "sha256:6ae845aeb3f1d94798564818ccdf8510b1b3542f455c8c797ba34a2359e1baf7",
-      "tarball_path": "release/tarballs/zero-ar-validator-kit-0.8.0.tgz",
-      "tarball_sha256": "d7bd4688ff8543c1d72351ba483bb42f859f39c8b428cad6d1bb414bb76ab5a8"
+      "manifest_ref": "sha256:aab436a933608320da95918e6d7f7745da90168f585668da99a98c3944150395",
+      "tarball_path": "release/tarballs/zero-ar-validator-kit-0.8.1.tgz",
+      "tarball_sha256": "bf86a430ff564a4fe4b8568e37673e314d120ddc0847e49f742ec73c0eb6f7d2"
     },
     {
       "name": "@zero-ar/sdk",
-      "version": "0.8.0",
+      "version": "0.8.1",
       "workspace_path": "packages/sdk",
-      "manifest_ref": "sha256:6c576832da4e9a7a538c0acfee98b461ebf7e90239dc0c9403cfa92602db68cf",
-      "tarball_path": "release/tarballs/zero-ar-sdk-0.8.0.tgz",
-      "tarball_sha256": "3d7aebb028c4d4b0cd94231bc9ce471f0eb756057e3f24754cfa52e304c0f510"
+      "manifest_ref": "sha256:dc9cebc5568a6d7afbce6f919d75b81842d8ecd820fd10cbd5b6b630655ac14b",
+      "tarball_path": "release/tarballs/zero-ar-sdk-0.8.1.tgz",
+      "tarball_sha256": "bce20c9643ecbfe5d1e040e175d27fe6b26addeed041363dcd8778582fd25bc9"
     },
     {
       "name": "@zero-ar/cli",
-      "version": "0.8.0",
+      "version": "0.8.1",
       "workspace_path": "apps/cli",
-      "manifest_ref": "sha256:30727728731c5b60ce8cf0c2232c7b263b0395dbdd06ad066808dcb840a0c09f",
-      "tarball_path": "release/tarballs/zero-ar-cli-0.8.0.tgz",
-      "tarball_sha256": "09311e1f79af7e7efc0bfe7cfdd61e9a60a0318c92c41e4c09431566a9cc859b"
+      "manifest_ref": "sha256:ea5f4d085a4c398e3904e1884a6cd3afcc125ee0e9aedb17db884935cadeba03",
+      "tarball_path": "release/tarballs/zero-ar-cli-0.8.1.tgz",
+      "tarball_sha256": "8e07e158e7a74bc994362754c98a057f8f61f465915a4aa103b5edaf348b2c7a"
     },
     {
       "name": "@zero-ar/conformance",
-      "version": "0.8.0",
+      "version": "0.8.1",
       "workspace_path": "packages/conformance",
-      "manifest_ref": "sha256:425c82b03b9d4e8049e9c1cde8d169ad2506ed2c5651fe475843427f68996d66",
-      "tarball_path": "release/tarballs/zero-ar-conformance-0.8.0.tgz",
-      "tarball_sha256": "09778adef9b64a6d936c2e96c047f2c5ac543d4678307aba67697cd9278e3704"
+      "manifest_ref": "sha256:cf84612e784a60d64886af2bae024f46e64f3b25c80108104357507587213451",
+      "tarball_path": "release/tarballs/zero-ar-conformance-0.8.1.tgz",
+      "tarball_sha256": "b4d094ff43cd28e03bad330cd47eb91684a9fcf93fc961479fd9330d1510ccc3"
     },
     {
       "name": "@zero-ar/tool-kit",
-      "version": "0.8.0",
+      "version": "0.8.1",
       "workspace_path": "packages/tool-kit",
-      "manifest_ref": "sha256:9b9faf83cac38bbe6a53555a2c17aecff430e30d6401b0cfb5d9d8898c3d2351",
-      "tarball_path": "release/tarballs/zero-ar-tool-kit-0.8.0.tgz",
-      "tarball_sha256": "ea9110e80c8c0444d58f3c1de7c8b0e7d31c821ae18b5e44fca8555747b2bf1e"
+      "manifest_ref": "sha256:39051354414e7e2855ceca89b726f6e91be4f9da4e2b06839ae9fb4566f47e52",
+      "tarball_path": "release/tarballs/zero-ar-tool-kit-0.8.1.tgz",
+      "tarball_sha256": "f2e2838ad96c59b50b2ff194e38f6c87ac3f9e98c79e2790a128b98729297790"
     },
     {
       "name": "@zero-ar/mcp",
-      "version": "0.8.0",
+      "version": "0.8.1",
       "workspace_path": "packages/mcp",
-      "manifest_ref": "sha256:2c70df2f11788aafb893dba315ef4781d45c3e7ae688f28a99e34afe4f027e96",
-      "tarball_path": "release/tarballs/zero-ar-mcp-0.8.0.tgz",
-      "tarball_sha256": "c73ef7e5b464662b9685f2e56a88aeba1689de0ddf44c725d51612295891b42e"
+      "manifest_ref": "sha256:cc511cdeb7269d96f6880011457e0a01b885c2401df89a48934b0f29056e9e00",
+      "tarball_path": "release/tarballs/zero-ar-mcp-0.8.1.tgz",
+      "tarball_sha256": "705e273a324a0f4260912fdc142b4cd4946990c9f73316690c8c006ca6d0fa98"
     },
     {
       "name": "@zero-ar/testkit",
-      "version": "0.8.0",
+      "version": "0.8.1",
       "workspace_path": "packages/testkit",
-      "manifest_ref": "sha256:fc34570314cf8a5814d28c45cdf2c06fc43560a4683887e16e3f1355786f504e",
-      "tarball_path": "release/tarballs/zero-ar-testkit-0.8.0.tgz",
-      "tarball_sha256": "b7948d62116efe4b17588de92ff14394f8675f17432b699b744bb9633339025d"
+      "manifest_ref": "sha256:a5f243d0f4f285747dad0718947c0af2ad6d6cfdd2b0922ffe1a8cc5c3e3eca3",
+      "tarball_path": "release/tarballs/zero-ar-testkit-0.8.1.tgz",
+      "tarball_sha256": "077522549cb28f7ee76a9901a271b32d2b113780794a3ddfe4a3686bf5739a34"
     }
   ],
   "files": [
@@ -98,11 +98,6 @@
       "path": ".github/workflows/check.yml",
       "bytes": 517,
       "sha256": "3b85e0862f6492b3c363cedebac44f1494718f53d4b669550b1063d708351f61"
-    },
-    {
-      "path": ".github/workflows/publish-npm-v0.8.0.yml",
-      "bytes": 1740,
-      "sha256": "8728459c799add8ec2cdc06619258fbac00dfa1aa6c71e7d57660fb0524869b4"
     },
     {
       "path": ".gitignore",
@@ -242,7 +237,7 @@
     {
       "path": "apps/cli/dist/external-product-template.d.ts",
       "bytes": 1094,
-      "sha256": "436d7c48736094a026917eed3f406629b926988dab8d89402bb717795b3ad403"
+      "sha256": "2e0fb5dc981bac5657f6d7788c09b1f41f2bcce1f037a0b96c9202525167d763"
     },
     {
       "path": "apps/cli/dist/external-product-template.js",
@@ -306,8 +301,18 @@
     },
     {
       "path": "apps/cli/dist/main.js",
-      "bytes": 92762,
-      "sha256": "bc84f84a17b3542ce49faf80ddb56e68a5e17eabd37add15d803e8131b5f3aa5"
+      "bytes": 93000,
+      "sha256": "2c5ed2f5e68439fb8fa538d5fb3b35cee77638a4e183f7c51d71980ce42f0b02"
+    },
+    {
+      "path": "apps/cli/dist/provider-models.d.ts",
+      "bytes": 180,
+      "sha256": "fc57c907a124301dc85c33fe5a9aaaefcde2be89dc64a3150f06c652a5ef6ebf"
+    },
+    {
+      "path": "apps/cli/dist/provider-models.js",
+      "bytes": 5289,
+      "sha256": "0859e78aac62d4562f1b7890e431569e8254fc532e415c56525d8198c6a6fbed"
     },
     {
       "path": "apps/cli/dist/release-artifacts.d.ts",
@@ -362,7 +367,7 @@
     {
       "path": "apps/cli/package.json",
       "bytes": 1283,
-      "sha256": "6e777cf9880748944f2311f12cf727c5844d75d9606ca225ed0f03cc518c782e"
+      "sha256": "dbd06b7b9e1ea55a0873eed85a7d6e7d637e1ffd8a64a1cc94610f731192addc"
     },
     {
       "path": "apps/cli/README.md",
@@ -386,8 +391,8 @@
     },
     {
       "path": "docs/how-zero-ar-works.md",
-      "bytes": 22500,
-      "sha256": "c7e8e05851226270687867b7a6d35156d77620803d5132e2d62dd537b9ae7359"
+      "bytes": 22866,
+      "sha256": "d25cd6ec8f031e0e696b3efb672e84726ea60b7d1522d5e6f0977716dcdb4ad7"
     },
     {
       "path": "docs/let-your-app-take-actions.md",
@@ -396,8 +401,8 @@
     },
     {
       "path": "docs/running-zero-ar.md",
-      "bytes": 56957,
-      "sha256": "23dca1d5af5f96e1940bb93a4188707a042f816edb6cb9f4a438380c8682eb96"
+      "bytes": 58363,
+      "sha256": "db4cda9110a4c843387b9a8c81ccaa2e32dd82f392f88975be18e2440224e8bd"
     },
     {
       "path": "LICENSE",
@@ -412,17 +417,17 @@
     {
       "path": "package.json",
       "bytes": 491,
-      "sha256": "7e8503b8c634586248255d10dc80209052be3213cb7115a58a126539e8b5ea45"
+      "sha256": "55967f52ec8386d19abf2f127aaa85e97635ab810a653f63e55ffa7646e4d6ee"
     },
     {
       "path": "packages/client/dist/generated.d.ts",
-      "bytes": 17931,
-      "sha256": "0b7c00ed60005115a3c9e94e5c9dbbe93bcbd282fadaa75b94a68513d617f626"
+      "bytes": 18096,
+      "sha256": "c151c5b536284443585809505afe47e015a3dfdc437e35f3441803eb2030d549"
     },
     {
       "path": "packages/client/dist/generated.js",
-      "bytes": 21866,
-      "sha256": "10217b5366b21d354520c4345ce37a7b7de7446b832a7bc01d3d9d29705f3908"
+      "bytes": 22051,
+      "sha256": "4d2f8ddfed8064853a4b8fa7e9c17fc07412270d70168e449fb909a994c193f6"
     },
     {
       "path": "packages/client/dist/index.d.ts",
@@ -446,13 +451,13 @@
     },
     {
       "path": "packages/client/openapi/zero-ar-v1.openapi.json",
-      "bytes": 2749561,
-      "sha256": "14300b06d6dd017f4d872c157715bef01742f93a6c1b29b576224de93e2d24bc"
+      "bytes": 2756891,
+      "sha256": "85818ad3866ac934d814f9387aef03c664595db85c67eff3987fa0921a18adc6"
     },
     {
       "path": "packages/client/package.json",
       "bytes": 1009,
-      "sha256": "97865fc3899dcf7c33e73bef928e1cd527c03157510bf80a904201d00f1ccb6b"
+      "sha256": "9d499d519244755e4aaf9fcc674eaf13ed03a1aea812b8a40f45f87146ebee06"
     },
     {
       "path": "packages/client/README.md",
@@ -502,7 +507,7 @@
     {
       "path": "packages/conformance/package.json",
       "bytes": 1277,
-      "sha256": "c86bd42d16b29a495354d411b99bd6f7fba2d02688a76b47d176b52610c97ce3"
+      "sha256": "0dbfef81450734cdd03417cbbebcdf956b1bd30c8a8460f980245c6bb75e7f52"
     },
     {
       "path": "packages/conformance/README.md",
@@ -782,12 +787,12 @@
     {
       "path": "packages/contracts/dist/index.d.ts",
       "bytes": 2413,
-      "sha256": "df72981bfe6620f34b68f24020196d307cb2d05ef154dbaaf3a7338e18cfa934"
+      "sha256": "57d8bd4dd902299fc2e78ea5e466b3a620248e7173eed742e0615843b07fc092"
     },
     {
       "path": "packages/contracts/dist/index.js",
       "bytes": 2397,
-      "sha256": "9a60daff0f0cb1a48a01e6177fff4e6da23d115a0c0caac0f4e5b5bc45b1f62e"
+      "sha256": "cd0a63037ccaeb9031614e5e17e6500950e88d065f8d4bbdda97eb42f3c65cff"
     },
     {
       "path": "packages/contracts/dist/integration.d.ts",
@@ -1001,13 +1006,13 @@
     },
     {
       "path": "packages/contracts/dist/providers.d.ts",
-      "bytes": 23214,
-      "sha256": "afcc469f8948081ff7297668b764ec6ec3a00caf35495ab792dd04f786672d43"
+      "bytes": 25151,
+      "sha256": "7b9b71a915578a7c809d741774f19bbe52fe4be1337460cc9999893136267e64"
     },
     {
       "path": "packages/contracts/dist/providers.js",
-      "bytes": 12914,
-      "sha256": "c46cd5a81c5fe1bd4b0f166812a7fc9c442c87560374c006f3292864a106bb97"
+      "bytes": 13850,
+      "sha256": "3e9f670b9f70b722427986f10a2c11f97e02d41fde07fad70761b28206d3bef3"
     },
     {
       "path": "packages/contracts/dist/publication.d.ts",
@@ -1031,13 +1036,13 @@
     },
     {
       "path": "packages/contracts/dist/routes.d.ts",
-      "bytes": 103629,
-      "sha256": "f64c8ccd95b35ef03a259411e321435b0d776ba09a681758de0980f831438564"
+      "bytes": 104088,
+      "sha256": "0c207544d2199e91167c31bb16dd6fdd23351abd26dff95f0d1493ffe805a2bc"
     },
     {
       "path": "packages/contracts/dist/routes.js",
-      "bytes": 66525,
-      "sha256": "32e531a8256150c1fe6ef1cb336ba70544edfcbd495bc2c950dac9906c51f410"
+      "bytes": 66812,
+      "sha256": "43296a5c74052699f85158c1db106e66326486902d76935f0838c75f23620edb"
     },
     {
       "path": "packages/contracts/dist/run-transfer.d.ts",
@@ -1061,13 +1066,13 @@
     },
     {
       "path": "packages/contracts/dist/schemas.d.ts",
-      "bytes": 1271678,
-      "sha256": "0b1ddb43b302fee627c9521135bc7271e8114723466e765d5119590b973c96c6"
+      "bytes": 1273048,
+      "sha256": "ad39f11190e65bd45562ebdcf52507de108018478136ac809bf40d2beb64c5dc"
     },
     {
       "path": "packages/contracts/dist/schemas.js",
-      "bytes": 171239,
-      "sha256": "a32d528bfbb744afcde685a7f599acf9d804370dd4d5fc9a6cd2d1c9b0840ff9"
+      "bytes": 171976,
+      "sha256": "e33d333ead5cdcc128fc9025f590e80b74be0897b1835f5bdd11caced105ca24"
     },
     {
       "path": "packages/contracts/dist/sources.d.ts",
@@ -1116,8 +1121,8 @@
     },
     {
       "path": "packages/contracts/dist/vocab.js",
-      "bytes": 45841,
-      "sha256": "83eaaeadce0df17dd0fdb0952d5ac1c1b2b4f0831a6bdd6dd5d085476a1904f5"
+      "bytes": 45844,
+      "sha256": "d5201bfdd50d77c21f8a3a73ac567ba7cea0d4842ca82a81943fac1b218296fd"
     },
     {
       "path": "packages/contracts/dist/wake-scheduler.d.ts",
@@ -1152,7 +1157,7 @@
     {
       "path": "packages/contracts/package.json",
       "bytes": 932,
-      "sha256": "a7674bfe886cb0c146ab28ccedfc7f5fa0df7de68d1772617e031cfc0e574758"
+      "sha256": "b092e4982f6697ed29a6d6066433f3672aaa759ddd9efe3aba40763eea8f02a7"
     },
     {
       "path": "packages/contracts/README.md",
@@ -1242,7 +1247,7 @@
     {
       "path": "packages/mcp/package.json",
       "bytes": 1100,
-      "sha256": "b25886193d8ebb9872cf172ca7cfe7c64f3c08a025fec6eaedadc27ea342d6d5"
+      "sha256": "deb74e55854911a3d80077ad4884f769eb67505b24de9bd9b426e9dbd9ee8ab6"
     },
     {
       "path": "packages/mcp/README.md",
@@ -1372,7 +1377,7 @@
     {
       "path": "packages/sdk/package.json",
       "bytes": 1045,
-      "sha256": "168f4a7791eaf448a04ad862cf86e2f2b588ceec034473bede8141df4992c869"
+      "sha256": "52155513426b3f34ab4f61cc3f614b56b79b5a5b2eae6d061cc824966e4c4105"
     },
     {
       "path": "packages/sdk/README.md",
@@ -1432,7 +1437,7 @@
     {
       "path": "packages/testkit/package.json",
       "bytes": 949,
-      "sha256": "830a797b5059e6cdf97edd3d96626c1fe0ef6837ecff044ed9061c4ce6ba18c4"
+      "sha256": "39c75d1053ef8a2b882f1db54570146313dc9b31cc231ccf17019693652d4196"
     },
     {
       "path": "packages/testkit/README.md",
@@ -1462,7 +1467,7 @@
     {
       "path": "packages/tool-kit/package.json",
       "bytes": 924,
-      "sha256": "1b93a6b090f96307f149a4c416fc74cd91bbb01d03e1c111d1fda1f2260041e4"
+      "sha256": "ce902b51de9288bf1f5f15cebf0ac358ac4e4ed8323740cdf9cf2b2dcb2f16c5"
     },
     {
       "path": "packages/tool-kit/README.md",
@@ -1552,7 +1557,7 @@
     {
       "path": "packages/validator-kit/package.json",
       "bytes": 964,
-      "sha256": "38b4d2e1da697b52b76d3555ba877592d5858e9536a4363122e3495b16e84767"
+      "sha256": "6f0d60a4f4fb0ce5f8b409b3fad64a1e79fd2f0c9090113c5097ac3b81fd1b7f"
     },
     {
       "path": "packages/validator-kit/README.md",
@@ -1562,82 +1567,82 @@
     {
       "path": "PROVENANCE.md",
       "bytes": 698,
-      "sha256": "5ac01c5a941d7c705ff442c86e4a8a0c97070daa05dbcda525f6d751c34feaa4"
+      "sha256": "9cd2d4cdd9a029d0c1adc8b08b2c157164c15db8e957852c1f2b9dab4ae4f499"
     },
     {
       "path": "README.md",
       "bytes": 15957,
-      "sha256": "f27f2592e52d53ef6eaa0588ea8bdcb159f7292b265cbd29542ab9e5f6a13ab4"
+      "sha256": "355bcde996e6529d34d39ba72feea98d0249d02fbfa9d184515214e7e924d975"
     },
     {
       "path": "release/package-release-exercise-report.json",
       "bytes": 3734,
-      "sha256": "4ac25fce537014d6d596ffb770019fde36c94d155dc732b812239f1ab58ea8c7"
+      "sha256": "1f67139b9f49e31fe9fb52d6db544d3a7da93d4bc5c72bcdc63395cc9dec523d"
     },
     {
       "path": "release/package-release-identity-report.json",
-      "bytes": 634704,
-      "sha256": "fafa1593f2362ea30d5792e2054e8145e13cef963966dc9154d4b91d1c8f4aba"
+      "bytes": 636361,
+      "sha256": "a5b73fcbde3f492cbf9e8889338487df2fa666c07db0e5fc2d5f0a4402f53f06"
     },
     {
       "path": "release/package-release-manifest.json",
       "bytes": 12865,
-      "sha256": "4cd47a250a28cd14487237ef8d0293b88c6676744abb9d39553a25ab9fb12587"
+      "sha256": "2fbccfd0e562a9b7afe2177623593fc442822471983c10d611d33141d8858378"
     },
     {
       "path": "release/release-images.json",
       "bytes": 546,
-      "sha256": "72247b4a17fc2791311dd3339bdbf6265f4df00ece2c1ae4bb840bdf4c6f9059"
+      "sha256": "9da368af0e4706f27477d97eb4583546089edbe9837d5f1cbb590368168b04d9"
     },
     {
       "path": "release/release-images.json.asc",
       "bytes": 833,
-      "sha256": "e21a7205ddaeb9c834932af6b6f3f22a3c51851c361e0029b21ed77e15696d5e"
+      "sha256": "e24e5a7fa1a81b352f9e3b057278e0b7ef52339b20b31fe3dcd182dc473530fb"
     },
     {
-      "path": "release/tarballs/zero-ar-cli-0.8.0.tgz",
-      "bytes": 86154,
-      "sha256": "09311e1f79af7e7efc0bfe7cfdd61e9a60a0318c92c41e4c09431566a9cc859b"
+      "path": "release/tarballs/zero-ar-cli-0.8.1.tgz",
+      "bytes": 87758,
+      "sha256": "8e07e158e7a74bc994362754c98a057f8f61f465915a4aa103b5edaf348b2c7a"
     },
     {
-      "path": "release/tarballs/zero-ar-client-0.8.0.tgz",
-      "bytes": 169567,
-      "sha256": "5bd4536fbf46be9b0d8b3a4a569743e88108e8b07d10b9097ca458a5d278c346"
+      "path": "release/tarballs/zero-ar-client-0.8.1.tgz",
+      "bytes": 170145,
+      "sha256": "3b2337aa751e5779f8d7ce55f0947a6e6b12b32ae85ae8c71d1359daf88cbe0a"
     },
     {
-      "path": "release/tarballs/zero-ar-conformance-0.8.0.tgz",
-      "bytes": 55896,
-      "sha256": "09778adef9b64a6d936c2e96c047f2c5ac543d4678307aba67697cd9278e3704"
+      "path": "release/tarballs/zero-ar-conformance-0.8.1.tgz",
+      "bytes": 55897,
+      "sha256": "b4d094ff43cd28e03bad330cd47eb91684a9fcf93fc961479fd9330d1510ccc3"
     },
     {
-      "path": "release/tarballs/zero-ar-contracts-0.8.0.tgz",
-      "bytes": 369926,
-      "sha256": "c565a37f1a6e20b451790c23a684c4682b7bc13e08d29e6792c513cfc1429abf"
+      "path": "release/tarballs/zero-ar-contracts-0.8.1.tgz",
+      "bytes": 370693,
+      "sha256": "d2f45a426424376f24f36161a4aad65e2bf7006c838705948939f691544f21c4"
     },
     {
-      "path": "release/tarballs/zero-ar-mcp-0.8.0.tgz",
-      "bytes": 26955,
-      "sha256": "c73ef7e5b464662b9685f2e56a88aeba1689de0ddf44c725d51612295891b42e"
+      "path": "release/tarballs/zero-ar-mcp-0.8.1.tgz",
+      "bytes": 26954,
+      "sha256": "705e273a324a0f4260912fdc142b4cd4946990c9f73316690c8c006ca6d0fa98"
     },
     {
-      "path": "release/tarballs/zero-ar-sdk-0.8.0.tgz",
-      "bytes": 50591,
-      "sha256": "3d7aebb028c4d4b0cd94231bc9ce471f0eb756057e3f24754cfa52e304c0f510"
+      "path": "release/tarballs/zero-ar-sdk-0.8.1.tgz",
+      "bytes": 50589,
+      "sha256": "bce20c9643ecbfe5d1e040e175d27fe6b26addeed041363dcd8778582fd25bc9"
     },
     {
-      "path": "release/tarballs/zero-ar-testkit-0.8.0.tgz",
+      "path": "release/tarballs/zero-ar-testkit-0.8.1.tgz",
       "bytes": 9445,
-      "sha256": "b7948d62116efe4b17588de92ff14394f8675f17432b699b744bb9633339025d"
+      "sha256": "077522549cb28f7ee76a9901a271b32d2b113780794a3ddfe4a3686bf5739a34"
     },
     {
-      "path": "release/tarballs/zero-ar-tool-kit-0.8.0.tgz",
+      "path": "release/tarballs/zero-ar-tool-kit-0.8.1.tgz",
       "bytes": 10226,
-      "sha256": "ea9110e80c8c0444d58f3c1de7c8b0e7d31c821ae18b5e44fca8555747b2bf1e"
+      "sha256": "f2e2838ad96c59b50b2ff194e38f6c87ac3f9e98c79e2790a128b98729297790"
     },
     {
-      "path": "release/tarballs/zero-ar-validator-kit-0.8.0.tgz",
-      "bytes": 32530,
-      "sha256": "d7bd4688ff8543c1d72351ba483bb42f859f39c8b428cad6d1bb414bb76ab5a8"
+      "path": "release/tarballs/zero-ar-validator-kit-0.8.1.tgz",
+      "bytes": 32531,
+      "sha256": "bf86a430ff564a4fe4b8568e37673e314d120ddc0847e49f742ec73c0eb6f7d2"
     },
     {
       "path": "release/zero-ar-release-key.asc",
@@ -1650,11 +1655,6 @@
       "sha256": "54dfea4ba7296f857f17cea3eace609f3533422281e13562acf6a7b1c4d0dc91"
     },
     {
-      "path": "scripts/publish-npm-v0.8.0.mjs",
-      "bytes": 4925,
-      "sha256": "152994866c7219e8b9f36be30dd7bfc34b27ce182c2d4faed08649530ce8a908"
-    },
-    {
       "path": "scripts/verify-public-export.mjs",
       "bytes": 6116,
       "sha256": "0f17755dba4865369eaac5a5061c9d2656bea012f573ac0d5720985a61b5aa5b"
@@ -1662,8 +1662,8 @@
     {
       "path": "SOURCE_COMMIT",
       "bytes": 41,
-      "sha256": "49c5ddaaaffb5eaadcac487e7667bf3705bc1c57714d659b0a3269e9cba64793"
+      "sha256": "7196e854f767c532ed98cf825a86722f71f8a39e9849a8cc14b6112a62315d14"
     }
   ],
-  "export_ref": "sha256:846e611092cb0e8500a595f0fcf2a381ad842a4d6a42820796483feffaab9d05"
+  "export_ref": "sha256:b1c67edde46dc94886b1586971063d0e5ceff91cfd2bd674616c678b1d31b515"
 }

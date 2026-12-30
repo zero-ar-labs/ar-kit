@@ -223,6 +223,29 @@ export const ProviderInstanceSchema = z.strictObject({
     credential_epoch: z.number().int().min(1).nullable(),
 });
 export const ProviderInstanceListSchema = z.strictObject({ instances: z.array(ProviderInstanceSchema) });
+export const DiscoverProviderModelsRequestSchema = z.strictObject({});
+export const ProviderModelCandidateSchema = z.strictObject({
+    provider_model_id: z.string().min(1).max(256),
+    display_name: z.string().nullable(),
+    suggested_revision: z.string().min(1).max(256).nullable(),
+    context_window: z.number().int().positive().nullable(),
+    max_output_tokens: z.number().int().positive().nullable(),
+    image_input: z.boolean().nullable(),
+    tools: z.boolean().nullable(),
+    price: z.strictObject({
+        input: z.string(),
+        output: z.string(),
+        unit: z.literal('usd-per-token'),
+    }).nullable(),
+    retires_on: z.string().nullable(),
+    rolling_alias: z.boolean().nullable(),
+    already_recorded: z.boolean(),
+});
+export const ProviderModelDiscoverySchema = z.strictObject({
+    instance_ref: ref,
+    fetched_at: z.iso.datetime(),
+    models: z.array(ProviderModelCandidateSchema).max(10_000),
+});
 export const DiscoveredProviderModelSchema = z.strictObject({
     provider_model_id: z.string().min(1).max(256),
     provider_model_revision: z.string().min(1).max(256),

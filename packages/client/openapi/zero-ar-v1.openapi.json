@@ -6950,6 +6950,101 @@
         ]
       }
     },
+    "/v1/provider-instances/{instance_ref}/model-discoveries": {
+      "post": {
+        "operationId": "discoverProviderModels",
+        "tags": [
+          "administration"
+        ],
+        "parameters": [
+          {
+            "name": "instance_ref",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "400": {
+            "description": "The command or its declared content is invalid, or it passed a transfer bound.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DiagnosticEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The request carries no admitted credential.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DiagnosticEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The authenticated principal lacks the required scope.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DiagnosticEnvelope"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "The server encountered an internal defect.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DiagnosticEnvelope"
+                }
+              }
+            }
+          },
+          "2XX": {
+            "description": "The operation completed. Creation and idempotent replay may use different successful status codes.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProviderModelDiscoverySchema"
+                }
+              }
+            }
+          }
+        },
+        "x-zero-ar-route-kind": "json",
+        "x-zero-ar-authorization": {
+          "scopes": [
+            "provider:write"
+          ]
+        },
+        "x-zero-ar-required-scopes": [
+          "provider:write"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DiscoverProviderModelsRequestSchema"
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/provider-instances/{instance_ref}/catalogue-syncs": {
       "post": {
         "operationId": "syncProviderCatalogue",
@@ -70113,6 +70208,156 @@
         },
         "required": [
           "instances"
+        ],
+        "additionalProperties": false
+      },
+      "DiscoverProviderModelsRequestSchema": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "ProviderModelDiscoverySchema": {
+        "type": "object",
+        "properties": {
+          "instance_ref": {
+            "type": "string",
+            "pattern": "^sha256:[0-9a-f]{64}$"
+          },
+          "fetched_at": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+          },
+          "models": {
+            "maxItems": 10000,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "provider_model_id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 256
+                },
+                "display_name": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "suggested_revision": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 256
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "context_window": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "exclusiveMinimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "max_output_tokens": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "exclusiveMinimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "image_input": {
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                },
+                "tools": {
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                },
+                "price": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "input": {
+                          "type": "string"
+                        },
+                        "output": {
+                          "type": "string"
+                        },
+                        "unit": {
+                          "type": "string",
+                          "const": "usd-per-token"
+                        }
+                      },
+                      "required": [
+                        "input",
+                        "output",
+                        "unit"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "retires_on": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "rolling_alias": {
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                },
+                "already_recorded": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "provider_model_id",
+                "display_name",
+                "suggested_revision",
+                "context_window",
+                "max_output_tokens",
+                "image_input",
+                "tools",
+                "price",
+                "retires_on",
+                "rolling_alias",
+                "already_recorded"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "instance_ref",
+          "fetched_at",
+          "models"
         ],
         "additionalProperties": false
       },
